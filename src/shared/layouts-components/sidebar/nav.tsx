@@ -35,7 +35,13 @@ export const MENUITEMS: MenuItem[] = [
     menutitle: 'CŒUR DE MÉTIER', // "Core Business" - where the daily work happens
   },
   {
-    title: 'General', icon: Svgicons.Generalicon, type: 'sub', active: false, dirchange: false, selected: false, children: [
+    title: 'General',
+    icon: Svgicons.Generalicon,
+    type: 'sub',
+    active: false,
+    dirchange: false,
+    selected: false,
+    children: [
       {
         title: 'Projects',
         icon: Svgicons.Projectsicon, // A folder or hard-hat icon
