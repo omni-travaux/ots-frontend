@@ -1,4 +1,5 @@
 import * as Svgicons from './menusvg-icons'
+import type React from 'react'
 
 export interface MenuItem {
   path?: string
@@ -18,123 +19,136 @@ export interface MenuItem {
 
 export const MENUITEMS: MenuItem[] = [
   {
-    menutitle: 'MAIN',
+    menutitle: 'VUE D\'ENSEMBLE',
   },
   {
-    title: 'Dashboards',
-    icon: Svgicons.Dashboardicon,
-    type: 'sub',
-    active: false,
-    dirchange: false,
-    children: [
-      {
-        path: `${import.meta.env.BASE_URL}dashboards/sales`,
-        icon: Svgicons.Salesicon,
-        type: 'link',
-        active: false,
-        selected: false,
-        dirchange: false,
-        title: 'Sales',
-      },
-    ],
-  },
-
-  {
-    menutitle: 'WEB APPS',
-  },
-  {
-    title: 'Nested Menu',
-    icon: Svgicons.Nestedmenuicon,
+    title: 'Dashboard',
+    icon: Svgicons.Dashboardicon, // Main overview
+    type: 'link',
+    path: `${import.meta.env.BASE_URL}dashboard`,
+    active: true,
     selected: false,
-    active: false,
     dirchange: false,
-    type: 'sub',
-    children: [
+  },
+
+  {
+    menutitle: 'CŒUR DE MÉTIER', // "Core Business" - where the daily work happens
+  },
+  {
+    title: 'General', icon: Svgicons.Generalicon, type: 'sub', active: false, dirchange: false, selected: false, children: [
       {
-        path: import.meta.env.BASE_URL,
-        title: 'Nested-1',
-        icon: Svgicons.Nested1icon,
-        type: 'empty',
+        title: 'Projects',
+        icon: Svgicons.Projectsicon, // A folder or hard-hat icon
+        type: 'link',
+        path: `${import.meta.env.BASE_URL}projets`, // Direct link to the project list
         active: false,
         selected: false,
         dirchange: false,
       },
       {
-        title: 'Nested-2',
-        icon: Svgicons.Nested2icon,
+        title: 'Facturation',
+        icon: Svgicons.Invoiceicon, // An invoice or document icon
         type: 'sub',
         active: false,
         selected: false,
         dirchange: false,
         children: [
           {
-            path: import.meta.env.BASE_URL,
-            type: 'empty',
-            active: false,
-            selected: false,
-            dirchange: false,
-            title: 'Nested-2.1',
-          },
-          {
-            title: 'Nested-2.2',
-            path: import.meta.env.BASE_URL,
-            type: 'sub',
-            active: false,
-            selected: false,
-            dirchange: false,
-            children: [
-              {
-                path: import.meta.env.BASE_URL,
-                type: 'empty',
-                active: false,
-                selected: false,
-                dirchange: false,
-                title: 'Nested-2.2.1',
-              },
-              {
-                path: import.meta.env.BASE_URL,
-                type: 'empty',
-                active: false,
-                selected: false,
-                dirchange: false,
-                title: 'Nested-2.2.2',
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-
-  {
-    menutitle: 'PAGES',
-  },
-
-  {
-    icon: Svgicons.Pagesicon,
-    title: 'Pages',
-    type: 'sub',
-    active: false,
-    dirchange: false,
-    children: [
-      {
-        icon: Svgicons.Erroricon,
-        title: 'Error',
-        type: 'sub',
-        active: false,
-        selected: false,
-        dirchange: false,
-        children: [
-          {
-            path: `${import.meta.env.BASE_URL}pages/authentication/error/404-error`,
+            path: `${import.meta.env.BASE_URL}devis`,
+            title: 'Devis',
             type: 'link',
             active: false,
             selected: false,
             dirchange: false,
-            title: '404-Error',
+          },
+          {
+            path: `${import.meta.env.BASE_URL}factures`,
+            title: 'Factures',
+            type: 'link',
+            active: false,
+            selected: false,
+            dirchange: false,
+          },
+          {
+            path: `${import.meta.env.BASE_URL}paiements`,
+            title: 'Paiements',
+            type: 'link',
+            active: false,
+            selected: false,
+            dirchange: false,
           },
         ],
       },
+      {
+        title: 'Répertoire',
+        icon: Svgicons.Hrmicon, // An address book icon
+        type: 'sub',
+        active: false,
+        selected: false,
+        dirchange: false,
+        children: [
+          {
+            path: `${import.meta.env.BASE_URL}clients`,
+            title: 'Clients',
+            type: 'link',
+            active: false,
+            selected: false,
+            dirchange: false,
+          },
+          {
+            path: `${import.meta.env.BASE_URL}fournisseurs`,
+            title: 'Fournisseurs',
+            type: 'link',
+            active: false,
+            selected: false,
+            dirchange: false,
+          },
+        ],
+      },
+      {
+        title: 'Catalogue',
+        icon: Svgicons.Ecommerceicon, // A wrench or toolbox icon
+        type: 'link',
+        path: `${import.meta.env.BASE_URL}produits`,
+        active: false,
+        selected: false,
+        dirchange: false,
+      },
+
     ],
+  },
+  {
+    menutitle: 'FINANCES',
+  },
+  {
+    title: 'Dépenses',
+    icon: Svgicons.Pricingicon, // A receipt or money-out icon
+    type: 'link',
+    path: `${import.meta.env.BASE_URL}depenses`,
+    active: false,
+    selected: false,
+    dirchange: false,
+  },
+  {
+    title: 'Rapports',
+    icon: Svgicons.Chartsicon, // A chart icon
+    type: 'link',
+    path: `${import.meta.env.BASE_URL}rapports`,
+    active: false,
+    selected: false,
+    dirchange: false,
+  },
+
+  {
+    menutitle: 'CONFIGURATION',
+  },
+  {
+    title: 'Paramètres',
+    icon: Svgicons.Settingsicon, // A gear icon
+    type: 'link',
+    path: `${import.meta.env.BASE_URL}parametres`,
+    active: false,
+    selected: false,
+    dirchange: false,
   },
 ]

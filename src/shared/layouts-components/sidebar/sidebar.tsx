@@ -255,10 +255,10 @@ const Sidebar = () => {
     const element1 = slidesArrow('.main-menu > .slide.open > ul') as HTMLElement
     if (menuNav && mainContainer1) {
       const marginLeftValue = Math.ceil(
-        Number(window.getComputedStyle(menuNav).marginInlineStart.split('px')[0])
+        Number(window.getComputedStyle(menuNav).marginInlineStart.split('px')[0]),
       )
       const marginRightValue = Math.ceil(
-        Number(window.getComputedStyle(menuNav).marginInlineEnd.split('px')[0])
+        Number(window.getComputedStyle(menuNav).marginInlineEnd.split('px')[0]),
       )
       const check = menuNav.scrollWidth - mainContainer1?.offsetWidth
       let mainContainer1Width = mainContainer1?.offsetWidth
@@ -328,10 +328,10 @@ const Sidebar = () => {
     const element1: HTMLElement = slidesArrow('.main-menu > .slide.open > ul') as HTMLElement
     if (menuNav && mainContainer1) {
       const marginLeftValue = Math.ceil(
-        Number(window.getComputedStyle(menuNav).marginInlineStart.split('px')[0])
+        Number(window.getComputedStyle(menuNav).marginInlineStart.split('px')[0]),
       )
       const marginRightValue = Math.ceil(
-        Number(window.getComputedStyle(menuNav).marginInlineEnd.split('px')[0])
+        Number(window.getComputedStyle(menuNav).marginInlineEnd.split('px')[0]),
       )
       const check = menuNav.scrollWidth - mainContainer1.offsetWidth
       let mainContainer1Width = mainContainer1.offsetWidth
@@ -492,12 +492,12 @@ const Sidebar = () => {
     }
   }, [Baselocation.pathname])
 
-  //
+
   function toggleSidemenu(
-    event: Event,
+    event: React.MouseEvent<HTMLElement, MouseEvent>,
     targetObject: MenuItem,
     MenuItems = menuitems,
-    isChild = false
+    isChild = false,
   ) {
     const theme = getState()
     const element = event.target
@@ -571,7 +571,7 @@ const Sidebar = () => {
             } else {
               targetObject.dirchange =
                 outterUlWidth + siblingULRect.right + siblingULRect.width + 50 >
-                  window.innerWidth &&
+                window.innerWidth &&
                 siblingULRect.right >= 0 &&
                 outterUlWidth + siblingULRect.width * 2 < window.innerWidth
             }
@@ -627,7 +627,7 @@ const Sidebar = () => {
   }
 
   //
-  function HoverToggleInnerMenuFn(event: Event, item: MenuItem) {
+  function HoverToggleInnerMenuFn(event: React.MouseEvent<HTMLElement, MouseEvent>, item: MenuItem) {
     const theme = getState()
     const element = event.target
     if (element && element instanceof Element && theme.dataNavLayout == 'horizontal') {
@@ -655,7 +655,7 @@ const Sidebar = () => {
             } else {
               item.dirchange =
                 outterUlWidth + siblingULRect.right + siblingULRect.width + 50 >
-                  window.innerWidth &&
+                window.innerWidth &&
                 siblingULRect.right >= 0 &&
                 outterUlWidth + siblingULRect.width + siblingULRect.width < window.innerWidth
             }
@@ -750,56 +750,57 @@ const Sidebar = () => {
                 viewBox="0 0 24 24"
               >
                 {' '}
-                <path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"></path>{' '}
+                <path d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"></path>
+                {' '}
               </svg>
             </div>
             <ul className="main-menu">
               {/* <!-- Start::slide --> */}
 
-              {MENUITEMS.map((list: MenuItem, index: number) => (
+              {MENUITEMS.map((menuItem: MenuItem, index: number) => (
                 <Fragment key={index}>
                   <li
-                    className={` ${list.menutitle ? 'slide__category' : ''} ${list.type === 'link' ? 'slide' : ''} ${list.type === 'sub' ? 'slide has-sub' : ''} ${list.active ? 'open' : ''}  ${list?.selected ? 'active' : ''}  `}
+                    className={` ${menuItem.menutitle ? 'slide__category' : ''} ${menuItem.type === 'link' ? 'slide' : ''} ${menuItem.type === 'sub' ? 'slide has-sub' : ''} ${menuItem.active ? 'open' : ''}  ${menuItem?.selected ? 'active' : ''}  `}
                   >
-                    {list.menutitle ? <span className="category-name">{list.menutitle}</span> : ''}
-                    {list.type === 'link' ? (
+                    {menuItem.menutitle ? <span className="category-name">{menuItem.menutitle}</span> : ''}
+                    {menuItem.type === 'link' ? (
                       <Link
-                        to={list.path!}
-                        className={`side-menu__item  ${list.selected ? 'active' : ''}`}
+                        to={menuItem.path!}
+                        className={`side-menu__item  ${menuItem.selected ? 'active' : ''}`}
                       >
                         <span
                           className={
                             local_varaiable?.dataVerticalStyle == 'doublemenu' ? '' : 'd-none'
                           }
                         >
-                          <SpkTooltips placement="auto" title={list.title}>
-                            <div>{list.icon}</div>
+                          <SpkTooltips placement="auto" title={menuItem.title}>
+                            <div>{menuItem.icon}</div>
                           </SpkTooltips>
                         </span>
-                        {local_varaiable.dataVerticalStyle != 'doublemenu' ? list.icon : ''}
+                        {local_varaiable.dataVerticalStyle != 'doublemenu' ? menuItem.icon : ''}
                         <span className="side-menu__label">
-                          {list.title} {list.badgetxt ? <span>{list.badgetxt}</span> : ''}
+                          {menuItem.title} {menuItem.badgetxt ? <span>{menuItem.badgetxt}</span> : ''}
                         </span>
                       </Link>
                     ) : (
                       ''
                     )}
-                    {list.type === 'empty' ? (
+                    {menuItem.type === 'empty' ? (
                       <Link to="#!" className="side-menu__item" onClick={handleClick}>
-                        {list.icon}
+                        {menuItem.icon}
                         <span className="">
                           {' '}
-                          {list.title} {list.badgetxt ? <span>{list.badgetxt} </span> : ''}
+                          {menuItem.title} {menuItem.badgetxt ? <span>{menuItem.badgetxt} </span> : ''}
                         </span>
                       </Link>
                     ) : (
                       ''
                     )}
-                    {list.children && (
+                    {menuItem.children && (
                       <Menuloop
-                        MenuItems={list}
+                        MenuItems={menuItem}
                         level={level + 1}
-                        handleToMenu={toggleSidemenu}
+                        handleToMenu={event => toggleSidemenu(event, menuItem, menuItem.children, true)}
                         HoverToggleInnerMenuFn={HoverToggleInnerMenuFn}
                       />
                     )}

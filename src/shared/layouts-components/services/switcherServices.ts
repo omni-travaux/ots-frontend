@@ -52,7 +52,7 @@ const initialState: InitialState = {
   dataHeaderPosition: 'fixed',
   loader: 'disable',
   iconOverlay: '',
-  colorPrimaryRgb: '',
+  colorPrimaryRgb: '4, 118, 141',
   bodyBg: '',
   bodyBg2: '',
   inputBorder: '',
