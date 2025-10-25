@@ -496,9 +496,10 @@ const Sidebar = () => {
   function toggleSidemenu(
     event: React.MouseEvent<HTMLElement, MouseEvent>,
     targetObject: MenuItem,
-    MenuItems = menuitems,
+    arg?: unknown,
     isChild = false,
   ) {
+    const MenuItems: MenuItem[] = Array.isArray(arg) ? (arg as MenuItem[]) : menuitems
     const theme = getState()
     const element = event.target
 
@@ -617,7 +618,7 @@ const Sidebar = () => {
         return item
       }
       if (item.children && item.children.length > 0) {
-        const parent = findParent((MENUITEMS = item.children), targetObject)
+        const parent = findParent(item.children, targetObject)
         if (parent) {
           return parent
         }
@@ -768,19 +769,19 @@ const Sidebar = () => {
                         to={menuItem.path!}
                         className={`side-menu__item  ${menuItem.selected ? 'active' : ''}`}
                       >
-                        <span
-                          className={
-                            local_varaiable?.dataVerticalStyle == 'doublemenu' ? '' : 'd-none'
-                          }
-                        >
-                          <SpkTooltips placement="auto" title={menuItem.title}>
-                            <div>{menuItem.icon}</div>
-                          </SpkTooltips>
-                        </span>
+                              <span
+                                className={
+                                  local_varaiable?.dataVerticalStyle == 'doublemenu' ? '' : 'd-none'
+                                }
+                              >
+                                <SpkTooltips placement="auto" title={menuItem.title}>
+                                  <div>{menuItem.icon}</div>
+                                </SpkTooltips>
+                              </span>
                         {local_varaiable.dataVerticalStyle != 'doublemenu' ? menuItem.icon : ''}
                         <span className="side-menu__label">
-                          {menuItem.title} {menuItem.badgetxt ? <span>{menuItem.badgetxt}</span> : ''}
-                        </span>
+                                {menuItem.title} {menuItem.badgetxt ? <span>{menuItem.badgetxt}</span> : ''}
+                              </span>
                       </Link>
                     ) : (
                       ''
@@ -789,9 +790,9 @@ const Sidebar = () => {
                       <Link to="#!" className="side-menu__item" onClick={handleClick}>
                         {menuItem.icon}
                         <span className="">
-                          {' '}
+                                {' '}
                           {menuItem.title} {menuItem.badgetxt ? <span>{menuItem.badgetxt} </span> : ''}
-                        </span>
+                              </span>
                       </Link>
                     ) : (
                       ''
@@ -800,7 +801,7 @@ const Sidebar = () => {
                       <Menuloop
                         MenuItems={menuItem}
                         level={level + 1}
-                        handleToMenu={event => toggleSidemenu(event, menuItem, menuItem.children, true)}
+                        handleToMenu={toggleSidemenu}
                         HoverToggleInnerMenuFn={HoverToggleInnerMenuFn}
                       />
                     )}
@@ -817,11 +818,11 @@ const Sidebar = () => {
                     <div className="d-flex flex-column align-items-center justify-content-between h-100">
                       <div className="fs-15 fw-medium">Dashboard AI Helper</div>
                       <div>
-                        <span className="avatar avatar-lg p-1">
-                          <Image src={media80} alt="" className="" />
-                          <span className="top-right"></span>
-                          <span className="bottom-right"></span>
-                        </span>
+                              <span className="avatar avatar-lg p-1">
+                                <Image src={media80} alt="" className="" />
+                                <span className="top-right"></span>
+                                <span className="bottom-right"></span>
+                              </span>
                       </div>
                       <div className="d-grid w-100">
                         <button className="btn btn-light border-0">Try Now</button>
@@ -842,139 +843,139 @@ const Sidebar = () => {
                   className="side-menu__item layout-setting-doublemenu"
                   onClick={toggleTheme}
                 >
-                  <span className="light-layout">
-                    {/* <!-- Start::header-link-icon --> */}
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="side-menu__icon"
-                      viewBox="0 0 256 256"
-                    >
-                      <rect width="256" height="256" fill="none" />
-                      <path
-                        d="M108.11,28.11A96.09,96.09,0,0,0,227.89,147.89,96,96,0,1,1,108.11,28.11Z"
-                        opacity="0.2"
-                      />
-                      <path
-                        d="M108.11,28.11A96.09,96.09,0,0,0,227.89,147.89,96,96,0,1,1,108.11,28.11Z"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                    </svg>
-                    {/* <!-- End::header-link-icon --> */}
-                  </span>
+                        <span className="light-layout">
+                          {/* <!-- Start::header-link-icon --> */}
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="side-menu__icon"
+                            viewBox="0 0 256 256"
+                          >
+                            <rect width="256" height="256" fill="none" />
+                            <path
+                              d="M108.11,28.11A96.09,96.09,0,0,0,227.89,147.89,96,96,0,1,1,108.11,28.11Z"
+                              opacity="0.2"
+                            />
+                            <path
+                              d="M108.11,28.11A96.09,96.09,0,0,0,227.89,147.89,96,96,0,1,1,108.11,28.11Z"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                          </svg>
+                          {/* <!-- End::header-link-icon --> */}
+                        </span>
                   <span className="dark-layout">
-                    {/* <!-- Start::header-link-icon --> */}
+                          {/* <!-- Start::header-link-icon --> */}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="side-menu__icon"
                       viewBox="0 0 256 256"
                     >
-                      <rect width="256" height="256" fill="none" />
-                      <circle cx="128" cy="128" r="56" opacity="0.2" />
-                      <line
-                        x1="128"
-                        y1="40"
-                        x2="128"
-                        y2="32"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                      <circle
-                        cx="128"
-                        cy="128"
-                        r="56"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                      <line
-                        x1="64"
-                        y1="64"
-                        x2="56"
-                        y2="56"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                      <line
-                        x1="64"
-                        y1="192"
-                        x2="56"
-                        y2="200"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                      <line
-                        x1="192"
-                        y1="64"
-                        x2="200"
-                        y2="56"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                      <line
-                        x1="192"
-                        y1="192"
-                        x2="200"
-                        y2="200"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                      <line
-                        x1="40"
-                        y1="128"
-                        x2="32"
-                        y2="128"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                      <line
-                        x1="128"
-                        y1="216"
-                        x2="128"
-                        y2="224"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                      <line
-                        x1="216"
-                        y1="128"
-                        x2="224"
-                        y2="128"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="16"
-                      />
-                    </svg>
+                            <rect width="256" height="256" fill="none" />
+                            <circle cx="128" cy="128" r="56" opacity="0.2" />
+                            <line
+                              x1="128"
+                              y1="40"
+                              x2="128"
+                              y2="32"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                            <circle
+                              cx="128"
+                              cy="128"
+                              r="56"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                            <line
+                              x1="64"
+                              y1="64"
+                              x2="56"
+                              y2="56"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                            <line
+                              x1="64"
+                              y1="192"
+                              x2="56"
+                              y2="200"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                            <line
+                              x1="192"
+                              y1="64"
+                              x2="200"
+                              y2="56"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                            <line
+                              x1="192"
+                              y1="192"
+                              x2="200"
+                              y2="200"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                            <line
+                              x1="40"
+                              y1="128"
+                              x2="32"
+                              y2="128"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                            <line
+                              x1="128"
+                              y1="216"
+                              x2="128"
+                              y2="224"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                            <line
+                              x1="216"
+                              y1="128"
+                              x2="224"
+                              y2="128"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="16"
+                            />
+                          </svg>
                     {/* <!-- End::header-link-icon --> */}
-                  </span>
+                        </span>
                   <span className="side-menu__label">Theme Settings</span>
                 </Link>
               </li>
@@ -1147,9 +1148,9 @@ const Sidebar = () => {
               {/* <!-- Start::slide --> */}
               <li className="slide">
                 <Link to="#!" className="side-menu__item p-1 rounded-circle mb-0">
-                  <span className="avatar avatar-md avatar-rounded">
-                    <Image src={face10} alt="" className="" />
-                  </span>
+                        <span className="avatar avatar-md avatar-rounded">
+                          <Image src={face10} alt="" className="" />
+                        </span>
                 </Link>
               </li>
               {/* <!-- End::slide --> */}
