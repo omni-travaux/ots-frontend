@@ -6,19 +6,140 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+.pnpm-debug.log*
 
-node_modules
+# Node / build
+node_modules/
 dist
 dist-ssr
-*.local
+build/Release
+out
+web_modules/
+jspm_packages/
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-.idea
+*.sublime*
+*.DS_Store
+
+# JetBrains / WebStorm / IntelliJ
+### WebStorm+iml template
+# Covers JetBrains IDEs: IntelliJ, RubyMine, PhpStorm, AppCode, PyCharm, CLion, Android Studio and Rider
+# Reference: https://intellij-support.jetbrains.com/hc/en-us/articles/206544839
+
+# User-specific stuff
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+
+# AWS User-specific
+.idea/**/aws.xml
+
+# Generated files
+.idea/**/contentModel.xml
+
+# Sensitive or high-churn files
+.idea/**/dataSources/
+.idea/**/dataSources.ids
+.idea/**/dataSources.local.xml
+.idea/**/sqlDataSources.xml
+.idea/**/dynamic.xml
+.idea/**/uiDesigner.xml
+.idea/**/dbnavigator.xml
+.idea/**/dataSources.local.xml
+
+# Gradle / Maven
+.idea/**/gradle.xml
+.idea/**/libraries
+# Uncomment if using auto-import
+# .idea/artifacts
+# .idea/compiler.xml
+# .idea/jarRepositories.xml
+# .idea/modules.xml
+# .idea/*.iml
+# .idea/modules
+# *.iml
+
+# Misc IDE caches and outputs
+out/
+.idea_modules/
+*.iws
+
+# OS / tooling
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+node_repl_history
+.report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Test / coverage
+coverage
+*.lcov
+.nyc_output
+
+# Tool caches
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+.cache
+.parcel-cache
+
+# Package manager
+.npm
+.yarn-integrity
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+
+# TypeScript
+*.tsbuildinfo
+
+# Eslint / stylelint
+.eslintcache
+.stylelintcache
+
+# Misc
+.pids
+*.pid
+*.seed
+*.pid.lock
+.lock-wscript
+lib-cov
+*.tgz
+
+# Environment files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# Framework / tooling outputs
+.next
+out
+.nuxt
+.cache
+.cache/
+.vuepress/dist
+.temp
+.docusaurus
+.serverless/
+.fusebox/
+.dynamodb/
+
+# Graphics / assets
+psd
+thumb
+sketch
+
+# Keep backups and other noisy files ignored
+**/*.backup.*
+**/*.back.*
+**/*.backup.*
+
+# Optional: uncomment if using Gatsby public folder
+# public
