@@ -123,7 +123,7 @@ const Signing: React.FC<ComponentProps> = () => {
 
   const router = useNavigate()
   const RouteChange = () => {
-    const path = `${import.meta.env.BASE_URL}dashboards/sales/`
+    const path = `${import.meta.env.BASE_URL}dashboard/`
     void router(path)
   }
   useEffect(() => {

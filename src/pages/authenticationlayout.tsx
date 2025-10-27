@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Provider } from 'react-redux'
 import { Initialload } from '../contextapi'
 import Landingswitcher from '../shared/layouts-components/switcher/landing-switcher'
-import { store } from '../shared/redux/store'
+import { store } from '../redux/store'
 
 const AuthenticationLayout = () => {
   const location = useLocation()

@@ -728,7 +728,7 @@ const Sidebar = () => {
         {/* <!-- Start::main-sidebar-header --> */}
 
         <div className="main-sidebar-header">
-          <Link to={`${import.meta.env.BASE_URL}dashboards/sales/`} className="header-logo">
+          <Link to={`${import.meta.env.BASE_URL}dashboard/`} className="header-logo">
             <Image src={logo1} alt="logo" className="desktop-logo" />
             <Image src={logo2} alt="logo" className="toggle-dark" />
             <Image src={logo3} alt="logo" className="desktop-dark" />

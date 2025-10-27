@@ -1,21 +1,21 @@
 import type { ReactNode } from 'react'
-import ecommercepng11 from '../../../assets/images/ecommerce/png/11.png'
-import ecommercepng12 from '../../../assets/images/ecommerce/png/12.png'
-import ecommercepng13 from '../../../assets/images/ecommerce/png/13.png'
-import ecommercepng14 from '../../../assets/images/ecommerce/png/14.png'
-import ecommercepng16 from '../../../assets/images/ecommerce/png/16.png'
-import companylogo1 from '../../../assets/images/company-logos/1.png'
-import companylogo2 from '../../../assets/images/company-logos/2.png'
-import companylogo3 from '../../../assets/images/company-logos/3.png'
-import companylogo4 from '../../../assets/images/company-logos/4.png'
-import companylogo5 from '../../../assets/images/company-logos/5.png'
-import companylogo6 from '../../../assets/images/company-logos/6.png'
-import ecommercejpg1 from '../../../assets/images/ecommerce/jpg/1.jpg'
-import ecommercejpg2 from '../../../assets/images/ecommerce/jpg/2.jpg'
-import ecommercejpg3 from '../../../assets/images/ecommerce/jpg/3.jpg'
-import ecommercejpg4 from '../../../assets/images/ecommerce/jpg/4.jpg'
-import ecommercejpg5 from '../../../assets/images/ecommerce/jpg/5.jpg'
-import ecommercejpg6 from '../../../assets/images/ecommerce/jpg/6.jpg'
+import ecommercepng11 from '@/assets/images/ecommerce/png/11.png'
+import ecommercepng12 from '@/assets/images/ecommerce/png/12.png'
+import ecommercepng13 from '@/assets/images/ecommerce/png/13.png'
+import ecommercepng14 from '@/assets/images/ecommerce/png/14.png'
+import ecommercepng16 from '@/assets/images/ecommerce/png/16.png'
+import companylogo1 from '@/assets/images/company-logos/1.png'
+import companylogo2 from '@/assets/images/company-logos/2.png'
+import companylogo3 from '@/assets/images/company-logos/3.png'
+import companylogo4 from '@/assets/images/company-logos/4.png'
+import companylogo5 from '@/assets/images/company-logos/5.png'
+import companylogo6 from '@/assets/images/company-logos/6.png'
+import ecommercejpg1 from '@/assets/images/ecommerce/jpg/1.jpg'
+import ecommercejpg2 from '@/assets/images/ecommerce/jpg/2.jpg'
+import ecommercejpg3 from '@/assets/images/ecommerce/jpg/3.jpg'
+import ecommercejpg4 from '@/assets/images/ecommerce/jpg/4.jpg'
+import ecommercejpg5 from '@/assets/images/ecommerce/jpg/5.jpg'
+import ecommercejpg6 from '@/assets/images/ecommerce/jpg/6.jpg'
 import type { ApexOptions } from 'apexcharts'
 
 export interface DashboardCard {
@@ -316,7 +316,7 @@ interface Product {
   price: string
   stockStatus: 'In Stock' | 'Out Of Stock'
   stockColor: 'text-success' | 'text-danger'
-  sales: string
+  sales: string,
 }
 export const Products: Product[] = [
   {

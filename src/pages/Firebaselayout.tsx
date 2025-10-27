@@ -1,7 +1,7 @@
 import { type FC, Fragment } from 'react'
 import { Provider } from 'react-redux'
 import { Outlet } from 'react-router-dom'
-import { store } from '../shared/redux/store'
+import { store } from '../redux/store'
 
 const Firebaselayout: FC = () => {
   return (

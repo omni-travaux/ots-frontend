@@ -9,7 +9,7 @@ const Error404 = lazy(() => import('./components/pages/error/404-error/404-error
 
 import { Provider } from 'react-redux'
 import RootWrapper from './pages/Rootwrapper.tsx'
-import { store } from './shared/redux/store.tsx'
+import { store } from './redux/store.tsx'
 import { RouteData } from './shared/data/routingdata.tsx'
 const Firebaselayout = lazy(() => import('./pages/Firebaselayout.tsx'))
 const Signin = lazy(() => import('./firebase/login.tsx'))

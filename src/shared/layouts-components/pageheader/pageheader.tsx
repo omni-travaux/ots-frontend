@@ -4,15 +4,15 @@ import { Link } from 'react-router-dom'
 interface Props {
   title: string
   subtitle?: string
-  activepage: boolean
-  currentpage: number
+  activePage: string
+  currentPage: string
 }
 
 const Pageheader = (props: Props) => (
   <Fragment>
     <div className="mb-3 page-header-breadcrumb">
       <div className="d-flex align-center justify-content-between flex-wrap gap-2">
-        <h1 className="page-title fw-medium fs-18 mb-0">{props.activepage}</h1>
+        <h1 className="page-title fw-medium fs-18 mb-0">{props.activePage}</h1>
         <ol className="breadcrumb mb-0">
           <li className="breadcrumb-item">
             <Link to="#!">{props.title}</Link>
@@ -23,7 +23,7 @@ const Pageheader = (props: Props) => (
             </li>
           )}
           <li className="breadcrumb-item active" aria-current="page">
-            {props.currentpage}
+            {props.currentPage}
           </li>
         </ol>
       </div>

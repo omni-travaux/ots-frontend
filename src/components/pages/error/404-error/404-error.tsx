@@ -31,7 +31,7 @@ const Error404: React.FC = () => {
                 There was an issue with the page. Try again <br /> later or contact support.
               </p>
               <Link
-                to={`${import.meta.env.BASE_URL}dashboards/sales`}
+                to={`${import.meta.env.BASE_URL}dashboard/`}
                 className="btn btn-primary btn-w-lg"
               >
                 Back to home<i className="ti ti-arrow-narrow-right ms-2"></i>

@@ -1,7 +1,7 @@
 import React, { Fragment, useState } from 'react'
 import { Card, Col, Dropdown, Form, Image, ListGroup, Pagination, Row } from 'react-bootstrap'
-import SpkDatepickr from '../../../shared/@spk-reusable-components/reusable-plugins/spk-datepicker'
-import SpkButton from '../../../shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-buttons'
+import SpkDatepickr from '@/shared/@spk-reusable-components/reusable-plugins/spk-datepicker'
+import SpkButton from '@/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-buttons'
 import {
   Activities,
   Channels,
@@ -12,16 +12,16 @@ import {
   Transactionsdata,
   Visitorsoptions,
   Visitorsseries,
-} from '../../../shared/data/dashboards/salesdata'
-import Spkapexcharts from '../../../shared/@spk-reusable-components/reusable-plugins/spk-apexcharts'
+} from '@shared/data/dashboards/salesdata.tsx'
+import Spkapexcharts from '@/shared/@spk-reusable-components/reusable-plugins/spk-apexcharts'
 import { Link } from 'react-router-dom'
-import SpkDropdown from '../../../shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-dropdown'
-import SpkTables from '../../../shared/@spk-reusable-components/reusable-tables/spk-tables'
-import SpkBadge from '../../../shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-badge'
-import Seo from '../../../shared/layouts-components/seo/seo'
-import background8 from '../../../assets/images/media/backgrounds/8.png'
+import SpkDropdown from '@/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-dropdown'
+import SpkTables from '@/shared/@spk-reusable-components/reusable-tables/spk-tables'
+import SpkBadge from '@/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-badge'
+import Seo from '@/shared/layouts-components/seo/seo'
+import background8 from '@/assets/images/media/backgrounds/8.png'
 
-const Sales: React.FC<React.HTMLAttributes<HTMLElement>> = () => {
+const Dashboard: React.FC<React.HTMLAttributes<HTMLElement>> = () => {
   const today = new Date()
   const nextWeek = new Date()
   nextWeek.setDate(today.getDate() + 7)
@@ -130,6 +130,7 @@ const Sales: React.FC<React.HTMLAttributes<HTMLElement>> = () => {
                 </Card.Body>
                 <Card.Footer className="bg-light p-0">
                   <Row className="g-0 w-100">
+                    {/* eslint-disable-next-line @typescript-eslint/no-unsafe-call */}
                     {Stats.map((stat, idx) => (
                       <div
                         key={idx}
@@ -758,4 +759,4 @@ const Sales: React.FC<React.HTMLAttributes<HTMLElement>> = () => {
   )
 }
 
-export default Sales
+export default Dashboard

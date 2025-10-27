@@ -46,7 +46,7 @@ export const MENUITEMS: MenuItem[] = [
         title: 'Projects',
         icon: Svgicons.Projectsicon, // A folder or hard-hat icon
         type: 'link',
-        path: `${import.meta.env.BASE_URL}projets`, // Direct link to the project list
+        path: `${import.meta.env.BASE_URL}projects`, // Direct link to the project list
         active: false,
         selected: false,
         dirchange: false,
