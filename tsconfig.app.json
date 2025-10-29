@@ -44,7 +44,12 @@
       "@api/*": [
         "src/api/*"
       ],
+      "@assets/*": [
+        "src/assets/*"
+      ]
     }
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }
