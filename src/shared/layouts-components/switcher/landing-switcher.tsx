@@ -10,7 +10,7 @@ import {
   ThemePrimaryColor,
   LocalStorageBackup,
 } from '../../data/switcherdata/switcherdata'
-import { Initialload, type InitialLoadContextType } from '../../../contextapi'
+import { Initialload, type InitialLoadContextType } from '@/contextapi'
 
 interface LandingswitcherProps {
   show?: () => void

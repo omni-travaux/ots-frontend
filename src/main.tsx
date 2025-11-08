@@ -1,3 +1,5 @@
+import '@ant-design/v5-patch-for-react-19' // Must be the first import
+
 import { Fragment, lazy } from 'react'
 import ReactDOM from 'react-dom/client'
 import './index.scss'

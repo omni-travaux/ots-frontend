@@ -8,7 +8,12 @@ const FinanceComponents: React.FC = () => {
     <Fragment>
       <Seo title="Finance-List" />
 
-      <Pageheader title="Finance" subtitle="Finance" currentPage="Finance List" activePage="Finance List" />
+      <Pageheader
+        title="Finance"
+        subtitle="Finance"
+        currentPage="Finance List"
+        activePage="Finance List"
+      />
       <Row>
         <div data-client-id={1}>John Doe</div>
       </Row>

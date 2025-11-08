@@ -8,15 +8,17 @@ import SpkButton from '@/shared/@spk-reusable-components/general-reusable/reusab
 import SpkTables from '@/shared/@spk-reusable-components/reusable-tables/spk-tables'
 import SpkBadge from '@/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-badge'
 import SpkDropdown from '@/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-dropdown'
-import { projectData, Projectselectdata, AvatarImages } from '@shared/data/projects/projectlistdata.tsx'
-
-
+import {
+  projectData,
+  Projectselectdata,
+  AvatarImages,
+} from '@shared/data/projects/projectlistdata.tsx'
 
 const Projects: React.FC = () => {
   const statusBadgeClass: unknown = {
     'In Progress': 'bg-info-transparent',
-    'Completed': 'bg-success-transparent',
-    'Delayed': 'bg-warning-transparent',
+    Completed: 'bg-success-transparent',
+    Delayed: 'bg-warning-transparent',
     'Not Started': 'bg-light text-default',
   }
 
@@ -27,14 +29,17 @@ const Projects: React.FC = () => {
   }
 
   return (
-
     <Fragment>
-
       {/* <!-- Page Header --> */}
 
       <Seo title="Projects-Projects List" />
 
-      <Pageheader title="Dashboards" subtitle="Projects" currentPage="Projects List" activePage="Projects List" />
+      <Pageheader
+        title="Dashboards"
+        subtitle="Projects"
+        currentPage="Projects List"
+        activePage="Projects List"
+      />
 
       {/* <!-- Page Header Close --> */}
 
@@ -46,25 +51,44 @@ const Projects: React.FC = () => {
             <Card.Body className="p-3">
               <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div className="d-flex flex-wrap gap-1 project-list-main">
-                  <Link to={`${import.meta.env.BASE_URL}dashboards/projects/create-project`}
-                        className="btn btn-primary me-2"><i className="ri-add-line me-1 fw-medium align-middle"></i>New
-                    Project</Link>
-                  <SpkSelect name="colors" option={Projectselectdata} mainClass="projects-sort basic-multi-select"
-                             menuplacement="auto" classNameprefix="Select2" placeholder="Sort By" />
+                  <Link
+                    to={`${import.meta.env.BASE_URL}dashboards/projects/create-project`}
+                    className="btn btn-primary me-2"
+                  >
+                    <i className="ri-add-line me-1 fw-medium align-middle"></i>New Project
+                  </Link>
+                  <SpkSelect
+                    name="colors"
+                    option={Projectselectdata}
+                    mainClass="projects-sort basic-multi-select"
+                    menuplacement="auto"
+                    classNameprefix="Select2"
+                    placeholder="Sort By"
+                  />
                 </div>
                 <div className="avatar-list-stacked">
                   {AvatarImages.map((src, index) => (
                     <span className="avatar avatar-sm avatar-rounded" key={index}>
-                                            <Image src={src} alt={`avatar-${index + 1}`} />
-                                        </span>
+                      <Image src={src} alt={`avatar-${index + 1}`} />
+                    </span>
                   ))}
-                  <Link className="avatar avatar-sm bg-primary avatar-rounded text-fixed-white" to="#!">
+                  <Link
+                    className="avatar avatar-sm bg-primary avatar-rounded text-fixed-white"
+                    to="#!"
+                  >
                     +8
                   </Link>
                 </div>
                 <div className="d-flex" role="search">
-                  <Form.Control className="me-2" type="search" placeholder="Search Project" aria-label="Search" />
-                  <SpkButton Buttonvariant="light" Customclass="btn" Buttontype="submit">Search</SpkButton>
+                  <Form.Control
+                    className="me-2"
+                    type="search"
+                    placeholder="Search Project"
+                    aria-label="Search"
+                  />
+                  <SpkButton Buttonvariant="light" Customclass="btn" Buttontype="submit">
+                    Search
+                  </SpkButton>
                 </div>
               </div>
             </Card.Body>
@@ -81,18 +105,29 @@ const Projects: React.FC = () => {
           <Card className="custom-card overflow-hidden">
             <Card.Body className="p-0">
               <div className="table-responsive">
-                <SpkTables tableClass="text-nowrap"
-                           header={[{ title: 'Project Name' }, { title: 'Client Name' }, { title: 'Start Date' }, { title: 'End Date' }, { title: 'Status' }, { title: 'Budget (USD)' }, { title: 'Assigned Team' }, { title: 'Priority' }, { title: 'Actions' }]}>
+                <SpkTables
+                  tableClass="text-nowrap"
+                  header={[
+                    { title: 'Project Name' },
+                    { title: 'Client Name' },
+                    { title: 'Start Date' },
+                    { title: 'End Date' },
+                    { title: 'Status' },
+                    { title: 'Budget (USD)' },
+                    { title: 'Assigned Team' },
+                    { title: 'Priority' },
+                    { title: 'Actions' },
+                  ]}
+                >
                   {projectData.map((project, index) => (
                     <tr key={index}>
                       <td>{project.name}</td>
                       <td>
                         <div className="d-flex align-items-center gap-1">
                           <div className="lh-1">
-                                                        <span className="avatar avatar-sm avatar-rounded">
-                                                            <Image width={20} height={20} src={project.companyLogo}
-                                                                   alt="logo" />
-                                                        </span>
+                            <span className="avatar avatar-sm avatar-rounded">
+                              <Image width={20} height={20} src={project.companyLogo} alt="logo" />
+                            </span>
                           </div>
                           <div>{project.companyName}</div>
                         </div>
@@ -109,31 +144,44 @@ const Projects: React.FC = () => {
                         <div className="avatar-list-stacked">
                           {project.team.map((avatar, idx) => (
                             <span key={idx} className="avatar avatar-sm avatar-rounded">
-                                                            <Image src={avatar} alt="img" />
-                                                        </span>
+                              <Image src={avatar} alt="img" />
+                            </span>
                           ))}
                           {project.extraTeam > 0 && (
-                            <Link className="avatar avatar-sm bg-primary avatar-rounded text-fixed-white" to="#!">
+                            <Link
+                              className="avatar avatar-sm bg-primary avatar-rounded text-fixed-white"
+                              to="#!"
+                            >
                               +{project.extraTeam}
                             </Link>
                           )}
                         </div>
                       </td>
                       <td>
-                                                <span
-                                                  className={`${priorityColorClass[project.priority]} d-flex align-items-center`}>
-                                                    <i className="ri-circle-fill me-1 fs-10 lh-1"></i>{project.priority}
-                                                </span>
+                        <span
+                          className={`${priorityColorClass[project.priority]} d-flex align-items-center`}
+                        >
+                          <i className="ri-circle-fill me-1 fs-10 lh-1"></i>
+                          {project.priority}
+                        </span>
                       </td>
                       <td>
-                        <SpkDropdown toggleas="a" Icon={true} Navigate="#!"
-                                     Customtoggleclass="btn btn-icon btn-sm btn-light no-caret"
-                                     IconClass="fe fe-more-vertical">
-                          <Dropdown.Item href="#!"><i className="ti ti-eye me-1 d-inline-block"></i>View</Dropdown.Item>
-                          <Dropdown.Item href="#!"><i
-                            className="ti ti-edit me-1 d-inline-block"></i>Edit</Dropdown.Item>
-                          <Dropdown.Item href="#!"><i
-                            className="ti ti-trash me-1 d-inline-block"></i>Delete</Dropdown.Item>
+                        <SpkDropdown
+                          toggleas="a"
+                          Icon={true}
+                          Navigate="#!"
+                          Customtoggleclass="btn btn-icon btn-sm btn-light no-caret"
+                          IconClass="fe fe-more-vertical"
+                        >
+                          <Dropdown.Item href="#!">
+                            <i className="ti ti-eye me-1 d-inline-block"></i>View
+                          </Dropdown.Item>
+                          <Dropdown.Item href="#!">
+                            <i className="ti ti-edit me-1 d-inline-block"></i>Edit
+                          </Dropdown.Item>
+                          <Dropdown.Item href="#!">
+                            <i className="ti ti-trash me-1 d-inline-block"></i>Delete
+                          </Dropdown.Item>
                         </SpkDropdown>
                       </td>
                     </tr>
@@ -143,14 +191,19 @@ const Projects: React.FC = () => {
             </Card.Body>
             <Card.Footer>
               <div className="d-flex align-items-center">
-                <div> Showing 10 Entries <i className="bi bi-arrow-right ms-2 fw-semibold"></i></div>
+                <div>
+                  {' '}
+                  Showing 10 Entries <i className="bi bi-arrow-right ms-2 fw-semibold"></i>
+                </div>
                 <div className="ms-auto">
                   <nav aria-label="Page navigation" className="pagination-style-2">
                     <Pagination className="mb-0 flex-wrap">
                       <Pagination.Prev disabled>Prev</Pagination.Prev>
                       <Pagination.Item>1</Pagination.Item>
                       <Pagination.Item active>2</Pagination.Item>
-                      <Pagination.Item><i className="bi bi-three-dots"></i></Pagination.Item>
+                      <Pagination.Item>
+                        <i className="bi bi-three-dots"></i>
+                      </Pagination.Item>
                       <Pagination.Item>17</Pagination.Item>
                       <Pagination.Next className="text-primary">Next</Pagination.Next>
                     </Pagination>

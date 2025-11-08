@@ -61,7 +61,7 @@ border
 opacity
 typography
 */
-
+@forward 'antd/dist/reset.css';
 @forward 'switcher';
 @forward 'bootstrap';
 

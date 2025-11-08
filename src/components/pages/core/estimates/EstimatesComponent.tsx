@@ -5,9 +5,7 @@ import Pageheader from '@shared/layouts-components/pageheader/pageheader.tsx'
 
 const EstimatesComponent: React.FC<React.HTMLAttributes<HTMLElement>> = () => {
   return (
-
     <Fragment>
-
       {/* <!-- Page Header --> */}
 
       <Seo title="Devis-List" />
@@ -18,12 +16,9 @@ const EstimatesComponent: React.FC<React.HTMLAttributes<HTMLElement>> = () => {
 
       {/* <!-- Start::row-1 --> */}
 
-      <Row>
-
-      </Row>
+      <Row></Row>
 
       {/* <!--End::row-1 --> */}
-
     </Fragment>
   )
 }

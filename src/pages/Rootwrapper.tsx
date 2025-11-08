@@ -1,5 +1,6 @@
 import React, { Fragment, useEffect } from 'react'
 import { data$, setAttributes } from '../shared/layouts-components/services/switcherServices'
+import AntdThemeProvider from '../shared/layouts-components/services/antdThemeConfig'
 
 interface WrapperProps {
   children: React.ReactNode
@@ -20,7 +21,11 @@ const RootWrapper: React.FC<WrapperProps> = ({ children }) => {
     }
   }, [])
 
-  return <Fragment>{children}</Fragment>
+  return (
+    <AntdThemeProvider>
+      <Fragment>{children}</Fragment>
+    </AntdThemeProvider>
+  )
 }
 
 export default RootWrapper

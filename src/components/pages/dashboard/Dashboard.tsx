@@ -130,7 +130,6 @@ const Dashboard: React.FC<React.HTMLAttributes<HTMLElement>> = () => {
                 </Card.Body>
                 <Card.Footer className="bg-light p-0">
                   <Row className="g-0 w-100">
-                    {/* eslint-disable-next-line @typescript-eslint/no-unsafe-call */}
                     {Stats.map((stat, idx) => (
                       <div
                         key={idx}

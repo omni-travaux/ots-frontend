@@ -19,7 +19,7 @@ export interface MenuItem {
 
 export const MENUITEMS: MenuItem[] = [
   {
-    menutitle: 'VUE D\'ENSEMBLE',
+    menutitle: "VUE D'ENSEMBLE",
   },
   {
     title: 'Dashboard',
@@ -120,7 +120,6 @@ export const MENUITEMS: MenuItem[] = [
         selected: false,
         dirchange: false,
       },
-
     ],
   },
   {

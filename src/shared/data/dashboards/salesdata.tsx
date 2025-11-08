@@ -316,7 +316,7 @@ interface Product {
   price: string
   stockStatus: 'In Stock' | 'Out Of Stock'
   stockColor: 'text-success' | 'text-danger'
-  sales: string,
+  sales: string
 }
 export const Products: Product[] = [
   {
