@@ -1,18 +1,17 @@
 import React from 'react'
 import FormStep from '@/components/pages/core/crm/wizard/FormStep'
-import type { ClientFormData } from '@/components/pages/core/crm/wizard/contactTypes'
 import { companyBankingFields } from '@/components/pages/core/crm/wizard/formStepConfigs'
-import { Card } from 'react-bootstrap'
+import { Card, theme } from 'antd'
 
-const CompanyBankingStep: React.FC<{
-  formData: ClientFormData
-  updateField: (field: keyof ClientFormData, value: string) => void
-}> = ({ formData, updateField }) => {
+const CompanyBankingStep: React.FC = () => {
+  const { token } = theme.useToken()
   return (
-    <Card className="custom-card">
-      <Card.Body>
-        <FormStep fields={companyBankingFields} formData={formData} onFieldChange={updateField} />
-      </Card.Body>
+    <Card
+      bordered
+      style={{ borderColor: token.colorBorderSecondary, background: token.colorBgContainer }}
+      bodyStyle={{ padding: 24 }}
+    >
+      <FormStep fields={companyBankingFields} />
     </Card>
   )
 }

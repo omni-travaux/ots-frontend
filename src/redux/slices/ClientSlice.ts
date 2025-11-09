@@ -1,49 +1,15 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 import comppanyLogo1 from '@/assets/images/company-logos/1.png'
 import face4 from '@/assets/images/faces/4.jpg'
-
-export interface Contact {
-  id: number
-  name: string
-  role?: string
-  email: string
-  phone: string
-  personal_address?: string
-  image_url?: string
-  company?: Company
-  source: 'linkedin' | 'referral' | 'website' | 'event' | 'other'
-  created_at: string
-  updated_at: string
-}
-
-export interface Company {
-  id: string
-  name: string // Commercial name
-  legal_name?: string // Legal name for contracts/invoices
-  logo?: string
-  // Address
-  city: string
-  address: string
-  // Moroccan identifiers (for invoicing)
-  ice: string // Required - 15 digits
-  rc?: string // Registre de Commerce
-  patente?: string // Tax license
-  cnss?: string // Social security number
-  tax_id?: string // IF - Identifiant Fiscal
-  // Banking info
-  bank_name?: string
-  bank_account?: string // RIB/IBAN
-  bank_swift?: string // SWIFT/BIC
-  primary_contact?: string
-  created_at: Date
-  updated_at: Date
-}
-
-export interface ContactState {
-  data: Contact[]
-  isLoading: boolean
-  error: string | null
-}
+import { clientApi } from '@/services/api/clientApi'
+import type {
+  Contact,
+  ContactState,
+  CreateCompanyClientPayload,
+  CompanyClientResult,
+  CreateContactInput,
+  UpdateContactInput,
+} from './clientTypes'
 
 export const Contactstable: Contact[] = [
   {
@@ -73,8 +39,8 @@ export const Contactstable: Contact[] = [
       bank_account: '007-123-456789012345-93',
       bank_swift: 'AWBMAMAC',
       primary_contact: '1a2b3c4d-5e6f-7g8h-9i0j-k1l2m3n4o5p6',
-      created_at: new Date('2022-03-10T09:00:00Z'),
-      updated_at: new Date('2024-01-15T16:20:00Z'),
+  created_at: '2022-03-10T09:00:00Z',
+  updated_at: '2024-01-15T16:20:00Z',
     },
   },
   {
@@ -104,8 +70,8 @@ export const Contactstable: Contact[] = [
       bank_account: '008-987-654321098765-12',
       bank_swift: 'BKAMMAMR',
       primary_contact: '2b3c4d5e-6f7g-8h9i-0j1k-l2m3n4o5p6q7',
-      created_at: new Date('2021-11-05T08:30:00Z'),
-      updated_at: new Date('2024-02-05T13:15:00Z'),
+  created_at: '2021-11-05T08:30:00Z',
+  updated_at: '2024-02-05T13:15:00Z',
     },
   },
 ]
@@ -113,8 +79,52 @@ export const Contactstable: Contact[] = [
 const contactInitialState: ContactState = {
   data: Contactstable,
   isLoading: false,
+  isSaving: false,
   error: null,
 }
+
+export const createClientContact = createAsyncThunk<
+  Contact,
+  CreateContactInput,
+  { rejectValue: string }
+>('contacts/createClientContact', async (payload, { rejectWithValue }) => {
+  try {
+    return await clientApi.createContact(payload)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to create contact'
+    return rejectWithValue(message)
+  }
+})
+
+export const updateClientContact = createAsyncThunk<
+  Contact,
+  UpdateContactInput,
+  { state: { contacts: ContactState }; rejectValue: string }
+>('contacts/updateClientContact', async (payload, { getState, rejectWithValue }) => {
+  const existing = getState().contacts.data.find(contact => contact.id === payload.id)
+  if (!existing) {
+    return rejectWithValue(`Contact with id ${payload.id} not found`)
+  }
+  try {
+    return await clientApi.updateContact(existing, payload)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to update contact'
+    return rejectWithValue(message)
+  }
+})
+
+export const createCompanyClient = createAsyncThunk<
+  CompanyClientResult,
+  CreateCompanyClientPayload,
+  { rejectValue: string }
+>('contacts/createCompanyClient', async (payload, { rejectWithValue }) => {
+  try {
+    return await clientApi.createCompanyClient(payload)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to create company'
+    return rejectWithValue(message)
+  }
+})
 
 const contactSlice = createSlice({
   name: 'contacts',
@@ -145,6 +155,59 @@ const contactSlice = createSlice({
       const idx = state.data.findIndex(c => c.id === action.payload.id)
       if (idx !== -1) state.data[idx] = action.payload
     },
+  },
+  extraReducers: builder => {
+    builder
+      .addCase(createClientContact.pending, state => {
+        state.isSaving = true
+        state.error = null
+      })
+      .addCase(createClientContact.fulfilled, (state, action) => {
+        state.isSaving = false
+        state.data.push(action.payload)
+      })
+      .addCase(createClientContact.rejected, (state, action) => {
+        state.isSaving = false
+        state.error = action.payload ?? action.error.message ?? 'Unable to create contact'
+      })
+
+      .addCase(updateClientContact.pending, state => {
+        state.isSaving = true
+        state.error = null
+      })
+      .addCase(updateClientContact.fulfilled, (state, action) => {
+        state.isSaving = false
+        const idx = state.data.findIndex(contact => contact.id === action.payload.id)
+        if (idx !== -1) state.data[idx] = action.payload
+      })
+      .addCase(updateClientContact.rejected, (state, action) => {
+        state.isSaving = false
+        state.error = action.payload ?? action.error.message ?? 'Unable to update contact'
+      })
+
+      .addCase(createCompanyClient.pending, state => {
+        state.isSaving = true
+        state.error = null
+      })
+      .addCase(createCompanyClient.fulfilled, (state, action) => {
+        state.isSaving = false
+        const { company, createdContact, linkedContactIds } = action.payload
+
+        if (createdContact) {
+          state.data.push(createdContact)
+        }
+
+        linkedContactIds.forEach(id => {
+          const existing = state.data.find(contact => contact.id === id)
+          if (existing) {
+            existing.company = company
+          }
+        })
+      })
+      .addCase(createCompanyClient.rejected, (state, action) => {
+        state.isSaving = false
+        state.error = action.payload ?? action.error.message ?? 'Unable to create company'
+      })
   },
 })
 

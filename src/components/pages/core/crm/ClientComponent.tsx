@@ -1,233 +1,361 @@
-import React, { Fragment, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
+import { useSelector } from 'react-redux'
 import Seo from '@shared/layouts-components/seo/seo.tsx'
 import Pageheader from '@shared/layouts-components/pageheader/pageheader.tsx'
-import { Card, Col, Dropdown, Form, Image, Pagination, Row } from 'react-bootstrap'
 import ClientModal from '@components/pages/core/crm/ClientModal.tsx'
-import { type Contact, Contactstable } from '@redux/slices/ClientSlice.ts'
-import SpkButton from '@/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-buttons'
-import SpkDropdown from '@/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-dropdown'
-import SpkTables from '@/shared/@spk-reusable-components/reusable-tables/spk-tables'
-import { Link } from 'react-router-dom'
-import ClientDetails from '@components/pages/core/crm/ClientDetails.tsx'
-import SpkBadge from '@shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-badge.tsx'
+import type { Contact } from '@redux/slices/clientTypes'
+import type { RootState } from '@redux/store.tsx'
+import {
+  Avatar,
+  Button,
+  Card,
+  Descriptions,
+  Dropdown,
+  Input,
+  Space,
+  Table,
+  Typography,
+  message,
+} from 'antd'
+import type { ColumnsType } from 'antd/es/table'
+import {
+  DeleteOutlined,
+  DownOutlined,
+  EditOutlined,
+  MailOutlined,
+  PhoneOutlined,
+  PlusOutlined,
+  SearchOutlined,
+} from '@ant-design/icons'
 
-const header = [
-  { title: 'Contact Name' },
-  { title: 'Email' },
-  { title: 'Company' },
-  { title: 'Phone' },
-  { title: 'Lead Source' },
-  { title: 'Actions' },
-]
+type SortKey = 'recent' | 'name' | 'company'
+
+const formatDate = (value: string) => {
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) {
+    return '—'
+  }
+  return parsed.toLocaleDateString()
+}
+
 const ClientComponent: React.FC = () => {
-  const [show, setShow] = useState<Record<string, boolean>>({
-    modal: false,
-    offcanvas: false,
-  })
+  const { data, isLoading } = useSelector((state: RootState) => state.contacts)
+  const [messageApi, contextHolder] = message.useMessage()
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+  const [sortKey, setSortKey] = useState<SortKey>('recent')
 
-  const [selectedContact, setSelectedContact] = useState<Contact>()
+  const sortedContacts = useMemo(() => {
+    const list = [...data]
+    const sorters: Record<SortKey, (a: Contact, b: Contact) => number> = {
+      recent: (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      name: (a, b) => a.name.localeCompare(b.name),
+      company: (a, b) =>
+        (a.company?.name ?? '').localeCompare(b.company?.name ?? ''),
+    }
+    return list.sort(sorters[sortKey])
+  }, [data, sortKey])
 
-  const handleShow = (offcanvasName: string) => {
-    setShow(prevShow => ({ ...prevShow, [offcanvasName]: true }))
-  }
-  const handleClose = (offcanvasName: string) => {
-    setShow(prevShow => ({ ...prevShow, [offcanvasName]: false }))
-  }
+  const filteredContacts = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase()
+    if (!query) return sortedContacts
+    return sortedContacts.filter(contact => {
+  const nameMatch = (contact.name ?? '').toLowerCase().includes(query)
+  const emailMatch = (contact.email ?? '').toLowerCase().includes(query)
+  const phoneMatch = (contact.phone ?? '').toLowerCase().includes(query)
+      const companyName = contact.company?.name ?? ''
+      const companyMatch = companyName.toLowerCase().includes(query)
+      return nameMatch || emailMatch || phoneMatch || companyMatch
+    })
+  }, [sortedContacts, searchTerm])
 
-  const [manageContactsData, setmanageContactsData] = useState([...Contactstable])
-  const handleDelete = (idToRemove: number) => {
-    const updatedInvoiceData = manageContactsData.filter(item => item.id !== idToRemove)
-    setmanageContactsData(updatedInvoiceData)
-  }
+  const columns: ColumnsType<Contact> = useMemo(() => {
+    return [
+      {
+        title: 'Contact',
+        dataIndex: 'name',
+        key: 'name',
+        render: (_: string, record: Contact) => (
+          <Space size="middle">
+            <Avatar src={record.image_url} alt={record.name}>
+              {record.name?.[0]?.toUpperCase()}
+            </Avatar>
+            <Space direction="vertical" size={0}>
+              <Typography.Text strong>{record.name}</Typography.Text>
+              {record.role && (
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {record.role}
+                </Typography.Text>
+              )}
+            </Space>
+          </Space>
+        ),
+      },
+      {
+        title: 'Email',
+        dataIndex: 'email',
+        key: 'email',
+        render: (value: string) => (
+          <Space>
+            <MailOutlined />
+            <Typography.Text>{value}</Typography.Text>
+          </Space>
+        ),
+      },
+      {
+        title: 'Phone',
+        dataIndex: 'phone',
+        key: 'phone',
+        width: 180,
+        render: (value: string) => (
+          <Space>
+            <PhoneOutlined />
+            <Typography.Text style={{ whiteSpace: 'nowrap' }}>{value}</Typography.Text>
+          </Space>
+        ),
+      },
+      {
+        title: 'Organization',
+        key: 'organization',
+        render: (_: string, record: Contact) => {
+          if (record.company) {
+            const details = [
+              'Company client',
+              record.company.city,
+            ].filter(Boolean)
+            return (
+              <Space size="middle">
+                <Avatar
+                  src={record.company.logo}
+                  alt={record.company.name}
+                  shape="square"
+                >
+                  {record.company.name?.[0]?.toUpperCase()}
+                </Avatar>
+                <Space direction="vertical" size={0}>
+                  <Typography.Text>{record.company.name}</Typography.Text>
+                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                    {details.join(' • ')}
+                  </Typography.Text>
+                </Space>
+              </Space>
+            )
+          }
 
-  const [selectedItems, setSelectedItems] = useState<Contact[]>([])
+          const roleDetail = record.role ? ` • ${record.role}` : ''
+          const addressDetail = record.personal_address ?? 'No address on file'
 
-  const handleCheckboxClick = (id: number) => {
-    setSelectedItems((prevSelected: Contact[]) =>
-      prevSelected.some((item: Contact) => item.id === id)
-        ? prevSelected.filter((item: Contact) => item.id !== id)
-        : [...prevSelected, manageContactsData.find(contact => contact.id === id)!]
+          return (
+            <Space direction="vertical" size={0}>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                {`Individual client${roleDetail}`}
+              </Typography.Text>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                {addressDetail}
+              </Typography.Text>
+            </Space>
+          )
+        },
+      },
+      {
+        title: 'Actions',
+        key: 'actions',
+        render: () => (
+          <Space>
+            <Button type="text" icon={<EditOutlined />} disabled />
+            <Button type="text" danger icon={<DeleteOutlined />} disabled />
+          </Space>
+        ),
+      },
+    ]
+  }, [])
+
+  const expandedRowRender = (record: Contact) => {
+    const company = record.company
+
+    return (
+      <Descriptions
+        size="small"
+        column={company ? 2 : 1}
+        bordered
+        styles={{ label: { width: 180 }, content: { minWidth: 200 } }}
+      >
+        <Descriptions.Item label="Client Type">
+          {company ? 'Company' : 'Individual'}
+        </Descriptions.Item>
+        <Descriptions.Item label="Email">{record.email}</Descriptions.Item>
+        <Descriptions.Item label="Phone">{record.phone}</Descriptions.Item>
+        <Descriptions.Item label="Role">{record.role ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="Personal Address">
+          {record.personal_address ?? '—'}
+        </Descriptions.Item>
+        <Descriptions.Item label="Created">
+          {formatDate(record.created_at)}
+        </Descriptions.Item>
+        <Descriptions.Item label="Updated">
+          {formatDate(record.updated_at)}
+        </Descriptions.Item>
+
+        {company && (
+          <>
+            <Descriptions.Item label="Company Name">
+              {company.name}
+            </Descriptions.Item>
+            <Descriptions.Item label="Legal Name">
+              {company.legal_name ?? '—'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Headquarters">
+              {company.address ?? '—'}
+            </Descriptions.Item>
+            <Descriptions.Item label="City">{company.city ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Primary Contact">
+              {company.primary_contact ?? '—'}
+            </Descriptions.Item>
+            <Descriptions.Item label="ICE">{company.ice ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="RC">{company.rc ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Patente">
+              {company.patente ?? '—'}
+            </Descriptions.Item>
+            <Descriptions.Item label="CNSS">{company.cnss ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Tax ID">{company.tax_id ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Bank Name">
+              {company.bank_name ?? '—'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Bank Account">
+              {company.bank_account ?? '—'}
+            </Descriptions.Item>
+            <Descriptions.Item label="Bank SWIFT">
+              {company.bank_swift ?? '—'}
+            </Descriptions.Item>
+          </>
+        )}
+      </Descriptions>
     )
   }
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      setSelectedItems(manageContactsData.filter(contact => contact.id))
-    } else {
-      setSelectedItems([])
+
+  const escapeCsvValue = (value: unknown) => {
+    if (value === null || value === undefined) return '""'
+    let stringValue = ''
+    if (typeof value === 'string') {
+      stringValue = value
+    } else if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+      stringValue = value.toString()
+    } else if (value instanceof Date) {
+      stringValue = value.toISOString()
+    } else if (typeof value === 'object') {
+      stringValue = JSON.stringify(value)
     }
+    const escapedValue = stringValue.replace(/"/g, '""')
+    return `"${escapedValue}"`
   }
 
+  const handleExportCsv = useCallback(() => {
+    if (!filteredContacts.length) {
+      messageApi.info('No contacts to export')
+      return
+    }
+
+    const header = [
+      'ID',
+      'Name',
+      'Email',
+      'Phone',
+      'Client Type',
+      'Company Name',
+      'Company City',
+      'Company Address',
+      'Created At',
+      'Updated At',
+    ]
+
+    const rows = filteredContacts.map(contact => [
+      contact.id,
+      contact.name,
+      contact.email,
+      contact.phone,
+      contact.company ? 'Company' : 'Individual',
+      contact.company?.name ?? '',
+      contact.company?.city ?? '',
+      contact.company?.address ?? '',
+      contact.created_at,
+      contact.updated_at,
+    ])
+
+    const csv = [header, ...rows]
+      .map(row => row.map(escapeCsvValue).join(','))
+      .join('\r\n')
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = window.URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    const timestamp = new Date().toISOString().slice(0, 10)
+    anchor.download = `contacts-${timestamp}.csv`
+    anchor.click()
+    window.URL.revokeObjectURL(url)
+  }, [filteredContacts, messageApi])
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
+  }
+
+  const sortMenuItems = [
+    { key: 'recent', label: 'Recently Added' },
+    { key: 'name', label: 'Alphabetical' },
+    { key: 'company', label: 'Company Name' },
+  ]
+
   return (
-    <Fragment>
+    <>
+      {contextHolder}
       <Seo title="Dashboards-Contacts" />
       <Pageheader title="Dashboards" subtitle="CRM" currentPage="Contacts" activePage="Contacts" />
-      <Row>
-        <Col xl={12}>
-          <Card className="custom-card">
-            <Card.Header className="d-flex align-items-center justify-content-between flex-wrap gap-3">
-              <div className="card-title">Contacts</div>
-              <div className="d-flex flex-wrap gap-2">
-                <SpkButton
-                  Buttonvariant="primary"
-                  Customclass="btn"
-                  onClickfunc={() => handleShow('modal')}
-                  data-bs-toggle="modal"
-                  data-bs-target="#create-contact"
-                >
-                  <i className="ri-add-line me-1 fw-medium align-middle"></i>Create Contact
-                </SpkButton>
-                <SpkButton Buttonvariant="success" Customclass="btn">
-                  Export As CSV
-                </SpkButton>
-                <SpkDropdown
-                  toggleas="a"
-                  Navigate="#!"
-                  Customtoggleclass="btn btn-light btn-wave waves-effect waves-light no-caret"
-                  Toggletext="Sort By"
-                  Arrowicon={true}
-                >
-                  <Dropdown.Item>Newest</Dropdown.Item>
-                  <Dropdown.Item>Date Added</Dropdown.Item>
-                  <Dropdown.Item>A - Z</Dropdown.Item>
-                </SpkDropdown>
-              </div>
-            </Card.Header>
-            <Card.Body className="p-0">
-              <div className="table-responsive">
-                <SpkTables
-                  tableClass="text-nowrap contacts-table"
-                  onChange={handleSelectAll}
-                  checked={selectedItems.length === manageContactsData.length}
-                  showCheckbox={true}
-                  customCheckClass="check-all"
-                  header={header}
-                >
-                  {manageContactsData.map(contact => (
-                    <tr className="crm-contact" key={contact.id}>
-                      <td>
-                        <Form.Check
-                          type="checkbox"
-                          id="checkboxNoLabel1"
-                          value=""
-                          aria-label="..."
-                          onChange={() => handleCheckboxClick(contact.id)}
-                          checked={selectedItems.includes(contact)}
-                        />
-                      </td>
-                      <td>
-                        <div className="d-flex align-items-center gap-2">
-                          <div className="lh-1">
-                            <span className="avatar avatar-rounded avatar-sm">
-                              <Image src={contact.image_url} alt={contact.name} />
-                            </span>
-                          </div>
-                          <div>
-                            <Link
-                              data-bs-toggle="offcanvas"
-                              onClick={() => handleShow('offcanvas')}
-                              to="#!"
-                              role="button"
-                              aria-controls="offcanvasExample"
-                            >
-                              <span className="d-block fw-medium">{contact.name}</span>
-                            </Link>
-                            {/*<SpkTooltips tooltipClass="tooltip-primary" title="Last Contacted" placement="top">*/}
-                            {/*  <span className="d-block text-muted fs-11"*/}
-                            {/*        title="Last Contacted">*/}
-                            {/*    <i*/}
-                            {/*      className="ri-account-circle-line me-1 fs-13 align-middle"></i>*/}
-                            {/*    {contact.lastContacted}*/}
-                            {/*  </span>*/}
-                            {/*</SpkTooltips>*/}
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="d-block mb-1">
-                          <i className="ri-mail-line me-2 align-middle fs-14 text-muted"></i>
-                          {contact.email}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="d-flex align-items-center gap-2">
-                          <div className="lh-1">
-                            <span className="avatar avatar-sm avatar-rounded">
-                              <Image src={contact?.company?.logo} alt={contact.company?.name} />
-                            </span>
-                          </div>
-                          <div>{contact.company?.name}</div>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="d-block">
-                          <i className="ri-phone-line me-2 align-middle fs-14 text-muted"></i>
-                          {contact.phone}
-                        </span>
-                      </td>
-                      <td>
-                        <SpkBadge variant="" Customclass="bg-primary">
-                          {contact.source}
-                        </SpkBadge>
-                      </td>
-                      <td>
-                        <div className="btn-list">
-                          <Link
-                            onClick={() => {
-                              handleShow('offcanvas')
-                              setSelectedContact(contact)
-                            }}
-                            to="#!"
-                            className="btn btn-sm btn-warning-light btn-icon"
-                          >
-                            <i className="ri-eye-line"></i>
-                          </Link>
-                          <SpkButton
-                            Buttonvariant=""
-                            Customclass="btn btn-sm btn-info-light btn-icon"
-                          >
-                            <i className="ri-pencil-line"></i>
-                          </SpkButton>
-                          <SpkButton
-                            Buttonvariant=""
-                            onClickfunc={() => handleDelete(contact.id)}
-                            Customclass="btn btn-sm btn-danger-light btn-icon contact-delete"
-                          >
-                            <i className="ri-delete-bin-line"></i>
-                          </SpkButton>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </SpkTables>
-              </div>
-            </Card.Body>
-            <Card.Footer className="border-top-0">
-              <div className="d-flex align-items-center flex-wrap gap-1">
-                <div>
-                  Showing 10 Entries <i className="bi bi-arrow-right ms-2 fw-medium"></i>
-                </div>
-                <div className="ms-auto">
-                  <nav aria-label="Page navigation" className="pagination-style-4">
-                    <Pagination className="mb-0">
-                      <Pagination.Prev disabled>Prev</Pagination.Prev>
-                      <Pagination.Item active>{1}</Pagination.Item>
-                      <Pagination.Item>{2}</Pagination.Item>
-                      <Pagination.Next className="text-primary">Next</Pagination.Next>
-                    </Pagination>
-                  </nav>
-                </div>
-              </div>
-            </Card.Footer>
-          </Card>
-        </Col>
-      </Row>
-      <ClientModal show={show.modal} handleClose={() => handleClose('modal')} />
-      <ClientDetails
-        show={show.offcanvas}
-        handleClose={() => handleClose('offcanvas')}
-        contact={selectedContact}
-      />
-    </Fragment>
+  <Card variant="borderless" style={{ marginBottom: 16 }}>
+        <Space style={{ width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <Space size="middle" wrap>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
+              Create Contact
+            </Button>
+            <Button onClick={handleExportCsv}>Export As CSV</Button>
+            <Dropdown
+              menu={{
+                items: sortMenuItems,
+                selectable: true,
+                selectedKeys: [sortKey],
+                onClick: ({ key }) => setSortKey(key as SortKey),
+              }}
+            >
+              <Button icon={<DownOutlined />}>Sort By</Button>
+            </Dropdown>
+          </Space>
+          <Space.Compact style={{ maxWidth: 320, width: '100%' }}>
+            <Input
+              allowClear
+              prefix={<SearchOutlined />}
+              placeholder="Search contacts"
+              value={searchTerm}
+              onChange={event => setSearchTerm(event.target.value)}
+            />
+          </Space.Compact>
+        </Space>
+      </Card>
+  <Card variant="borderless">
+        <Table<Contact>
+          rowKey="id"
+          loading={isLoading}
+          columns={columns}
+          dataSource={filteredContacts}
+          rowSelection={rowSelection}
+          expandable={{ expandedRowRender, expandRowByClick: true }}
+          pagination={{ pageSize: 10, showSizeChanger: false }}
+          locale={{ emptyText: 'No contacts yet' }}
+        />
+      </Card>
+      <ClientModal show={isModalOpen} handleClose={() => setIsModalOpen(false)} />
+    </>
   )
 }
 

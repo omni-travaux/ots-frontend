@@ -50,6 +50,10 @@ export const companyTaxFields: FormFieldConfig[] = [
     maxLength: 15,
     helpText: '15 digits',
     colSize: 6,
+    rules: [
+      { required: true, message: 'Please enter ICE' },
+      { pattern: /^\d{15}$/, message: 'ICE must be exactly 15 digits' },
+    ],
   },
   {
     name: 'rc',
@@ -127,6 +131,10 @@ export const individualContactFields: FormFieldConfig[] = [
     placeholder: 'john@example.com',
     required: true,
     colSize: 6,
+    rules: [
+      { required: true, message: 'Please enter an email address' },
+      { type: 'email', message: 'Please enter a valid email address' },
+    ],
   },
   {
     name: 'contactPhone',
@@ -185,6 +193,10 @@ export const companyContactFields: FormFieldConfig[] = [
     placeholder: 'john@example.com',
     required: true,
     colSize: 6,
+    rules: [
+      { required: true, message: 'Please enter an email address' },
+      { type: 'email', message: 'Please enter a valid email address' },
+    ],
   },
   {
     name: 'contactPhone',

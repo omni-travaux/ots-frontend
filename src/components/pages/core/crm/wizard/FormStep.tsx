@@ -1,5 +1,5 @@
-import React from 'react'
-import { Col, Form, Row } from 'react-bootstrap'
+import { Col, Form, Input, Row, Select } from 'antd'
+import type { Rule } from 'antd/es/form'
 
 // Field configuration types
 export type FieldType = 'text' | 'email' | 'tel' | 'select' | 'file'
@@ -20,20 +20,13 @@ export interface FormFieldConfig {
   helpText?: string
   options?: SelectOption[] // For select fields
   accept?: string // For file inputs
-  // Custom render for complex fields (file upload, etc.)
-  customRender?: (props: {
-    value: string
-    onChange: (value: string) => void
-    onRemove?: () => void
-  }) => React.ReactNode
+  rules?: Rule[]
 }
 
-interface FormStepProps<T extends Record<string, string>> {
+interface FormStepProps {
   title?: string
   description?: string
   fields: FormFieldConfig[]
-  formData: T
-  onFieldChange: (fieldName: keyof T, value: string) => void
   backgroundColor?: string
   borderColor?: string
 }
@@ -49,75 +42,54 @@ interface FormStepProps<T extends Record<string, string>> {
  *     { name: 'companyName', label: 'Company Name', type: 'text', required: true, colSize: 6 },
  *     { name: 'city', label: 'City', type: 'text', required: true, colSize: 6 }
  *   ]}
- *   formData={formData}
- *   onFieldChange={updateField}
  *   backgroundColor="#f0f7ff"
  * />
  * ```
  */
-function FormStep<T extends Record<string, string>>({
+function FormStep({
   title,
   description,
   fields,
-  formData,
-  onFieldChange,
-}: FormStepProps<T>) {
+}: FormStepProps) {
+  const sharedItemProps = {
+    labelCol: { span: 24 },
+    wrapperCol: { span: 24 },
+    labelAlign: 'left' as const,
+    colon: false,
+  }
+
   const renderField = (field: FormFieldConfig) => {
     const colSize = field.colSize ?? 12
-    const fieldValue = (formData[field.name as keyof T] as string) ?? ''
+    const span = Math.max(1, Math.min(24, Math.round((colSize / 12) * 24)))
+    const baseMessage = field.type === 'select' ? 'Please select' : 'Please enter'
+    const rules: Rule[] | undefined = field.rules ??
+      (field.required ? [{ required: true, message: `${baseMessage} ${field.label.toLowerCase()}` }] : undefined)
 
-    // Use custom render if provided
-    if (field.customRender) {
-      return (
-        <Col key={field.name} xs={12} md={colSize}>
-          <Form.Group>
-            <Form.Label>
-              {field.label} {field.required && '*'}
-            </Form.Label>
-            {field.customRender({
-              value: fieldValue,
-              onChange: value => onFieldChange(field.name as keyof T, value),
-            })}
-            {field.helpText && <Form.Text className="text-muted">{field.helpText}</Form.Text>}
-          </Form.Group>
-        </Col>
-      )
-    }
-
-    // Standard field rendering
     return (
-      <Col key={field.name} xs={12} md={colSize}>
-        <Form.Group>
-          <Form.Label>
-            {field.label} {field.required && '*'}
-          </Form.Label>
-
+      <Col key={field.name} xs={24} sm={span}>
+        <Form.Item
+          name={field.name}
+          label={field.label}
+          extra={field.helpText}
+          style={{ marginBottom: 16 }}
+          required={field.required}
+          rules={rules}
+          {...sharedItemProps}
+        >
           {field.type === 'select' ? (
-            <Form.Select
-              value={fieldValue}
-              onChange={e => onFieldChange(field.name as keyof T, e.target.value)}
-              required={field.required}
-            >
-              {field.options?.map(opt => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </Form.Select>
-          ) : (
-            <Form.Control
-              type={field.type}
+            <Select
               placeholder={field.placeholder}
-              value={fieldValue}
-              onChange={e => onFieldChange(field.name as keyof T, e.target.value)}
-              required={field.required}
+              allowClear={!field.required}
+              options={field.options?.map(opt => ({ label: opt.label, value: opt.value }))}
+            />
+          ) : (
+            <Input
+              type={field.type === 'file' ? 'text' : field.type}
+              placeholder={field.placeholder}
               maxLength={field.maxLength}
-              accept={field.accept}
             />
           )}
-
-          {field.helpText && <Form.Text className="text-muted">{field.helpText}</Form.Text>}
-        </Form.Group>
+        </Form.Item>
       </Col>
     )
   }
@@ -126,7 +98,7 @@ function FormStep<T extends Record<string, string>>({
     <>
       {title && <h5 className="mb-3">{title}</h5>}
       {description && <p className="text-muted mb-3">{description}</p>}
-      <Row className="g-3">{fields.map(renderField)}</Row>
+      <Row gutter={[16, 16]}>{fields.map(renderField)}</Row>
     </>
   )
 }

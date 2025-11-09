@@ -1,36 +1,107 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Form } from 'react-bootstrap'
-import { useDispatch, useSelector } from 'react-redux'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
 import face9 from '@/assets/images/faces/9.jpg'
 import companyLogo9 from '@/assets/images/company-logos/9.png'
-import type { Company, Contact } from '@redux/slices/ClientSlice.ts'
-import { addContact } from '@redux/slices/ClientSlice.ts'
+import type {
+  Contact,
+  CreateCompanyClientPayload,
+  CreateCompanyInput,
+  CreateContactInput,
+} from '@redux/slices/clientTypes.ts'
+import { createClientContact, createCompanyClient } from '@redux/slices/ClientSlice.ts'
 import type { RootState } from '@redux/store.tsx'
+import { useAppDispatch } from '@redux/store.tsx'
 import type { ClientFormData, SimpleContact } from './wizard/contactTypes'
-import { Button, Drawer, Modal, Steps, Tag, message } from 'antd'
+import { Button, Drawer, Form, Modal, Steps, Tag, message } from 'antd'
+import type { InputRef } from 'antd/es/input'
 import CompanyInfoStep from '@components/pages/core/crm/wizard/steps/CompanyInfoStep.tsx'
 import CompanyTaxStep from '@components/pages/core/crm/wizard/steps/CompanyTaxStep.tsx'
 import CompanyBankingStep from '@components/pages/core/crm/wizard/steps/CompanyBankingStep.tsx'
 import IndividualContactStep from '@components/pages/core/crm/wizard/steps/IndividualContactStep.tsx'
 import ClientTypeStep from '@components/pages/core/crm/wizard/steps/ClientTypeStep.tsx'
-import { CompanyContactStep } from '@components/pages/core/crm/wizard/steps/CompanyContactStep.tsx'
+import CompanyContactStep from '@components/pages/core/crm/wizard/steps/CompanyContactStep.tsx'
+import {
+  companyBankingFields,
+  companyContactFields,
+  companyInfoFields,
+  companyTaxFields,
+  individualContactFields,
+} from '@components/pages/core/crm/wizard/formStepConfigs'
+
+const initialFormValues: ClientFormData = {
+  contactName: '',
+  contactEmail: '',
+  contactPhone: '',
+  contactRole: '',
+  personalAddress: '',
+  source: 'website',
+  companyName: '',
+  companyLegalName: '',
+  companyCity: '',
+  companyAddress: '',
+  ice: '',
+  rc: '',
+  patente: '',
+  cnss: '',
+  taxId: '',
+  bankName: '',
+  bankAccount: '',
+  bankSwift: '',
+}
+
+const individualFieldNames = individualContactFields.map(field => field.name)
+const companyInfoFieldNames = companyInfoFields.map(field => field.name)
+const companyTaxFieldNames = companyTaxFields.map(field => field.name)
+const companyBankingFieldNames = companyBankingFields.map(field => field.name)
+const companyContactFieldNames = companyContactFields.map(field => field.name)
 
 interface ClientModalProps {
   show: boolean
   handleClose: () => void
 }
 
-const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
-  const dispatch = useDispatch()
-  const contacts = useSelector((state: RootState) => state.contacts.data)
-  const formRef = useRef<HTMLFormElement | null>(null)
+const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose }) => {
+  const dispatch = useAppDispatch()
+  const { data: contacts, isSaving } = useSelector((state: RootState) => state.contacts)
+  const [form] = Form.useForm<ClientFormData>()
+  const [messageApi, contextHolder] = message.useMessage()
   const [currentStep, setCurrentStep] = useState(0)
   const [clientType, setClientType] = useState<'individual' | 'company' | ''>('')
   const [contactMode, setContactMode] = useState('new')
   const [searchQuery, setSearchQuery] = useState('')
-  const searchInputRef = useRef<HTMLInputElement | null>(null)
+  const searchInputRef = useRef<InputRef | null>(null)
   const [selectedContacts, setSelectedContacts] = useState<SimpleContact[]>([])
   const [useDrawer, setUseDrawer] = useState(false)
+  const [formSnapshot, setFormSnapshot] = useState<ClientFormData>(initialFormValues)
+
+  const syncFormSnapshot = () => {
+    const currentValues = form.getFieldsValue(true) as ClientFormData
+    setFormSnapshot({ ...initialFormValues, ...currentValues })
+  }
+
+  const handleValuesChange = () => {
+    syncFormSnapshot()
+  }
+
+  const clearDraft = useCallback(() => {
+    localStorage.removeItem('clientWizardDraft')
+  }, [])
+
+  const resetWizard = useCallback(() => {
+    handleClose()
+    setUseDrawer(false)
+    form.resetFields()
+    setFormSnapshot(initialFormValues)
+    setSelectedContacts([])
+    setContactMode('new')
+    setSearchQuery('')
+    setClientType('')
+    setCurrentStep(0)
+    setCompanyLogo(companyLogo9)
+    setCompanyLogoPreview(null)
+    _setContactImagePreview(null)
+    clearDraft()
+  }, [clearDraft, form, handleClose])
 
   // derive active title for header
   const activeTitle = useMemo(() => {
@@ -52,27 +123,6 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
     }
     return ''
   }, [clientType, currentStep])
-  const [formData, setFormData] = useState<ClientFormData>({
-    contactName: '',
-    contactEmail: '',
-    contactPhone: '',
-    contactRole: '',
-    personalAddress: '',
-    source: 'website',
-    companyName: '',
-    companyLegalName: '',
-    companyCity: '',
-    companyAddress: '',
-    ice: '',
-    rc: '',
-    patente: '',
-    cnss: '',
-    taxId: '',
-    bankName: '',
-    bankAccount: '',
-    bankSwift: '',
-  })
-
   const [_companyLogo, setCompanyLogo] = useState<string | File | null>(companyLogo9)
   const [companyLogoPreview, setCompanyLogoPreview] = useState<string | null>(null)
   const [_contactImage, _setContactImage] = useState<string | File | null>(face9)
@@ -94,10 +144,6 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
   )
 
   // Field update helper
-  const updateField = (field: keyof ClientFormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
-  }
-
   // Company logo handlers
   const handleCompanyLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e?.target?.files?.[0]
@@ -105,11 +151,11 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
       // basic file validation (#7)
       const maxSize = 5 * 1024 * 1024 // 5MB
       if (!file.type.startsWith('image/')) {
-        message.error('Please upload an image file')
+        messageApi.error('Please upload an image file')
         return
       }
       if (file.size > maxSize) {
-        message.error('Image exceeds 5MB')
+        messageApi.error('Image exceeds 5MB')
         return
       }
       setCompanyLogo(file)
@@ -136,6 +182,8 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
       return [...prev, contact]
     })
     setSearchQuery('')
+    form.resetFields(companyContactFieldNames)
+    syncFormSnapshot()
     setTimeout(() => searchInputRef.current?.focus(), 0)
   }
 
@@ -143,191 +191,124 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
     setSelectedContacts(prev => prev.filter(c => String(c.id) !== String(id)))
   }
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (!validateCurrentStep()) return
-
-    if (clientType === 'individual') {
-      const newContact: Omit<Contact, 'id' | 'created_at' | 'updated_at'> = {
-        name: formData.contactName,
-        email: formData.contactEmail,
-        phone: formData.contactPhone,
-        role: formData.contactRole || undefined,
-        personal_address: formData.personalAddress || undefined,
-        source: formData.source,
-        image_url: contactImagePreview ?? undefined,
-      }
-
-      // Dispatch to Redux
-      dispatch(
-        addContact({
-          ...newContact,
-          id: Date.now(), // Generate temp ID (should come from backend)
-          created_at: new Date(),
-          updated_at: new Date(),
-        } as Contact)
-      )
-
-      console.log('Creating individual contact:', newContact)
-      alert('Individual contact created!')
-      props.handleClose()
-    } else {
-      // Company creation logic
-      const newCompany: Omit<Company, 'id' | 'created_at' | 'updated_at'> = {
-        name: formData.companyName,
-        legal_name: formData.companyLegalName || undefined,
-        city: formData.companyCity,
-        address: formData.companyAddress,
-        ice: formData.ice,
-        rc: formData.rc || undefined,
-        patente: formData.patente || undefined,
-        cnss: formData.cnss || undefined,
-        tax_id: formData.taxId || undefined,
-        bank_name: formData.bankName || undefined,
-        bank_account: formData.bankAccount || undefined,
-        bank_swift: formData.bankSwift || undefined,
-        logo: companyLogoPreview ?? undefined,
-      }
-
-      if (selectedContacts && selectedContacts.length > 0) {
-        console.log('Creating company:', newCompany)
-        console.log(
-          'Linking existing contacts:',
-          selectedContacts.map(c => c.id)
-        )
-        alert(`Company created and linked to ${selectedContacts.map(c => c.name).join(', ')}!`)
-        props.handleClose()
-        return
-      } else {
-        const newContact: Omit<Contact, 'id' | 'created_at' | 'updated_at' | 'company'> = {
-          name: formData.contactName,
-          email: formData.contactEmail,
-          phone: formData.contactPhone,
-          role: formData.contactRole || undefined,
-          source: formData.source,
+  const handleSubmit = async (values: ClientFormData) => {
+    try {
+      if (clientType === 'individual') {
+        const payload: CreateContactInput = {
+          name: values.contactName,
+          email: values.contactEmail,
+          phone: values.contactPhone,
+          source: values.source,
+          role: values.contactRole ?? undefined,
+          personal_address: values.personalAddress ?? undefined,
           image_url: contactImagePreview ?? undefined,
         }
 
-        console.log('Creating company:', newCompany)
-        console.log('Creating new contact:', newContact)
-
-        // Dispatch contact to Redux (company creation would be handled by backend later)
-        dispatch(
-          addContact({
-            ...newContact,
-            id: Date.now(),
-            created_at: new Date(),
-            updated_at: new Date(),
-          } as Contact)
-        )
-
-        alert('Company and new contact created!')
-        props.handleClose()
+        await dispatch(createClientContact(payload)).unwrap()
+  messageApi.success('Individual contact created')
+        resetWizard()
+        return
       }
+
+      if (clientType === 'company') {
+        const companyPayload: CreateCompanyInput = {
+          name: values.companyName,
+          city: values.companyCity,
+          address: values.companyAddress,
+          ice: values.ice,
+          legal_name: values.companyLegalName ?? undefined,
+          logo: companyLogoPreview ?? undefined,
+          rc: values.rc ?? undefined,
+          patente: values.patente ?? undefined,
+          cnss: values.cnss ?? undefined,
+          tax_id: values.taxId ?? undefined,
+          bank_name: values.bankName ?? undefined,
+          bank_account: values.bankAccount ?? undefined,
+          bank_swift: values.bankSwift ?? undefined,
+        }
+
+        const existingContactIds = selectedContacts
+          .map(contact => Number(contact.id))
+          .filter(id => !Number.isNaN(id))
+
+        const companyRequest: CreateCompanyClientPayload = {
+          company: companyPayload,
+          existingContactIds,
+        }
+
+        if (existingContactIds.length === 0) {
+          companyRequest.newContact = {
+            name: values.contactName,
+            email: values.contactEmail,
+            phone: values.contactPhone,
+            source: values.source,
+            role: values.contactRole ?? undefined,
+            personal_address: values.personalAddress ?? undefined,
+            image_url: contactImagePreview ?? undefined,
+          }
+        }
+
+        await dispatch(createCompanyClient(companyRequest)).unwrap()
+
+        messageApi.success(
+          existingContactIds.length > 0
+            ? `Company created and linked to ${selectedContacts.map(c => c.name).join(', ')}`
+            : 'Company and new contact created'
+        )
+        resetWizard()
+        return
+      }
+
+      messageApi.warning('Please select a client type before submitting.')
+    } catch (error) {
+      const description =
+        typeof error === 'string'
+          ? error
+          : (error as Error)?.message ?? 'Failed to save client information'
+      messageApi.error(description)
     }
-    // if (clientType === 'company') {
-    //   if (currentStep === 1) {
-    //     if (!formData.companyName?.trim()) { message.error('Please enter company commercial name'); return false }
-    //     if (!formData.companyCity?.trim()) { message.error('Please enter company city'); return false }
-    //     if (!formData.companyAddress?.trim()) { message.error('Please enter company address'); return false }
-    //     return true
-    //   }
-    //   if (currentStep === 2) {
-    //     if (!isDigits(formData.ice || '', 15)) { message.error('ICE must be exactly 15 digits'); return false }
-    //     return true
-    //   }
-    //   if (currentStep === 3) {
-    //     // Optional for now
-    //     return true
-    //   }
-    //   if (currentStep === 4) {
-    //     if (selectedContacts.length > 0) return true
-    //     if (!formData.contactName?.trim()) { message.error('Please enter contact full name'); return false }
-    //     if (!isEmail(formData.contactEmail)) { message.error('Please enter a valid contact email'); return false }
-    //     if (!formData.contactPhone?.trim()) { message.error('Please enter contact phone'); return false }
-    //     if (!formData.source?.trim()) { message.error('Please select how you found them'); return false }
-    //     return true
-    //   }
-    // }
-    return true
   }
 
   // Simple validation for current step
   const isEmail = (v: string) => /\S+@\S+\.\S+/.test(v)
-  const validateCurrentStep = () => {
+  const validateCurrentStep = async () => {
     if (currentStep === 0) return true
-    if (clientType === 'individual' && currentStep === 1) {
-      if (!formData.contactName?.trim()) {
-        message.error('Please enter full name')
-        return false
+    try {
+      if (clientType === 'individual' && currentStep === 1) {
+        await form.validateFields(individualFieldNames)
+        return true
       }
-      if (!isEmail(formData.contactEmail)) {
-        message.error('Please enter a valid email')
-        return false
+
+      if (clientType === 'company') {
+        if (currentStep === 1) {
+          await form.validateFields(companyInfoFieldNames)
+          return true
+        }
+        if (currentStep === 2) {
+          await form.validateFields(companyTaxFieldNames)
+          return true
+        }
+        if (currentStep === 3) {
+          await form.validateFields(companyBankingFieldNames)
+          return true
+        }
+        if (currentStep === 4) {
+          if (selectedContacts.length > 0) return true
+          await form.validateFields(companyContactFieldNames)
+          return true
+        }
       }
-      if (!formData.contactPhone?.trim()) {
-        message.error('Please enter phone number')
-        return false
-      }
-      if (!formData.source?.trim()) {
-        message.error('Please select a source')
-        return false
-      }
-      return true
+    } catch {
+      return false
     }
-    if (clientType === 'company') {
-      if (currentStep === 1) {
-        if (!formData.companyName?.trim()) {
-          message.error('Please enter company commercial name')
-          return false
-        }
-        if (!formData.companyCity?.trim()) {
-          message.error('Please enter company city')
-          return false
-        }
-        if (!formData.companyAddress?.trim()) {
-          message.error('Please enter company address')
-          return false
-        }
-        return true
-      }
-      if (currentStep === 2) {
-        if (!/^\d{15}$/.test(formData.ice || '')) {
-          message.error('ICE must be exactly 15 digits')
-          return false
-        }
-        return true
-      }
-      if (currentStep === 3) {
-        return true // optional
-      }
-      if (currentStep === 4) {
-        if (selectedContacts.length > 0) return true
-        if (!formData.contactName?.trim()) {
-          message.error('Please enter contact full name')
-          return false
-        }
-        if (!isEmail(formData.contactEmail)) {
-          message.error('Please enter a valid contact email')
-          return false
-        }
-        if (!formData.contactPhone?.trim()) {
-          message.error('Please enter contact phone')
-          return false
-        }
-        if (!formData.source?.trim()) {
-          message.error('Please select how you found them')
-          return false
-        }
-        return true
-      }
-    }
+
     return true
   }
 
   // Step navigation
-  const handleNext = () => {
-    if (!validateCurrentStep()) return
+  const handleNext = async () => {
+    const canProceed = await validateCurrentStep()
+    if (!canProceed) return
     if (clientType === 'individual') setCurrentStep(prev => Math.min(prev + 1, 1))
     else setCurrentStep(prev => Math.min(prev + 1, 4))
   }
@@ -365,21 +346,23 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
       switch (st.key) {
         case 'individual-contact':
           s[st.key] =
-            formData.contactName &&
-            isEmail(formData.contactEmail) &&
-            formData.contactPhone &&
-            formData.source
+            formSnapshot.contactName &&
+            isEmail(formSnapshot.contactEmail) &&
+            formSnapshot.contactPhone &&
+            formSnapshot.source
               ? 'valid'
               : 'pending'
           break
         case 'company-info':
           s[st.key] =
-            formData.companyName && formData.companyCity && formData.companyAddress
+            formSnapshot.companyName &&
+            formSnapshot.companyCity &&
+            formSnapshot.companyAddress
               ? 'valid'
               : 'pending'
           break
         case 'company-tax':
-          s[st.key] = /^\d{15}$/.test(formData.ice || '') ? 'valid' : 'pending'
+          s[st.key] = /^\d{15}$/.test(formSnapshot.ice ?? '') ? 'valid' : 'pending'
           break
         case 'company-banking':
           s[st.key] = 'pending' // optional
@@ -387,10 +370,10 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
         case 'company-contact':
           s[st.key] =
             selectedContacts.length > 0 ||
-            (formData.contactName &&
-              isEmail(formData.contactEmail) &&
-              formData.contactPhone &&
-              formData.source)
+            (formSnapshot.contactName &&
+              isEmail(formSnapshot.contactEmail) &&
+              formSnapshot.contactPhone &&
+              formSnapshot.source)
               ? 'valid'
               : 'pending'
           break
@@ -399,7 +382,7 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
       }
     })
     return s
-  }, [steps, formData, selectedContacts])
+  }, [steps, formSnapshot, selectedContacts])
 
   const renderStepTitle = (st: { key: string; title: string }) => (
     <span className="d-flex align-items-center gap-2">
@@ -419,35 +402,41 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
 
   // (#2) Draft persistence (localStorage)
   useEffect(() => {
-    // load draft on open
-    if (props.show) {
-      const raw = localStorage.getItem('clientWizardDraft')
-      if (!raw) return
-      try {
-        const draft: Partial<{
-          clientType: 'individual' | 'company'
-          currentStep: number
-          formData: Partial<ClientFormData>
-          selectedContacts: SimpleContact[]
-        }> = JSON.parse(raw)
-        if (draft.clientType) setClientType(draft.clientType)
-        if (typeof draft.currentStep === 'number') setCurrentStep(draft.currentStep)
-        if (draft.formData)
-          setFormData(prev => ({ ...prev, ...(draft.formData ?? {}) }) as ClientFormData)
-        if (Array.isArray(draft.selectedContacts)) setSelectedContacts(draft.selectedContacts)
-      } catch (err) {
-        console.warn('Failed to parse draft', err)
-      }
+    if (!show) return
+
+    const raw = localStorage.getItem('clientWizardDraft')
+    if (!raw) {
+      form.setFieldsValue(initialFormValues)
+      setFormSnapshot(initialFormValues)
+      return
     }
-  }, [props.show])
+
+    try {
+      const draft: Partial<{
+        clientType: 'individual' | 'company'
+        currentStep: number
+        formData: Partial<ClientFormData>
+        selectedContacts: SimpleContact[]
+      }> = JSON.parse(raw)
+
+      if (draft.clientType) setClientType(draft.clientType)
+      if (typeof draft.currentStep === 'number') setCurrentStep(draft.currentStep)
+      if (draft.formData) {
+        const merged = { ...initialFormValues, ...draft.formData }
+        form.setFieldsValue(merged)
+        setFormSnapshot(merged as ClientFormData)
+      }
+      if (Array.isArray(draft.selectedContacts)) setSelectedContacts(draft.selectedContacts)
+    } catch (error) {
+      console.warn('Failed to parse draft', error)
+    }
+  }, [show, form])
 
   useEffect(() => {
-    const payload = JSON.stringify({ clientType, currentStep, formData, selectedContacts })
+    const payload = JSON.stringify({ clientType, currentStep, formData: formSnapshot, selectedContacts })
     const id = setTimeout(() => localStorage.setItem('clientWizardDraft', payload), 400)
     return () => clearTimeout(id)
-  }, [clientType, currentStep, formData, selectedContacts])
-
-  const clearDraft = () => localStorage.removeItem('clientWizardDraft')
+  }, [clientType, currentStep, formSnapshot, selectedContacts])
 
   const headerTitle = (
     <div className="d-flex align-items-center justify-content-between w-100">
@@ -469,10 +458,13 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
       size="small"
       direction={vertical ? 'vertical' : 'horizontal'}
       current={currentStepsIndex}
-      onChange={nextIndex => {
-        const canNavigateForward = nextIndex <= currentStepsIndex || validateCurrentStep()
-        if (!canNavigateForward) return
-        setCurrentStep(nextIndex + 1)
+      onChange={async nextIndex => {
+        if (nextIndex <= currentStepsIndex) {
+          setCurrentStep(nextIndex + 1)
+          return
+        }
+        const canNavigateForward = await validateCurrentStep()
+        if (canNavigateForward) setCurrentStep(nextIndex + 1)
       }}
       items={steps.map(s => ({ title: renderStepTitle(s) }))}
     />
@@ -490,15 +482,11 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
       )}
 
       {/* Individual Flow - Step 1: Contact Form */}
-      {clientType === 'individual' && currentStep === 1 && (
-        <IndividualContactStep formData={formData} updateField={updateField} />
-      )}
+      {clientType === 'individual' && currentStep === 1 && <IndividualContactStep />}
 
       {/* Company Flow - Step 1: Company Info (component abstraction) */}
       {clientType === 'company' && currentStep === 1 && (
         <CompanyInfoStep
-          formData={formData}
-          updateField={updateField}
           logoPreview={companyLogoPreview}
           onLogoChange={handleCompanyLogoChange}
           onRemoveLogo={removeCompanyLogo}
@@ -506,14 +494,10 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
       )}
 
       {/* Company Flow - Step 2: Tax & Legal Info */}
-      {clientType === 'company' && currentStep === 2 && (
-        <CompanyTaxStep formData={formData} updateField={updateField} />
-      )}
+      {clientType === 'company' && currentStep === 2 && <CompanyTaxStep />}
 
       {/* Company Flow - Step 3: Banking Info */}
-      {clientType === 'company' && currentStep === 3 && (
-        <CompanyBankingStep formData={formData} updateField={updateField} />
-      )}
+      {clientType === 'company' && currentStep === 3 && <CompanyBankingStep />}
 
       {/* Company Flow - Step 4: Contact Selection/Creation */}
       {clientType === 'company' && currentStep === 4 && (
@@ -528,8 +512,6 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
           setSelectedContacts={setSelectedContacts}
           selectContact={selectContact}
           removeSelectedContact={removeSelectedContact}
-          formData={formData}
-          updateField={updateField}
         />
       )}
     </div>
@@ -537,9 +519,18 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
 
   return (
     <>
+      {contextHolder}
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleSubmit}
+        onValuesChange={handleValuesChange}
+        initialValues={initialFormValues}
+        component={false}
+      >
       <Modal
-        open={props.show}
-        onCancel={props.handleClose}
+        open={show}
+        onCancel={handleClose}
         width={{
           xs: '90%',
           sm: '80%',
@@ -555,26 +546,26 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
         footer={
           <div className="d-flex gap-2 w-100">
             {currentStep > 0 && (
-              <Button type="default" onClick={handleBack}>
+              <Button type="default" onClick={handleBack} disabled={isSaving}>
                 <i className="ri-arrow-left-line me-1" />
                 Back
               </Button>
             )}
             <div className="flex-fill" />
             {currentStep === 0 ? (
-              <Button type="default" onClick={props.handleClose}>
+              <Button type="default" onClick={handleClose}>
                 Cancel
               </Button>
             ) : (
               <>
                 {!isLastStep && (
-                  <Button type="primary" onClick={handleNext}>
+                  <Button type="primary" onClick={handleNext} disabled={isSaving}>
                     Next
                     <i className="ri-arrow-right-line ms-1" />
                   </Button>
                 )}
                 {isLastStep && (
-                  <Button type="primary" onClick={() => formRef.current?.requestSubmit?.()}>
+                  <Button type="primary" onClick={() => form.submit()} loading={isSaving}>
                     <i className="ri-check-line me-1" />
                     {clientType === 'company' && selectedContacts.length > 0
                       ? 'Create Company & Link Contact(s)'
@@ -588,9 +579,7 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
           </div>
         }
       >
-        <Form ref={formRef} onSubmit={handleSubmit}>
-          {renderWizardBody(false)}
-        </Form>
+        {renderWizardBody(false)}
       </Modal>
 
       {/* Drawer variant (#4) */}
@@ -602,12 +591,12 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
         extra={
           <div className="d-flex gap-2">
             {currentStep > 0 && (
-              <Button onClick={handleBack} icon={<i className="ri-arrow-left-line" />}>
+              <Button onClick={handleBack} icon={<i className="ri-arrow-left-line" />} disabled={isSaving}>
                 Back
               </Button>
             )}
             {!isLastStep && (
-              <Button type="primary" onClick={handleNext}>
+              <Button type="primary" onClick={handleNext} disabled={isSaving}>
                 Next
               </Button>
             )}
@@ -615,10 +604,9 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
               <Button
                 type="primary"
                 onClick={() => {
-                  formRef.current?.requestSubmit?.()
-                  clearDraft()
-                  setUseDrawer(false)
+                  form.submit()
                 }}
+                loading={isSaving}
               >
                 Finish
               </Button>
@@ -628,6 +616,7 @@ const ClientModal: React.FC<ClientModalProps> = (props: ClientModalProps) => {
       >
         {renderWizardBody(true)}
       </Drawer>
+    </Form>
     </>
   )
 }
