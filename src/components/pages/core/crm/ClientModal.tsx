@@ -191,8 +191,11 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose }) => {
     setSelectedContacts(prev => prev.filter(c => String(c.id) !== String(id)))
   }
 
-  const handleSubmit = async () => {
-    const values = form.getFieldsValue(true) as ClientFormData
+  const handleSubmit = async (submittedValues: ClientFormData) => {
+    const values = {
+      ...form.getFieldsValue(true),
+      ...submittedValues,
+    } as ClientFormData
     try {
       if (clientType === 'individual') {
         const payload: CreateContactInput = {
