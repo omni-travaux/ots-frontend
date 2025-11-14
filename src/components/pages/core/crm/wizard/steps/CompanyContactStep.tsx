@@ -1,17 +1,7 @@
 import React from 'react'
 import type { InputRef } from 'antd/es/input'
 import type { SimpleContact } from '@/components/pages/core/crm/wizard/contactTypes'
-import {
-  Button,
-  Card,
-  Col as AntCol,
-  Flex,
-  Input,
-  List,
-  Row as AntRow,
-  Tag,
-  theme,
-} from 'antd'
+import { Button, Card, Col as AntCol, Flex, Input, List, Row as AntRow, Tag, theme } from 'antd'
 import SelectedContactChip from '@/components/pages/core/crm/wizard/parts/SelectedContactChip'
 import FormStep from '@/components/pages/core/crm/wizard/FormStep'
 import { companyContactFields } from '@/components/pages/core/crm/wizard/formStepConfigs'
@@ -84,7 +74,9 @@ export const CompanyContactStep: React.FC<{
                 <div style={{ fontSize: 12, color: token.colorTextTertiary }}>{contact.email}</div>
               </div>
               <Flex align="center" gap={8}>
-                <span style={{ fontSize: 12, color: token.colorTextTertiary }}>{contact.phone}</span>
+                <span style={{ fontSize: 12, color: token.colorTextTertiary }}>
+                  {contact.phone}
+                </span>
                 <Button size="small" type="default" onClick={() => selectContact(contact)}>
                   Add
                 </Button>
@@ -105,7 +97,12 @@ export const CompanyContactStep: React.FC<{
       <Flex
         align="center"
         justify="space-between"
-        style={{ background: token.colorFillTertiary, padding: 12, borderRadius: 8, marginBottom: 12 }}
+        style={{
+          background: token.colorFillTertiary,
+          padding: 12,
+          borderRadius: 8,
+          marginBottom: 12,
+        }}
       >
         <Flex align="center" gap={8}>
           <i className="ri-user-line" />

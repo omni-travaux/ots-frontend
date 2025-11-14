@@ -51,7 +51,11 @@ const CompanyInfoStep: React.FC<{
               onChange={onLogoChange}
               style={{ display: 'none' }}
             />
-            <Button type="default" onClick={handleTriggerUpload} icon={<i className="ri-upload-2-line" />}>
+            <Button
+              type="default"
+              onClick={handleTriggerUpload}
+              icon={<i className="ri-upload-2-line" />}
+            >
               Upload Logo
             </Button>
           </>

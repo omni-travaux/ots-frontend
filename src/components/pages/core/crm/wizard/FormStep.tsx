@@ -46,11 +46,7 @@ interface FormStepProps {
  * />
  * ```
  */
-function FormStep({
-  title,
-  description,
-  fields,
-}: FormStepProps) {
+function FormStep({ title, description, fields }: FormStepProps) {
   const sharedItemProps = {
     labelCol: { span: 24 },
     wrapperCol: { span: 24 },
@@ -62,8 +58,11 @@ function FormStep({
     const colSize = field.colSize ?? 12
     const span = Math.max(1, Math.min(24, Math.round((colSize / 12) * 24)))
     const baseMessage = field.type === 'select' ? 'Please select' : 'Please enter'
-    const rules: Rule[] | undefined = field.rules ??
-      (field.required ? [{ required: true, message: `${baseMessage} ${field.label.toLowerCase()}` }] : undefined)
+    const rules: Rule[] | undefined =
+      field.rules ??
+      (field.required
+        ? [{ required: true, message: `${baseMessage} ${field.label.toLowerCase()}` }]
+        : undefined)
 
     return (
       <Col key={field.name} xs={24} sm={span}>

@@ -49,11 +49,9 @@ const ClientComponent: React.FC = () => {
   const sortedContacts = useMemo(() => {
     const list = [...data]
     const sorters: Record<SortKey, (a: Contact, b: Contact) => number> = {
-      recent: (a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      recent: (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
       name: (a, b) => a.name.localeCompare(b.name),
-      company: (a, b) =>
-        (a.company?.name ?? '').localeCompare(b.company?.name ?? ''),
+      company: (a, b) => (a.company?.name ?? '').localeCompare(b.company?.name ?? ''),
     }
     return list.sort(sorters[sortKey])
   }, [data, sortKey])
@@ -62,9 +60,9 @@ const ClientComponent: React.FC = () => {
     const query = searchTerm.trim().toLowerCase()
     if (!query) return sortedContacts
     return sortedContacts.filter(contact => {
-  const nameMatch = (contact.name ?? '').toLowerCase().includes(query)
-  const emailMatch = (contact.email ?? '').toLowerCase().includes(query)
-  const phoneMatch = (contact.phone ?? '').toLowerCase().includes(query)
+      const nameMatch = (contact.name ?? '').toLowerCase().includes(query)
+      const emailMatch = (contact.email ?? '').toLowerCase().includes(query)
+      const phoneMatch = (contact.phone ?? '').toLowerCase().includes(query)
       const companyName = contact.company?.name ?? ''
       const companyMatch = companyName.toLowerCase().includes(query)
       return nameMatch || emailMatch || phoneMatch || companyMatch
@@ -121,17 +119,10 @@ const ClientComponent: React.FC = () => {
         key: 'organization',
         render: (_: string, record: Contact) => {
           if (record.company) {
-            const details = [
-              'Company client',
-              record.company.city,
-            ].filter(Boolean)
+            const details = ['Company client', record.company.city].filter(Boolean)
             return (
               <Space size="middle">
-                <Avatar
-                  src={record.company.logo}
-                  alt={record.company.name}
-                  shape="square"
-                >
+                <Avatar src={record.company.logo} alt={record.company.name} shape="square">
                   {record.company.name?.[0]?.toUpperCase()}
                 </Avatar>
                 <Space direction="vertical" size={0}>
@@ -191,44 +182,28 @@ const ClientComponent: React.FC = () => {
         <Descriptions.Item label="Personal Address">
           {record.personal_address ?? '—'}
         </Descriptions.Item>
-        <Descriptions.Item label="Created">
-          {formatDate(record.created_at)}
-        </Descriptions.Item>
-        <Descriptions.Item label="Updated">
-          {formatDate(record.updated_at)}
-        </Descriptions.Item>
+        <Descriptions.Item label="Created">{formatDate(record.created_at)}</Descriptions.Item>
+        <Descriptions.Item label="Updated">{formatDate(record.updated_at)}</Descriptions.Item>
 
         {company && (
           <>
-            <Descriptions.Item label="Company Name">
-              {company.name}
-            </Descriptions.Item>
-            <Descriptions.Item label="Legal Name">
-              {company.legal_name ?? '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Headquarters">
-              {company.address ?? '—'}
-            </Descriptions.Item>
+            <Descriptions.Item label="Company Name">{company.name}</Descriptions.Item>
+            <Descriptions.Item label="Legal Name">{company.legal_name ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Headquarters">{company.address ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="City">{company.city ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Primary Contact">
               {company.primary_contact ?? '—'}
             </Descriptions.Item>
             <Descriptions.Item label="ICE">{company.ice ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="RC">{company.rc ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Patente">
-              {company.patente ?? '—'}
-            </Descriptions.Item>
+            <Descriptions.Item label="Patente">{company.patente ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="CNSS">{company.cnss ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Tax ID">{company.tax_id ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Bank Name">
-              {company.bank_name ?? '—'}
-            </Descriptions.Item>
+            <Descriptions.Item label="Bank Name">{company.bank_name ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Bank Account">
               {company.bank_account ?? '—'}
             </Descriptions.Item>
-            <Descriptions.Item label="Bank SWIFT">
-              {company.bank_swift ?? '—'}
-            </Descriptions.Item>
+            <Descriptions.Item label="Bank SWIFT">{company.bank_swift ?? '—'}</Descriptions.Item>
           </>
         )}
       </Descriptions>
@@ -240,7 +215,11 @@ const ClientComponent: React.FC = () => {
     let stringValue = ''
     if (typeof value === 'string') {
       stringValue = value
-    } else if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+    } else if (
+      typeof value === 'number' ||
+      typeof value === 'boolean' ||
+      typeof value === 'bigint'
+    ) {
       stringValue = value.toString()
     } else if (value instanceof Date) {
       stringValue = value.toISOString()
@@ -283,9 +262,7 @@ const ClientComponent: React.FC = () => {
       contact.updated_at,
     ])
 
-    const csv = [header, ...rows]
-      .map(row => row.map(escapeCsvValue).join(','))
-      .join('\r\n')
+    const csv = [header, ...rows].map(row => row.map(escapeCsvValue).join(',')).join('\r\n')
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
     const url = window.URL.createObjectURL(blob)
@@ -313,7 +290,7 @@ const ClientComponent: React.FC = () => {
       {contextHolder}
       <Seo title="Dashboards-Contacts" />
       <Pageheader title="Dashboards" subtitle="CRM" currentPage="Contacts" activePage="Contacts" />
-  <Card variant="borderless" style={{ marginBottom: 16 }}>
+      <Card variant="borderless" style={{ marginBottom: 16 }}>
         <Space style={{ width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <Space size="middle" wrap>
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
@@ -342,7 +319,7 @@ const ClientComponent: React.FC = () => {
           </Space.Compact>
         </Space>
       </Card>
-  <Card variant="borderless">
+      <Card variant="borderless">
         <Table<Contact>
           rowKey="id"
           loading={isLoading}

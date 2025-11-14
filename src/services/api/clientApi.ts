@@ -12,7 +12,8 @@ const wait = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
 let contactIdCounter = Date.now()
 
 const generateId = () =>
-  globalThis.crypto?.randomUUID?.() ?? `temp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+  globalThis.crypto?.randomUUID?.() ??
+  `temp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
 const stampContact = (contact: Omit<Contact, 'created_at' | 'updated_at'>): Contact => {
   const nowIso = new Date().toISOString()
@@ -43,7 +44,7 @@ export const clientApi = {
   async updateContact(existing: Contact, updates: UpdateContactInput): Promise<Contact> {
     await wait()
     const hasCompanyUpdate = Object.prototype.hasOwnProperty.call(updates, 'company')
-    const nextCompany = hasCompanyUpdate ? updates.company ?? undefined : existing.company
+    const nextCompany = hasCompanyUpdate ? (updates.company ?? undefined) : existing.company
 
     return {
       ...existing,

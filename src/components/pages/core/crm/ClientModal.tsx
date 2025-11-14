@@ -191,7 +191,8 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose }) => {
     setSelectedContacts(prev => prev.filter(c => String(c.id) !== String(id)))
   }
 
-  const handleSubmit = async (values: ClientFormData) => {
+  const handleSubmit = async () => {
+    const values = form.getFieldsValue(true) as ClientFormData
     try {
       if (clientType === 'individual') {
         const payload: CreateContactInput = {
@@ -205,7 +206,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose }) => {
         }
 
         await dispatch(createClientContact(payload)).unwrap()
-  messageApi.success('Individual contact created')
+        messageApi.success('Individual contact created')
         resetWizard()
         return
       }
@@ -264,7 +265,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose }) => {
       const description =
         typeof error === 'string'
           ? error
-          : (error as Error)?.message ?? 'Failed to save client information'
+          : ((error as Error)?.message ?? 'Failed to save client information')
       messageApi.error(description)
     }
   }
@@ -355,9 +356,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose }) => {
           break
         case 'company-info':
           s[st.key] =
-            formSnapshot.companyName &&
-            formSnapshot.companyCity &&
-            formSnapshot.companyAddress
+            formSnapshot.companyName && formSnapshot.companyCity && formSnapshot.companyAddress
               ? 'valid'
               : 'pending'
           break
@@ -433,7 +432,12 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose }) => {
   }, [show, form])
 
   useEffect(() => {
-    const payload = JSON.stringify({ clientType, currentStep, formData: formSnapshot, selectedContacts })
+    const payload = JSON.stringify({
+      clientType,
+      currentStep,
+      formData: formSnapshot,
+      selectedContacts,
+    })
     const id = setTimeout(() => localStorage.setItem('clientWizardDraft', payload), 400)
     return () => clearTimeout(id)
   }, [clientType, currentStep, formSnapshot, selectedContacts])
@@ -528,95 +532,99 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose }) => {
         initialValues={initialFormValues}
         component={false}
       >
-      <Modal
-        open={show}
-        onCancel={handleClose}
-        width={{
-          xs: '90%',
-          sm: '80%',
-          md: '70%',
-          lg: '60%',
-          xl: '50%',
-          xxl: '40%',
-        }}
-        title={headerTitle}
-        centered
-        maskClosable={false}
-        keyboard={false}
-        footer={
-          <div className="d-flex gap-2 w-100">
-            {currentStep > 0 && (
-              <Button type="default" onClick={handleBack} disabled={isSaving}>
-                <i className="ri-arrow-left-line me-1" />
-                Back
-              </Button>
-            )}
-            <div className="flex-fill" />
-            {currentStep === 0 ? (
-              <Button type="default" onClick={handleClose}>
-                Cancel
-              </Button>
-            ) : (
-              <>
-                {!isLastStep && (
-                  <Button type="primary" onClick={handleNext} disabled={isSaving}>
-                    Next
-                    <i className="ri-arrow-right-line ms-1" />
-                  </Button>
-                )}
-                {isLastStep && (
-                  <Button type="primary" onClick={() => form.submit()} loading={isSaving}>
-                    <i className="ri-check-line me-1" />
-                    {clientType === 'company' && selectedContacts.length > 0
-                      ? 'Create Company & Link Contact(s)'
-                      : clientType === 'company'
-                        ? 'Create Company & Contact'
-                        : 'Create Contact'}
-                  </Button>
-                )}
-              </>
-            )}
-          </div>
-        }
-      >
-        {renderWizardBody(false)}
-      </Modal>
+        <Modal
+          open={show}
+          onCancel={handleClose}
+          width={{
+            xs: '90%',
+            sm: '80%',
+            md: '70%',
+            lg: '60%',
+            xl: '50%',
+            xxl: '40%',
+          }}
+          title={headerTitle}
+          centered
+          maskClosable={false}
+          keyboard={false}
+          footer={
+            <div className="d-flex gap-2 w-100">
+              {currentStep > 0 && (
+                <Button type="default" onClick={handleBack} disabled={isSaving}>
+                  <i className="ri-arrow-left-line me-1" />
+                  Back
+                </Button>
+              )}
+              <div className="flex-fill" />
+              {currentStep === 0 ? (
+                <Button type="default" onClick={handleClose}>
+                  Cancel
+                </Button>
+              ) : (
+                <>
+                  {!isLastStep && (
+                    <Button type="primary" onClick={handleNext} disabled={isSaving}>
+                      Next
+                      <i className="ri-arrow-right-line ms-1" />
+                    </Button>
+                  )}
+                  {isLastStep && (
+                    <Button type="primary" onClick={() => form.submit()} loading={isSaving}>
+                      <i className="ri-check-line me-1" />
+                      {clientType === 'company' && selectedContacts.length > 0
+                        ? 'Create Company & Link Contact(s)'
+                        : clientType === 'company'
+                          ? 'Create Company & Contact'
+                          : 'Create Contact'}
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
+          }
+        >
+          {renderWizardBody(false)}
+        </Modal>
 
-      {/* Drawer variant (#4) */}
-      <Drawer
-        open={useDrawer}
-        title={activeTitle}
-        width={'100%'}
-        onClose={() => setUseDrawer(false)}
-        extra={
-          <div className="d-flex gap-2">
-            {currentStep > 0 && (
-              <Button onClick={handleBack} icon={<i className="ri-arrow-left-line" />} disabled={isSaving}>
-                Back
-              </Button>
-            )}
-            {!isLastStep && (
-              <Button type="primary" onClick={handleNext} disabled={isSaving}>
-                Next
-              </Button>
-            )}
-            {isLastStep && (
-              <Button
-                type="primary"
-                onClick={() => {
-                  form.submit()
-                }}
-                loading={isSaving}
-              >
-                Finish
-              </Button>
-            )}
-          </div>
-        }
-      >
-        {renderWizardBody(true)}
-      </Drawer>
-    </Form>
+        {/* Drawer variant (#4) */}
+        <Drawer
+          open={useDrawer}
+          title={activeTitle}
+          width={'100%'}
+          onClose={() => setUseDrawer(false)}
+          extra={
+            <div className="d-flex gap-2">
+              {currentStep > 0 && (
+                <Button
+                  onClick={handleBack}
+                  icon={<i className="ri-arrow-left-line" />}
+                  disabled={isSaving}
+                >
+                  Back
+                </Button>
+              )}
+              {!isLastStep && (
+                <Button type="primary" onClick={handleNext} disabled={isSaving}>
+                  Next
+                </Button>
+              )}
+              {isLastStep && (
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    form.submit()
+                  }}
+                  loading={isSaving}
+                >
+                  Finish
+                </Button>
+              )}
+            </div>
+          }
+        >
+          {renderWizardBody(true)}
+        </Drawer>
+      </Form>
     </>
   )
 }

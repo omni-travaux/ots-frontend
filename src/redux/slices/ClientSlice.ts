@@ -39,8 +39,8 @@ export const Contactstable: Contact[] = [
       bank_account: '007-123-456789012345-93',
       bank_swift: 'AWBMAMAC',
       primary_contact: '1a2b3c4d-5e6f-7g8h-9i0j-k1l2m3n4o5p6',
-  created_at: '2022-03-10T09:00:00Z',
-  updated_at: '2024-01-15T16:20:00Z',
+      created_at: '2022-03-10T09:00:00Z',
+      updated_at: '2024-01-15T16:20:00Z',
     },
   },
   {
@@ -70,8 +70,8 @@ export const Contactstable: Contact[] = [
       bank_account: '008-987-654321098765-12',
       bank_swift: 'BKAMMAMR',
       primary_contact: '2b3c4d5e-6f7g-8h9i-0j1k-l2m3n4o5p6q7',
-  created_at: '2021-11-05T08:30:00Z',
-  updated_at: '2024-02-05T13:15:00Z',
+      created_at: '2021-11-05T08:30:00Z',
+      updated_at: '2024-02-05T13:15:00Z',
     },
   },
 ]
