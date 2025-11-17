@@ -49,11 +49,11 @@ const initialFormValues: ClientFormData = {
   bankSwift: '',
 }
 
-const individualFieldNames = individualContactFields.map(field => field.name)
-const companyInfoFieldNames = companyInfoFields.map(field => field.name)
-const companyTaxFieldNames = companyTaxFields.map(field => field.name)
-const companyBankingFieldNames = companyBankingFields.map(field => field.name)
-const companyContactFieldNames = companyContactFields.map(field => field.name)
+const individualFieldNames = individualContactFields.map(field => field.name as string)
+const companyInfoFieldNames = companyInfoFields.map(field => field.name as string)
+const companyTaxFieldNames = companyTaxFields.map(field => field.name as string)
+const companyBankingFieldNames = companyBankingFields.map(field => field.name as string)
+const companyContactFieldNames = companyContactFields.map(field => field.name as string)
 
 interface ClientModalProps {
   show: boolean

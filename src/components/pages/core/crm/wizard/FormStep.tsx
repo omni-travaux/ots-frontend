@@ -1,8 +1,8 @@
 import { Col, Form, Input, Row, Select } from 'antd'
-import type { Rule } from 'antd/es/form'
+import type { FormItemProps, Rule } from 'antd/es/form'
 
 // Field configuration types
-export type FieldType = 'text' | 'email' | 'tel' | 'select' | 'file'
+export type FieldType = 'text' | 'email' | 'tel' | 'select' | 'file' | 'number' | 'textarea'
 
 export interface SelectOption {
   value: string
@@ -10,7 +10,7 @@ export interface SelectOption {
 }
 
 export interface FormFieldConfig {
-  name: string
+  name: FormItemProps['name']
   label: string
   type: FieldType
   placeholder?: string
@@ -21,6 +21,7 @@ export interface FormFieldConfig {
   options?: SelectOption[] // For select fields
   accept?: string // For file inputs
   rules?: Rule[]
+  componentProps?: Record<string, unknown>
 }
 
 interface FormStepProps {
@@ -63,9 +64,10 @@ function FormStep({ title, description, fields }: FormStepProps) {
       (field.required
         ? [{ required: true, message: `${baseMessage} ${field.label.toLowerCase()}` }]
         : undefined)
+    const key = Array.isArray(field.name) ? field.name.join('.') : String(field.name)
 
     return (
-      <Col key={field.name} xs={24} sm={span}>
+      <Col key={key} xs={24} sm={span}>
         <Form.Item
           name={field.name}
           label={field.label}
@@ -80,12 +82,20 @@ function FormStep({ title, description, fields }: FormStepProps) {
               placeholder={field.placeholder}
               allowClear={!field.required}
               options={field.options?.map(opt => ({ label: opt.label, value: opt.value }))}
+              {...field.componentProps}
+            />
+          ) : field.type === 'textarea' ? (
+            <Input.TextArea
+              placeholder={field.placeholder}
+              maxLength={field.maxLength}
+              {...field.componentProps}
             />
           ) : (
             <Input
               type={field.type === 'file' ? 'text' : field.type}
               placeholder={field.placeholder}
               maxLength={field.maxLength}
+              {...field.componentProps}
             />
           )}
         </Form.Item>
