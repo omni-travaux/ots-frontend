@@ -8,14 +8,12 @@ interface WrapperProps {
 
 const RootWrapper: React.FC<WrapperProps> = ({ children }) => {
   useEffect(() => {
-    // Subscribe to state changes
     const subscription = data$.subscribe(() => {
-      setAttributes() // Update <html> attributes when state changes
+      setAttributes()
     })
-    // Initial attribute setup
+
     setAttributes()
 
-    // Cleanup subscription on unmount
     return () => {
       subscription.unsubscribe()
     }

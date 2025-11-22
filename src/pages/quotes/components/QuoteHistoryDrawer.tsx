@@ -1,0 +1,181 @@
+import React from 'react'
+import { Drawer, Timeline, Tag, Typography, Space, Empty } from 'antd'
+import {
+  FileTextOutlined,
+  EditOutlined,
+  MailOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  CopyOutlined,
+  StopOutlined,
+} from '@ant-design/icons'
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
+import 'dayjs/locale/fr'
+import type { QuoteHistoryEntry, HistoryAction } from '@redux/features/quote'
+import {
+  getHistoryActionLabel,
+  getHistoryActionIcon,
+  getHistoryActionColor,
+} from '@redux/features/quote'
+
+dayjs.extend(relativeTime)
+dayjs.locale('fr')
+
+const { Text } = Typography
+
+interface DevisHistoryDrawerProps {
+  open: boolean
+  onClose: () => void
+  history: QuoteHistoryEntry[]
+  devisNumber?: string
+}
+
+const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
+  open,
+  onClose,
+  history,
+  devisNumber,
+}) => {
+  const getActionIcon = (action: HistoryAction) => {
+    const iconName = getHistoryActionIcon(action)
+    const color = getHistoryActionColor(action)
+    const IconMap: Record<string, React.ReactNode> = {
+      FileTextOutlined: <FileTextOutlined style={{ color }} />,
+      EditOutlined: <EditOutlined style={{ color }} />,
+      MailOutlined: <MailOutlined style={{ color }} />,
+      SwapOutlined: <EditOutlined style={{ color }} />,
+      CheckCircleOutlined: <CheckCircleOutlined style={{ color }} />,
+      CloseCircleOutlined: <CloseCircleOutlined style={{ color }} />,
+      CopyOutlined: <CopyOutlined style={{ color }} />,
+      StopOutlined: <StopOutlined style={{ color }} />,
+    }
+    return IconMap[iconName] ?? <FileTextOutlined style={{ color }} />
+  }
+
+  const getActionColor = (action: HistoryAction): string => {
+    switch (action) {
+      case 'creation':
+        return 'blue'
+      case 'modification':
+        return 'orange'
+      case 'emailSent':
+        return 'purple'
+      case 'statusChange':
+        return 'cyan'
+      case 'acceptance':
+        return 'success'
+      case 'rejection':
+        return 'error'
+      case 'duplication':
+        return 'geekblue'
+      case 'cancellation':
+        return 'default'
+      default:
+        return 'default'
+    }
+  }
+
+  const renderEntryContent = (entry: QuoteHistoryEntry) => {
+    return (
+      <Space direction="vertical" size="small" style={{ width: '100%' }}>
+        <Space>
+          <Tag color={getActionColor(entry.action)}>{getHistoryActionLabel(entry.action)}</Tag>
+          <Text type="secondary" style={{ fontSize: '12px' }}>
+            {dayjs(entry.date).format('DD/MM/YYYY HH:mm')}
+          </Text>
+          <Text type="secondary" style={{ fontSize: '12px' }}>
+            ({dayjs(entry.date).fromNow()})
+          </Text>
+        </Space>
+
+        {entry.user && <Text strong>Par: {entry.user.name}</Text>}
+
+        {entry.action === 'statusChange' && entry.oldStatus && entry.newStatus && (
+          <Space>
+            <Text>Statut changé de</Text>
+            <Tag color="default">{entry.oldStatus}</Tag>
+            <Text>à</Text>
+            <Tag color="processing">{entry.newStatus}</Tag>
+          </Space>
+        )}
+
+        {entry.action === 'emailSent' && entry.comment && (
+          <Text type="secondary">
+            <MailOutlined /> {entry.comment}
+          </Text>
+        )}
+
+        {entry.action === 'modification' && entry.comment && (
+          <Text type="secondary">Détails: {entry.comment}</Text>
+        )}
+
+        {entry.action === 'duplication' && entry.comment && (
+          <Text type="secondary">
+            <CopyOutlined /> {entry.comment}
+          </Text>
+        )}
+
+        {entry.action === 'acceptance' && (
+          <Text type="success">
+            <CheckCircleOutlined /> Le devis a été accepté par le client
+          </Text>
+        )}
+
+        {entry.action === 'rejection' && (
+          <Space direction="vertical" size={0}>
+            <Text type="danger">
+              <CloseCircleOutlined /> Le devis a été refusé par le client
+            </Text>
+            {entry.comment && <Text type="secondary">Raison: {entry.comment}</Text>}
+          </Space>
+        )}
+
+        {entry.action === 'cancellation' && entry.comment && (
+          <Text type="secondary">Raison: {entry.comment}</Text>
+        )}
+      </Space>
+    )
+  }
+
+  const sortedHistory = [...history].sort((a, b) => {
+    return dayjs(b.date).valueOf() - dayjs(a.date).valueOf()
+  })
+
+  return (
+    <Drawer
+      title={
+        <Space>
+          <FileTextOutlined />
+          <span>Historique du devis {devisNumber ?? ''}</span>
+        </Space>
+      }
+      placement="right"
+      width={600}
+      onClose={onClose}
+      open={open}
+    >
+      {sortedHistory.length === 0 ? (
+        <Empty description="Aucun historique disponible" />
+      ) : (
+        <>
+          <div style={{ marginBottom: 16 }}>
+            <Text type="secondary">
+              {sortedHistory.length} événement{sortedHistory.length > 1 ? 's' : ''}
+            </Text>
+          </div>
+
+          <Timeline mode="left">
+            {sortedHistory.map(entry => (
+              <Timeline.Item key={entry.date} dot={getActionIcon(entry.action)}>
+                {renderEntryContent(entry)}
+              </Timeline.Item>
+            ))}
+          </Timeline>
+        </>
+      )}
+    </Drawer>
+  )
+}
+
+export default DevisHistoryDrawer
