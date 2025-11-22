@@ -14,12 +14,17 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,json,css,scss,md}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,json,css,scss,md}\"",
     "type-check": "tsc --noEmit",
-    "check": "npm run type-check && npm run lint && npm run format:check"
+    "check": "npm run type-check && npm run lint && npm run format:check",
+    "strip:comments": "stripcomments -w --confirm-overwrite src/**/**/*.{ts,tsx}"
   },
   "dependencies": {
     "@ant-design/v5-patch-for-react-19": "^1.0.3",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@reduxjs/toolkit": "^2.8.2",
     "@tsparticles/react": "^3.0.0",
+    "@types/react-resizable": "^3.0.8",
     "antd": "^5.28.0",
     "apexcharts": "^4.5.0",
     "firebase": "^11.6.0",
@@ -33,6 +38,7 @@
     "react-dom": "^19.1.0",
     "react-hook-form": "^7.57.0",
     "react-redux": "^9.2.0",
+    "react-resizable": "^3.0.5",
     "react-router-dom": "^7.6.2",
     "react-select": "^5.10.2",
     "react-toastify": "^11.0.5",
@@ -45,6 +51,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
+    "@prasadrajandran/strip-comments-cli": "^1.0.0-beta.1",
     "@types/isotope-layout": "^3.0.15",
     "@types/node": "^24.7.0",
     "@types/react": "^19.1.2",
