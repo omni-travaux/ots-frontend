@@ -1,27 +1,35 @@
 import { lazy } from 'react'
-import SettingsComponent from '@components/pages/settings/SettingsComponent.tsx'
+import SettingsComponent from '@pages/settings/SettingsPage'
 
-const Dashboard = lazy(() => import('@/components/pages/dashboard/Dashboard.tsx'))
-const Projects = lazy(() => import('@components/pages/core/projects/Projects.tsx'))
-const EstimatesComponent = lazy(
-  () => import('@components/pages/core/estimates/EstimatesComponent.tsx')
-)
-const InvoicesComponent = lazy(
-  () => import('@components/pages/core/invoices/InvoicesComponent.tsx')
-)
-const ClientComponent = lazy(() => import('@components/pages/core/crm/ClientComponent.tsx'))
-const SupplierComponent = lazy(() => import('@components/pages/core/crm/SupplierComponent.tsx'))
-const OfferingComponents = lazy(() => import('@components/pages/core/offerings/OfferingComponents'))
-const FinanceComponents = lazy(() => import('@components/pages/finance/FinanceComponent'))
+const Dashboard = lazy(() => import('@pages/dashboard/DashboardPage'))
+const Projects = lazy(() => import('@pages/projects/ProjectsPage'))
+const QuoteListPage = lazy(() => import('@pages/quotes/QuoteListPage'))
+const QuoteCreatePage = lazy(() => import('@pages/quotes/QuoteCreatePage'))
+const QuoteEditPage = lazy(() => import('@pages/quotes/QuoteEditPage'))
+const QuoteDetailsPage = lazy(() => import('@pages/quotes/QuoteDetailsPage'))
+const InvoicesComponent = lazy(() => import('@pages/invoices/InvoiceListPage'))
+const ClientComponent = lazy(() => import('@pages/clients/ClientListPage'))
+const SupplierComponent = lazy(() => import('@pages/suppliers/SupplierListPage'))
+const ProductListPage = lazy(() => import('@pages/products/ProductListPage'))
+const ProductCreatePage = lazy(() => import('@pages/products/ProductCreatePage'))
+const ProductEditPage = lazy(() => import('@pages/products/ProductEditPage'))
+const ProductDetailsPage = lazy(() => import('@pages/products/ProductDetailsPage'))
+const FinanceListPage = lazy(() => import('@pages/finance/FinanceListPage'))
 
 export const RouteData = [
   { id: 1, path: `${import.meta.env.BASE_URL}dashboard`, element: <Dashboard /> },
   { id: 2, path: `${import.meta.env.BASE_URL}projects`, element: <Projects /> },
-  { id: 3, path: `${import.meta.env.BASE_URL}devis`, element: <EstimatesComponent /> },
+  { id: 3, path: `${import.meta.env.BASE_URL}devis`, element: <QuoteListPage /> },
   { id: 4, path: `${import.meta.env.BASE_URL}factures`, element: <InvoicesComponent /> },
   { id: 5, path: `${import.meta.env.BASE_URL}clients`, element: <ClientComponent /> },
   { id: 7, path: `${import.meta.env.BASE_URL}fournisseurs`, element: <SupplierComponent /> },
-  { id: 8, path: `${import.meta.env.BASE_URL}produits`, element: <OfferingComponents /> },
-  { id: 9, path: `${import.meta.env.BASE_URL}depenses`, element: <FinanceComponents /> },
+  { id: 8, path: `${import.meta.env.BASE_URL}produits`, element: <ProductListPage /> },
+  { id: 14, path: `${import.meta.env.BASE_URL}produits/create`, element: <ProductCreatePage /> },
+  { id: 15, path: `${import.meta.env.BASE_URL}produits/edit/:id`, element: <ProductEditPage /> },
+  { id: 16, path: `${import.meta.env.BASE_URL}produits/details/:id`, element: <ProductDetailsPage /> },
+  { id: 9, path: `${import.meta.env.BASE_URL}depenses`, element: <FinanceListPage /> },
   { id: 10, path: `${import.meta.env.BASE_URL}parametres`, element: <SettingsComponent /> },
+  { id: 11, path: `${import.meta.env.BASE_URL}devis/create`, element: <QuoteCreatePage /> },
+  { id: 12, path: `${import.meta.env.BASE_URL}devis/edit/:id`, element: <QuoteEditPage /> },
+  { id: 13, path: `${import.meta.env.BASE_URL}devis/:id`, element: <QuoteDetailsPage /> },
 ]

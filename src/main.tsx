@@ -7,7 +7,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 const App = lazy(() => import('./pages/App.tsx'))
 const AuthenticationLayout = lazy(() => import('./pages/authenticationlayout.tsx'))
-const Error404 = lazy(() => import('./components/pages/error/404-error/404-error.tsx'))
+const Error404 = lazy(() => import('./pages/error/NotFoundPage.tsx'))
 
 import { Provider } from 'react-redux'
 import RootWrapper from './pages/Rootwrapper.tsx'

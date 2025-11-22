@@ -65,11 +65,10 @@ const Signing: React.FC<ComponentProps> = () => {
       if (err instanceof Error) {
         errorMessage = err.message
       } else if (typeof err === 'object' && err !== null && 'message' in err) {
-        // This handles cases where firebase might return an object with a message property
         errorMessage = (err as { message: string }).message
       }
       setError(errorMessage)
-      // Show error message
+
       toast.error('Invalid details', {
         position: 'top-right',
         autoClose: 1500,
@@ -99,7 +98,7 @@ const Signing: React.FC<ComponentProps> = () => {
         draggable: true,
       })
       setTimeout(() => {
-        RouteChange() // Navigate after toast delay
+        RouteChange()
       }, 2000)
     } else {
       setError1('The Auction details did not Match')
