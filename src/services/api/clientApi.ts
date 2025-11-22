@@ -5,7 +5,7 @@ import type {
   CreateContactInput,
   Contact,
   UpdateContactInput,
-} from '@/redux/slices/clientTypes'
+} from '@/redux/features/client'
 
 const wait = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms))
 

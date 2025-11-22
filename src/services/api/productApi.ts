@@ -5,7 +5,7 @@ import type {
   ProductKind,
   ProductSupplier,
   ProductUnit,
-} from '@/redux/slices/productTypes'
+} from '@/redux/features/product'
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
