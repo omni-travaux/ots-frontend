@@ -1,111 +1,9 @@
 import type { FormFieldConfig } from './FormStep'
+import { isValidPhone } from '../utils/validators'
 
-export const companyInfoFields: FormFieldConfig[] = [
+export const clientBasicFields: FormFieldConfig[] = [
   {
-    name: 'companyName',
-    label: 'Commercial Name',
-    type: 'text',
-    placeholder: 'Acme Corporation',
-    required: true,
-    colSize: 6,
-  },
-  {
-    name: 'companyLegalName',
-    label: 'Legal Name',
-    type: 'text',
-    placeholder: 'Acme Corporation SARL',
-    colSize: 6,
-  },
-  {
-    name: 'companyCity',
-    label: 'City',
-    type: 'text',
-    placeholder: 'Casablanca',
-    required: true,
-    colSize: 6,
-  },
-  {
-    name: 'companyAddress',
-    label: 'Complete Address',
-    type: 'text',
-    placeholder: '123 Bd Mohammed V',
-    required: true,
-    colSize: 6,
-  },
-]
-
-export const companyTaxFields: FormFieldConfig[] = [
-  {
-    name: 'ice',
-    label: 'ICE',
-    type: 'text',
-    placeholder: '000000000000000',
-    required: true,
-    maxLength: 15,
-    helpText: '15 digits',
-    colSize: 6,
-    rules: [
-      { required: true, message: 'Please enter ICE' },
-      { pattern: /^\d{15}$/, message: 'ICE must be exactly 15 digits' },
-    ],
-  },
-  {
-    name: 'rc',
-    label: 'RC',
-    type: 'text',
-    placeholder: '12345',
-    colSize: 6,
-  },
-  {
-    name: 'patente',
-    label: 'Patente (Tax License)',
-    type: 'text',
-    placeholder: '12345678',
-    colSize: 6,
-  },
-  {
-    name: 'cnss',
-    label: 'CNSS',
-    type: 'text',
-    placeholder: '1234567',
-    colSize: 6,
-  },
-  {
-    name: 'taxId',
-    label: 'IF (Identifiant Fiscal)',
-    type: 'text',
-    placeholder: '12345678',
-    colSize: 6,
-  },
-]
-
-export const companyBankingFields: FormFieldConfig[] = [
-  {
-    name: 'bankName',
-    label: 'Bank Name',
-    type: 'text',
-    placeholder: 'Attijariwafa Bank',
-    colSize: 6,
-  },
-  {
-    name: 'bankAccount',
-    label: 'RIB / IBAN',
-    type: 'text',
-    placeholder: 'MA64011519000001205000534921',
-    colSize: 6,
-  },
-  {
-    name: 'bankSwift',
-    label: 'SWIFT/BIC Code',
-    type: 'text',
-    placeholder: 'BCMAMAMC',
-    colSize: 6,
-  },
-]
-
-export const individualContactFields: FormFieldConfig[] = [
-  {
-    name: 'contactName',
+    name: 'name',
     label: 'Full Name',
     type: 'text',
     placeholder: 'John Doe',
@@ -113,7 +11,7 @@ export const individualContactFields: FormFieldConfig[] = [
     colSize: 12,
   },
   {
-    name: 'contactEmail',
+    name: 'email',
     label: 'Email',
     type: 'email',
     placeholder: 'john@example.com',
@@ -125,19 +23,23 @@ export const individualContactFields: FormFieldConfig[] = [
     ],
   },
   {
-    name: 'contactPhone',
+    name: 'phone',
     label: 'Phone',
     type: 'tel',
     placeholder: '+212 600 000 000',
     required: true,
     colSize: 6,
-  },
-  {
-    name: 'contactRole',
-    label: 'Role / Position',
-    type: 'text',
-    placeholder: 'Developer, Designer',
-    colSize: 12,
+    rules: [
+      { required: true, message: 'Please enter a phone number' },
+      {
+        validator: (_rule, value: string) => {
+          if (!value || isValidPhone(value)) {
+            return Promise.resolve()
+          }
+          return Promise.reject(new Error('Please enter a valid phone number (10-11 digits)'))
+        },
+      },
+    ],
   },
   {
     name: 'personalAddress',
@@ -162,54 +64,100 @@ export const individualContactFields: FormFieldConfig[] = [
   },
 ]
 
-export const companyContactFields: FormFieldConfig[] = [
+// Step 2: Company Information (Optional - required fields when enabled)
+export const companyInfoFields: FormFieldConfig[] = [
   {
-    name: 'contactName',
-    label: 'Full Name',
+    name: 'companyName',
+    label: 'Commercial Name',
     type: 'text',
-    placeholder: 'John Doe',
+    placeholder: 'Acme Corporation',
     required: true,
     colSize: 12,
   },
   {
-    name: 'contactEmail',
-    label: 'Email',
-    type: 'email',
-    placeholder: 'john@example.com',
+    name: 'companyLegalName',
+    label: 'Legal Name',
+    type: 'text',
+    placeholder: 'Acme Corporation SARL',
+    colSize: 12,
+  },
+  {
+    name: 'companyCity',
+    label: 'City',
+    type: 'text',
+    placeholder: 'Casablanca',
     required: true,
-    colSize: 6,
+    colSize: 12,
+  },
+  {
+    name: 'companyAddress',
+    label: 'Complete Address',
+    type: 'text',
+    placeholder: '123 Bd Mohammed V',
+    required: true,
+    colSize: 12,
+  },
+  {
+    name: 'ice',
+    label: 'ICE',
+    type: 'text',
+    placeholder: '000000000000000',
+    required: true,
+    maxLength: 15,
+    helpText: '15 digits',
+    colSize: 12,
     rules: [
-      { required: true, message: 'Please enter an email address' },
-      { type: 'email', message: 'Please enter a valid email address' },
+      { required: true, message: 'Please enter ICE' },
+      { pattern: /^\d{15}$/, message: 'ICE must be exactly 15 digits' },
     ],
   },
   {
-    name: 'contactPhone',
-    label: 'Phone',
-    type: 'tel',
-    placeholder: '+212 600 000 000',
-    required: true,
-    colSize: 6,
-  },
-  {
-    name: 'contactRole',
-    label: 'Role / Position',
+    name: 'rc',
+    label: 'RC',
     type: 'text',
-    placeholder: 'CEO, Project Manager',
+    placeholder: '12345',
     colSize: 12,
   },
   {
-    name: 'source',
-    label: 'How did you find them?',
-    type: 'select',
-    required: true,
+    name: 'patente',
+    label: 'Patente (Tax License)',
+    type: 'text',
+    placeholder: '12345678',
     colSize: 12,
-    options: [
-      { value: 'website', label: 'Website' },
-      { value: 'linkedin', label: 'LinkedIn' },
-      { value: 'referral', label: 'Referral' },
-      { value: 'event', label: 'Event' },
-      { value: 'other', label: 'Other' },
-    ],
+  },
+  {
+    name: 'cnss',
+    label: 'CNSS',
+    type: 'text',
+    placeholder: '1234567',
+    colSize: 12,
+  },
+  {
+    name: 'taxId',
+    label: 'IF (Identifiant Fiscal)',
+    type: 'text',
+    placeholder: '12345678',
+    colSize: 12,
+  },
+  {
+    name: 'bankName',
+    label: 'Bank Name',
+    type: 'text',
+    placeholder: 'Attijariwafa Bank',
+    colSize: 12,
+  },
+  {
+    name: 'bankAccount',
+    label: 'RIB / IBAN',
+    type: 'text',
+    placeholder: 'MA64011519000001205000534921',
+    colSize: 12,
+  },
+  {
+    name: 'bankSwift',
+    label: 'SWIFT/BIC Code',
+    type: 'text',
+    placeholder: 'BCMAMAMC',
+    colSize: 12,
   },
 ]

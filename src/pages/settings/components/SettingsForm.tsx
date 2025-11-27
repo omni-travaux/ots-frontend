@@ -14,7 +14,7 @@ const CompanySettingsForm: React.FC = () => {
     isSaving: saving,
     error,
   } = useSelector((state: RootState) => state.settings)
-  
+
   const { handleFetch, handleUpdate } = useSettingsActions()
   const { form, handleLogoUpload } = useSettingsForm(settings)
 

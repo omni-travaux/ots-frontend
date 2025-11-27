@@ -9,14 +9,14 @@ export const initialState: QuoteState = {
       number: 'DEV-2025-001',
       version: 1,
       client: {
+        id: 1,
+        name: 'Ahmed',
+        email: 'Ahmed@gmail.com',
         company: {
-          id: '1',
           name: 'Acme Corporation',
           ice: '001234567890123',
           city: 'Casablanca',
           address: '123 Boulevard Mohammed V, Casablanca',
-          created_at: '2025-01-01T00:00:00Z',
-          updated_at: '2025-11-15T00:00:00Z',
         },
       },
       clientId: 1,
@@ -130,16 +130,14 @@ export const initialState: QuoteState = {
       number: 'DEV-2025-002',
       version: 1,
       client: {
+        id: 2,
+        name: 'Fatima Zahra',
+        email: 'fatima@example.com',
         contact: {
-          id: 2,
-          name: 'Fatima Zahra',
-          email: 'fatima@example.com',
           phone: '+212 6 12 34 56 78',
-          role: 'Directrice',
           source: 'website',
-          created_at: '2025-01-01T00:00:00Z',
-          updated_at: '2025-11-18T00:00:00Z',
         },
+        createdAt: '2025-01-01T00:00:00Z',
       },
       clientId: 2,
       dates: {
@@ -285,7 +283,7 @@ const quoteSlice = createSlice({
   name: 'quotes',
   initialState,
   reducers: {
-    setFilters: (state, action: PayloadAction<Partial<QuoteFilters>>) => {
+    setFilters: (state: QuoteState, action: PayloadAction<Partial<QuoteFilters>>) => {
       state.filters = { ...state.filters, ...action.payload }
     },
 
@@ -293,11 +291,14 @@ const quoteSlice = createSlice({
       state.filters = {}
     },
 
-    setCurrentQuote: (state, action: PayloadAction<Quote | null>) => {
+    setCurrentQuote: (state: QuoteState, action: PayloadAction<Quote | null>) => {
       state.currentQuote = action.payload
     },
 
-    initNewQuote: (state, action: PayloadAction<{ clientId?: number; projectId?: number }>) => {
+    initNewQuote: (
+      state: QuoteState,
+      action: PayloadAction<{ clientId?: number; projectId?: number }>
+    ) => {
       const today = new Date().toISOString()
       const validityDate = new Date()
       validityDate.setDate(validityDate.getDate() + 30)
@@ -327,16 +328,17 @@ const quoteSlice = createSlice({
       }
     },
 
-    updateCurrentQuoteField: (
-      state,
-      action: PayloadAction<{ field: keyof Quote; value: unknown }>
+    updateCurrentQuoteField: <K extends keyof Quote>(
+      state: QuoteState,
+      action: PayloadAction<{ field: K; value: Quote[K] }>
     ) => {
-      if (state.currentQuote) {
-        ;(state.currentQuote as any)[action.payload.field] = action.payload.value
-      }
+      if (!state.currentQuote) return
+      state.currentQuote[action.payload.field] = action.payload.value
     },
-
-    reorderLines: (state, action: PayloadAction<{ fromIndex: number; toIndex: number }>) => {
+    reorderLines: (
+      state: QuoteState,
+      action: PayloadAction<{ fromIndex: number; toIndex: number }>
+    ) => {
       if (!state.currentQuote) return
 
       const { fromIndex, toIndex } = action.payload
@@ -358,12 +360,12 @@ const quoteSlice = createSlice({
       state.loading = true
       state.error = null
     })
-    builder.addCase(fetchQuotes.fulfilled, (state, action) => {
+    builder.addCase(fetchQuotes.fulfilled, (state: QuoteState, action) => {
       state.loading = false
       state.items = action.payload.data
       state.pagination = action.payload.pagination
     })
-    builder.addCase(fetchQuotes.rejected, (state, action) => {
+    builder.addCase(fetchQuotes.rejected, (state: QuoteState, action) => {
       state.loading = false
       state.error = action.error.message ?? 'Error loading quotes'
     })
@@ -372,11 +374,11 @@ const quoteSlice = createSlice({
       state.loading = true
       state.error = null
     })
-    builder.addCase(fetchQuoteById.fulfilled, (state, action) => {
+    builder.addCase(fetchQuoteById.fulfilled, (state: QuoteState, action) => {
       state.loading = false
       state.currentQuote = action.payload
     })
-    builder.addCase(fetchQuoteById.rejected, (state, action) => {
+    builder.addCase(fetchQuoteById.rejected, (state: QuoteState, action) => {
       state.loading = false
       state.error = action.error.message ?? 'Error loading quote'
     })
@@ -385,12 +387,12 @@ const quoteSlice = createSlice({
       state.saving = true
       state.error = null
     })
-    builder.addCase(createQuote.fulfilled, (state, action) => {
+    builder.addCase(createQuote.fulfilled, (state: QuoteState, action) => {
       state.saving = false
       state.currentQuote = action.payload
       state.items.unshift(action.payload)
     })
-    builder.addCase(createQuote.rejected, (state, action) => {
+    builder.addCase(createQuote.rejected, (state: QuoteState, action) => {
       state.saving = false
       state.error = action.error.message ?? 'Error creating quote'
     })
@@ -399,7 +401,7 @@ const quoteSlice = createSlice({
       state.saving = true
       state.error = null
     })
-    builder.addCase(updateQuote.fulfilled, (state, action) => {
+    builder.addCase(updateQuote.fulfilled, (state: QuoteState, action) => {
       state.saving = false
       state.currentQuote = action.payload
       const index = state.items.findIndex(d => d.id === action.payload.id)
@@ -407,12 +409,12 @@ const quoteSlice = createSlice({
         state.items[index] = action.payload
       }
     })
-    builder.addCase(updateQuote.rejected, (state, action) => {
+    builder.addCase(updateQuote.rejected, (state: QuoteState, action) => {
       state.saving = false
       state.error = action.error.message ?? 'Error updating quote'
     })
 
-    builder.addCase(updateQuoteStatus.fulfilled, (state, action) => {
+    builder.addCase(updateQuoteStatus.fulfilled, (state: QuoteState, action) => {
       if (state.currentQuote?.id === action.payload.id) {
         state.currentQuote = action.payload
       }
@@ -422,14 +424,14 @@ const quoteSlice = createSlice({
       }
     })
 
-    builder.addCase(deleteQuote.fulfilled, (state, action) => {
+    builder.addCase(deleteQuote.fulfilled, (state: QuoteState, action) => {
       state.items = state.items.filter(d => d.id !== action.payload)
       if (state.currentQuote?.id === action.payload) {
         state.currentQuote = null
       }
     })
 
-    builder.addCase(duplicateQuote.fulfilled, (state, action) => {
+    builder.addCase(duplicateQuote.fulfilled, (state: QuoteState, action) => {
       state.items.unshift(action.payload)
       state.currentQuote = action.payload
     })

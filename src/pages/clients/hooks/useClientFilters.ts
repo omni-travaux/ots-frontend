@@ -1,9 +1,5 @@
-/**
- * Custom hook for client filtering and sorting
- */
-
 import { useState, useCallback, useMemo } from 'react'
-import type { Contact } from '@redux/features/client'
+import type { Client } from '@redux/features/client'
 
 export type SortKey = 'recent' | 'name' | 'company'
 
@@ -13,16 +9,16 @@ export interface ClientFilters {
   hasCompany?: boolean
 }
 
-export function useClientFilters(contacts: Contact[], initialFilters: ClientFilters = {}) {
+export function useClientFilters(clients: Client[], initialFilters: ClientFilters = {}) {
   const [filters, setFilters] = useState<ClientFilters>(initialFilters)
   const [sortKey, setSortKey] = useState<SortKey>('recent')
 
-  const updateFilter = useCallback(<K extends keyof ClientFilters>(
-    key: K,
-    value: ClientFilters[K]
-  ) => {
-    setFilters(prev => ({ ...prev, [key]: value }))
-  }, [])
+  const updateFilter = useCallback(
+    <K extends keyof ClientFilters>(key: K, value: ClientFilters[K]) => {
+      setFilters(prev => ({ ...prev, [key]: value }))
+    },
+    []
+  )
 
   const updateFilters = useCallback((newFilters: Partial<ClientFilters>) => {
     setFilters(prev => ({ ...prev, ...newFilters }))
@@ -40,11 +36,13 @@ export function useClientFilters(contacts: Contact[], initialFilters: ClientFilt
     return Object.keys(filters).length > 0
   }, [filters])
 
-  const sortedAndFilteredContacts = useMemo(() => {
-    // First, sort
-    const sorted = [...contacts]
-    const sorters: Record<SortKey, (a: Contact, b: Contact) => number> = {
-      recent: (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  const sortedAndFilteredClients = useMemo(() => {
+    const sorted = [...clients]
+    const sorters: Record<SortKey, (a: Client, b: Client) => number> = {
+      recent: (a, b) =>
+        a.createdAt && b.createdAt
+          ? new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          : 0,
       name: (a, b) => a.name.localeCompare(b.name),
       company: (a, b) => (a.company?.name ?? '').localeCompare(b.company?.name ?? ''),
     }
@@ -56,27 +54,21 @@ export function useClientFilters(contacts: Contact[], initialFilters: ClientFilt
       return sorted
     }
 
-    return sorted.filter(contact => {
+    return sorted.filter(client => {
       // Search filter
       if (query) {
-        const nameMatch = (contact.name ?? '').toLowerCase().includes(query)
-        const emailMatch = (contact.email ?? '').toLowerCase().includes(query)
-        const phoneMatch = (contact.phone ?? '').toLowerCase().includes(query)
-        const companyName = contact.company?.name ?? ''
+        const nameMatch = (client.name ?? '').toLowerCase().includes(query)
+        const emailMatch = (client.email ?? '').toLowerCase().includes(query)
+        const phoneMatch = (client.contact?.phone ?? '').toLowerCase().includes(query)
+        const companyName = client.company?.name ?? ''
         const companyMatch = companyName.toLowerCase().includes(query)
         if (!nameMatch && !emailMatch && !phoneMatch && !companyMatch) {
           return false
         }
       }
 
-      // Source filter
-      if (filters.source && contact.source !== filters.source) {
-        return false
-      }
-
-      // Company filter
       if (filters.hasCompany !== undefined) {
-        const hasCompany = !!contact.company?.name
+        const hasCompany = Object.keys(client.company ?? {}).length > 0
         if (hasCompany !== filters.hasCompany) {
           return false
         }
@@ -84,7 +76,7 @@ export function useClientFilters(contacts: Contact[], initialFilters: ClientFilt
 
       return true
     })
-  }, [contacts, sortKey, filters])
+  }, [clients, sortKey, filters])
 
   return {
     filters,
@@ -95,6 +87,6 @@ export function useClientFilters(contacts: Contact[], initialFilters: ClientFilt
     clearFilters,
     resetFilters,
     hasActiveFilters,
-    sortedAndFilteredContacts,
+    sortedAndFilteredClients,
   }
 }

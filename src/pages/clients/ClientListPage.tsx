@@ -1,10 +1,12 @@
-import React, { useCallback, useMemo, useState } from 'react'
-import { useSelector } from 'react-redux'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import Seo from '@shared/layouts-components/seo/seo.tsx'
 import Pageheader from '@shared/layouts-components/pageheader/pageheader.tsx'
 import { ClientModal } from './components'
-import type { Contact } from '@redux/features/client'
-import type { RootState } from '@redux/store.tsx'
+import type { Client } from '@redux/features/client'
+import { fetchClients } from '@redux/features/client'
+import type { RootState, AppDispatch } from '@redux/store.tsx'
+import { useClientActions } from '@pages/clients/hooks'
 import {
   Avatar,
   Button,
@@ -12,6 +14,7 @@ import {
   Descriptions,
   Dropdown,
   Input,
+  Popconfirm,
   Space,
   Table,
   Typography,
@@ -25,48 +28,73 @@ import {
   MailOutlined,
   PhoneOutlined,
   PlusOutlined,
+  ReloadOutlined,
   SearchOutlined,
 } from '@ant-design/icons'
 import { formatDate } from './utils/formatters'
-import { useClientFilters } from './hooks/useClientFilters'
-import type { SortKey } from './hooks/useClientFilters'
+import { useClientFilters } from '@pages/clients/hooks'
+import type { SortKey } from '@pages/clients/hooks'
 
 const ClientComponent: React.FC = () => {
-  const { data, isLoading } = useSelector((state: RootState) => state.contacts)
+  const dispatch = useDispatch<AppDispatch>()
+  const { data, isLoading, error, isSaving } = useSelector((state: RootState) => state.clients)
   const [messageApi, contextHolder] = message.useMessage()
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [editingClient, setEditingClient] = useState<Client | null>(null)
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-  
-  
-  const {
-    filters,
-    sortKey,
-    setSortKey,
-    updateFilter,
-    sortedAndFilteredContacts,
-  } = useClientFilters(data, {})
+  const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
 
-  const filteredContacts = sortedAndFilteredContacts
+  const { filters, sortKey, setSortKey, updateFilter, sortedAndFilteredClients } = useClientFilters(
+    data,
+    {}
+  )
+  const { handleDelete: deleteClientAction } = useClientActions()
 
-  const columns: ColumnsType<Contact> = useMemo(() => {
+  useEffect(() => {
+    void dispatch(fetchClients({ page: currentPage - 1, size: pageSize, search: filters.search }))
+  }, [dispatch, currentPage, pageSize, filters.search])
+
+  useEffect(() => {
+    if (error) {
+      messageApi.error(error)
+    }
+  }, [error, messageApi])
+
+  const handleRefresh = useCallback(() => {
+    void dispatch(fetchClients({ page: currentPage - 1, size: pageSize, search: filters.search }))
+  }, [dispatch, currentPage, pageSize, filters.search])
+
+  const handleDelete = useCallback(
+    async (clientId: number) => {
+      await deleteClientAction(clientId)
+    },
+    [deleteClientAction]
+  )
+
+  const handleEdit = useCallback((client: Client) => {
+    setEditingClient(client)
+    setIsModalOpen(true)
+  }, [])
+
+  const handleCloseModal = useCallback(() => {
+    setIsModalOpen(false)
+    setEditingClient(null)
+  }, [])
+
+  const filteredClients = sortedAndFilteredClients
+
+  const columns: ColumnsType<Client> = useMemo(() => {
     return [
       {
-        title: 'Contact',
+        title: 'Client',
         dataIndex: 'name',
         key: 'name',
-        render: (_: string, record: Contact) => (
+        render: (_: string, record: Client) => (
           <Space size="middle">
-            <Avatar src={record.image_url} alt={record.name}>
+            <Avatar src={record.contact?.imageUrl} alt={record.name}>
               {record.name?.[0]?.toUpperCase()}
             </Avatar>
-            <Space direction="vertical" size={0}>
-              <Typography.Text strong>{record.name}</Typography.Text>
-              {record.role && (
-                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                  {record.role}
-                </Typography.Text>
-              )}
-            </Space>
           </Space>
         ),
       },
@@ -86,17 +114,19 @@ const ClientComponent: React.FC = () => {
         dataIndex: 'phone',
         key: 'phone',
         width: 180,
-        render: (value: string) => (
+        render: (_: string, record: Client) => (
           <Space>
             <PhoneOutlined />
-            <Typography.Text style={{ whiteSpace: 'nowrap' }}>{value}</Typography.Text>
+            <Typography.Text style={{ whiteSpace: 'nowrap' }}>
+              {record.contact?.phone}
+            </Typography.Text>
           </Space>
         ),
       },
       {
         title: 'Organization',
         key: 'organization',
-        render: (_: string, record: Contact) => {
+        render: (_: string, record: Client) => {
           if (record.company) {
             const details = ['Company client', record.company.city].filter(Boolean)
             return (
@@ -113,36 +143,31 @@ const ClientComponent: React.FC = () => {
               </Space>
             )
           }
-
-          const roleDetail = record.role ? ` • ${record.role}` : ''
-          const addressDetail = record.personal_address ?? 'No address on file'
-
-          return (
-            <Space direction="vertical" size={0}>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {`Individual client${roleDetail}`}
-              </Typography.Text>
-              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                {addressDetail}
-              </Typography.Text>
-            </Space>
-          )
         },
       },
       {
         title: 'Actions',
         key: 'actions',
-        render: () => (
+        render: (_: string, record: Client) => (
           <Space>
-            <Button type="text" icon={<EditOutlined />} disabled />
-            <Button type="text" danger icon={<DeleteOutlined />} disabled />
+            <Button type="text" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+            <Popconfirm
+              title="Delete client"
+              description="Are you sure you want to delete this client?"
+              onConfirm={() => handleDelete(record.id)}
+              okText="Yes"
+              cancelText="No"
+              okButtonProps={{ danger: true }}
+            >
+              <Button type="text" danger icon={<DeleteOutlined />} loading={isSaving} />
+            </Popconfirm>
           </Space>
         ),
       },
     ]
-  }, [])
+  }, [handleDelete, handleEdit, isSaving])
 
-  const expandedRowRender = (record: Contact) => {
+  const expandedRowRender = (record: Client) => {
     const company = record.company
 
     return (
@@ -156,33 +181,27 @@ const ClientComponent: React.FC = () => {
           {company ? 'Company' : 'Individual'}
         </Descriptions.Item>
         <Descriptions.Item label="Email">{record.email}</Descriptions.Item>
-        <Descriptions.Item label="Phone">{record.phone}</Descriptions.Item>
-        <Descriptions.Item label="Role">{record.role ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="Phone">{record.contact?.phone ?? '—'}</Descriptions.Item>
+        <Descriptions.Item label="Role">{'—'}</Descriptions.Item>
         <Descriptions.Item label="Personal Address">
-          {record.personal_address ?? '—'}
+          {record.contact?.personalAddress ?? '—'}
         </Descriptions.Item>
-        <Descriptions.Item label="Created">{formatDate(record.created_at)}</Descriptions.Item>
-        <Descriptions.Item label="Updated">{formatDate(record.updated_at)}</Descriptions.Item>
+        <Descriptions.Item label="Created">{formatDate(record.createdAt ?? '')}</Descriptions.Item>
 
         {company && (
           <>
             <Descriptions.Item label="Company Name">{company.name}</Descriptions.Item>
-            <Descriptions.Item label="Legal Name">{company.legal_name ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Legal Name">{company.legalName ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Headquarters">{company.address ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="City">{company.city ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Primary Contact">
-              {company.primary_contact ?? '—'}
-            </Descriptions.Item>
             <Descriptions.Item label="ICE">{company.ice ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="RC">{company.rc ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Patente">{company.patente ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="CNSS">{company.cnss ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Tax ID">{company.tax_id ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Bank Name">{company.bank_name ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Bank Account">
-              {company.bank_account ?? '—'}
-            </Descriptions.Item>
-            <Descriptions.Item label="Bank SWIFT">{company.bank_swift ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Tax ID">{company.taxId ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Bank Name">{company.bankName ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Bank Account">{company.bankAccount ?? '—'}</Descriptions.Item>
+            <Descriptions.Item label="Bank SWIFT">{company.bankSwift ?? '—'}</Descriptions.Item>
           </>
         )}
       </Descriptions>
@@ -210,8 +229,8 @@ const ClientComponent: React.FC = () => {
   }
 
   const handleExportCsv = useCallback(() => {
-    if (!filteredContacts.length) {
-      messageApi.info('No contacts to export')
+    if (!filteredClients.length) {
+      messageApi.info('No clients to export')
       return
     }
 
@@ -228,17 +247,16 @@ const ClientComponent: React.FC = () => {
       'Updated At',
     ]
 
-    const rows = filteredContacts.map(contact => [
-      contact.id,
-      contact.name,
-      contact.email,
-      contact.phone,
-      contact.company ? 'Company' : 'Individual',
-      contact.company?.name ?? '',
-      contact.company?.city ?? '',
-      contact.company?.address ?? '',
-      contact.created_at,
-      contact.updated_at,
+    const rows = filteredClients.map(client => [
+      client.id,
+      client.name,
+      client.email,
+      client.contact?.phone,
+      client.company ? 'Company' : 'Individual',
+      client.company?.name ?? '',
+      client.company?.city ?? '',
+      client.company?.address ?? '',
+      client.createdAt,
     ])
 
     const csv = [header, ...rows].map(row => row.map(escapeCsvValue).join(',')).join('\r\n')
@@ -248,10 +266,10 @@ const ClientComponent: React.FC = () => {
     const anchor = document.createElement('a')
     anchor.href = url
     const timestamp = new Date().toISOString().slice(0, 10)
-    anchor.download = `contacts-${timestamp}.csv`
+    anchor.download = `clients-${timestamp}.csv`
     anchor.click()
     window.URL.revokeObjectURL(url)
-  }, [filteredContacts, messageApi])
+  }, [filteredClients, messageApi])
 
   const rowSelection = {
     selectedRowKeys,
@@ -267,13 +285,16 @@ const ClientComponent: React.FC = () => {
   return (
     <>
       {contextHolder}
-      <Seo title="Dashboards-Contacts" />
-      <Pageheader title="Dashboards" subtitle="CRM" currentPage="Contacts" activePage="Contacts" />
+      <Seo title="Dashboards-Clients" />
+      <Pageheader title="Dashboards" subtitle="CRM" currentPage="Clients" activePage="Clients" />
       <Card variant="borderless" style={{ marginBottom: 16 }}>
         <Space style={{ width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <Space size="middle" wrap>
             <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
-              Create Contact
+              Create Client
+            </Button>
+            <Button icon={<ReloadOutlined />} onClick={handleRefresh} loading={isLoading}>
+              Refresh
             </Button>
             <Button onClick={handleExportCsv}>Export As CSV</Button>
             <Dropdown
@@ -291,7 +312,7 @@ const ClientComponent: React.FC = () => {
             <Input
               allowClear
               prefix={<SearchOutlined />}
-              placeholder="Search contacts"
+              placeholder="Search clients"
               value={filters.search ?? ''}
               onChange={event => updateFilter('search', event.target.value)}
             />
@@ -299,18 +320,29 @@ const ClientComponent: React.FC = () => {
         </Space>
       </Card>
       <Card variant="borderless">
-        <Table<Contact>
+        <Table<Client>
           rowKey="id"
           loading={isLoading}
           columns={columns}
-          dataSource={filteredContacts}
+          dataSource={filteredClients}
           rowSelection={rowSelection}
           expandable={{ expandedRowRender, expandRowByClick: true }}
-          pagination={{ pageSize: 10, showSizeChanger: false }}
-          locale={{ emptyText: 'No contacts yet' }}
+          pagination={{
+            current: currentPage,
+            pageSize: pageSize,
+            showSizeChanger: true,
+            showQuickJumper: true,
+            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} clients`,
+            pageSizeOptions: ['10', '20', '50', '100'],
+            onChange: (page, size) => {
+              setCurrentPage(page)
+              setPageSize(size)
+            },
+          }}
+          locale={{ emptyText: 'No clients yet' }}
         />
       </Card>
-      <ClientModal show={isModalOpen} handleClose={() => setIsModalOpen(false)} />
+      <ClientModal show={isModalOpen} handleClose={handleCloseModal} editClient={editingClient} />
     </>
   )
 }

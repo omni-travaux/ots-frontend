@@ -57,6 +57,6 @@ export function formatProductReference(type: string, timestamp?: number): string
     PACKAGE: 'PKG',
   }
   const prefix = prefixes[type] || 'PRD'
-  const time = timestamp || Date.now().toString().slice(-6)
+  const time = timestamp ?? Date.now().toString().slice(-6)
   return `${prefix}-${time}`
 }

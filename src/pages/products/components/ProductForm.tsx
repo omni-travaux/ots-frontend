@@ -1,5 +1,17 @@
 import React, { useEffect } from 'react'
-import { Button, Card, Col, Drawer, Form, message, Radio, Row, Space, Switch, Typography } from 'antd'
+import {
+  Button,
+  Card,
+  Col,
+  Drawer,
+  Form,
+  message,
+  Radio,
+  Row,
+  Space,
+  Switch,
+  Typography,
+} from 'antd'
 import {
   AppstoreOutlined,
   DollarOutlined,
@@ -23,7 +35,12 @@ interface ProductFormProps {
   asPage?: boolean // New prop to render as full page instead of drawer
 }
 
-const ProductForm: React.FC<ProductFormProps> = ({ open, onClose, editingProduct, asPage = false }) => {
+const ProductForm: React.FC<ProductFormProps> = ({
+  open,
+  onClose,
+  editingProduct,
+  asPage = false,
+}) => {
   const [form] = Form.useForm()
   const [messageApi, contextHolder] = message.useMessage()
   const dispatch = useAppDispatch()

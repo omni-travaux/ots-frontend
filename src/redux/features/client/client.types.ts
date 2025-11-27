@@ -1,9 +1,8 @@
 export type ContactSource = 'linkedin' | 'referral' | 'website' | 'event' | 'other'
 
 export interface Company {
-  id: string
   name: string
-  legal_name?: string
+  legalName?: string
   logo?: string
   city: string
   address: string
@@ -11,75 +10,42 @@ export interface Company {
   rc?: string
   patente?: string
   cnss?: string
-  tax_id?: string
-  bank_name?: string
-  bank_account?: string
-  bank_swift?: string
-  primary_contact?: string
-  created_at: string
-  updated_at: string
+  taxId?: string
+  bankName?: string
+  bankAccount?: string
+  bankSwift?: string
 }
 
 export interface Contact {
-  id: number
-  name: string
-  role?: string
-  email: string
   phone: string
-  personal_address?: string
-  image_url?: string
-  company?: Company
+  personalAddress?: string
+  imageUrl?: string
   source: ContactSource
-  created_at: string
-  updated_at: string
 }
 
-export interface ContactState {
-  data: Contact[]
+export interface Client {
+  id: number
+  name: string
+  email: string
+  contact?: Contact | null
+  company?: Company | null
+  createdAt?: string
+}
+
+export interface ClientState {
+  data: Client[]
   isLoading: boolean
   isSaving: boolean
   error: string | null
 }
 
-export interface CreateContactInput {
+export interface ClientRequest {
   name: string
   email: string
-  phone: string
-  source: ContactSource
-  role?: string
-  personal_address?: string
-  image_url?: string
-}
-
-export interface UpdateContactInput extends Partial<CreateContactInput> {
-  id: number
+  contact: Contact
   company?: Company | null
 }
 
-export interface CreateCompanyInput {
-  name: string
-  city: string
-  address: string
-  ice: string
-  legal_name?: string
-  logo?: string
-  rc?: string
-  patente?: string
-  cnss?: string
-  tax_id?: string
-  bank_name?: string
-  bank_account?: string
-  bank_swift?: string
-}
-
-export interface CreateCompanyClientPayload {
-  company: CreateCompanyInput
-  existingContactIds: number[]
-  newContact?: CreateContactInput
-}
-
-export interface CompanyClientResult {
-  company: Company
-  createdContact?: Contact
-  linkedContactIds: number[]
+export interface UpdateClient extends Partial<ClientRequest> {
+  id: number
 }

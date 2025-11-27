@@ -26,7 +26,11 @@ export const RouteData = [
   { id: 8, path: `${import.meta.env.BASE_URL}produits`, element: <ProductListPage /> },
   { id: 14, path: `${import.meta.env.BASE_URL}produits/create`, element: <ProductCreatePage /> },
   { id: 15, path: `${import.meta.env.BASE_URL}produits/edit/:id`, element: <ProductEditPage /> },
-  { id: 16, path: `${import.meta.env.BASE_URL}produits/details/:id`, element: <ProductDetailsPage /> },
+  {
+    id: 16,
+    path: `${import.meta.env.BASE_URL}produits/details/:id`,
+    element: <ProductDetailsPage />,
+  },
   { id: 9, path: `${import.meta.env.BASE_URL}depenses`, element: <FinanceListPage /> },
   { id: 10, path: `${import.meta.env.BASE_URL}parametres`, element: <SettingsComponent /> },
   { id: 11, path: `${import.meta.env.BASE_URL}devis/create`, element: <QuoteCreatePage /> },

@@ -2,12 +2,13 @@
  * Calculation utilities for Client module
  */
 
-import type { Contact } from '@redux/features/client'
+import type { Client } from '@redux/features/client'
+import { isCompleteClient } from './validators'
 
 /**
- * Calculate total number of contacts by type (based on whether they have a company)
+ * Calculate total number of clients by type (based on whether they have a company)
  */
-export function calculateContactsByType(contacts: Contact[]): {
+export function calculateClientsByType(clients: Client[]): {
   withCompany: number
   individual: number
   total: number
@@ -15,10 +16,10 @@ export function calculateContactsByType(contacts: Contact[]): {
   const stats = {
     withCompany: 0,
     individual: 0,
-    total: contacts.length,
+    total: clients.length,
   }
 
-  contacts.forEach(contact => {
+  clients.forEach(contact => {
     if (contact.company?.name) {
       stats.withCompany++
     } else {
@@ -30,35 +31,33 @@ export function calculateContactsByType(contacts: Contact[]): {
 }
 
 /**
- * Calculate contacts with complete information
+ * Calculate clients with complete information
  */
-export function calculateCompleteContacts(contacts: Contact[]): number {
-  return contacts.filter(
-    contact => contact.name && contact.email && contact.phone && contact.company?.name
-  ).length
+export function calculateCompleteClients(clients: Client[]): number {
+  return clients.filter(client => isCompleteClient(client)).length
 }
 
 /**
- * Calculate contacts created in period
+ * Calculate clients created in period
  */
-export function calculateContactsInPeriod(
-  contacts: Contact[],
+export function calculateClientsInPeriod(
+  clients: Client[],
   startDate: Date,
   endDate: Date
 ): number {
-  return contacts.filter(contact => {
-    const created = new Date(contact.created_at)
+  return clients.filter(contact => {
+    const created = new Date(contact.createdAt ?? '')
     return created >= startDate && created <= endDate
   }).length
 }
 
 /**
- * Calculate contacts by city
+ * Calculate clients by city
  */
-export function calculateContactsByCity(contacts: Contact[]): Record<string, number> {
+export function calculateClientsByCity(clients: Client[]): Record<string, number> {
   const byCity: Record<string, number> = {}
 
-  contacts.forEach(contact => {
+  clients.forEach(contact => {
     const city = contact.company?.city ?? 'Non spécifié'
     byCity[city] = (byCity[city] ?? 0) + 1
   })

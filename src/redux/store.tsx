@@ -2,7 +2,7 @@ import { configureStore } from '@reduxjs/toolkit'
 import { productReducer } from '@redux/features/product'
 import { cardProducer } from './features/cart/cart.slice'
 import { useDispatch } from 'react-redux'
-import { contactReducer } from './features/client/client.slice'
+import { clientReducer } from '@redux/features/client'
 import { settingsReducer } from '@redux/features/settings'
 import { quoteReducer } from './features/quote'
 
@@ -10,7 +10,7 @@ export const store = configureStore({
   reducer: {
     product: productReducer,
     card: cardProducer,
-    contacts: contactReducer,
+    clients: clientReducer,
     settings: settingsReducer,
     quotes: quoteReducer,
   },

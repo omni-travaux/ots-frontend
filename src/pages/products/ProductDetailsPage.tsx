@@ -33,7 +33,7 @@ const ProductDetailsPage: React.FC = () => {
     }
   }, [dispatch, hasLoaded])
 
-  const product = (productState.data as Product[]).find((p: Product) => p.id === id)
+  const product = productState.data.find((p: Product) => p.id === id)
 
   const handleClose = () => {
     void navigate('/produits')
@@ -90,7 +90,7 @@ const ProductDetailsPage: React.FC = () => {
         </Button>
       </Space>
 
-      {/* Main Info Card */}
+      {}
       <Card
         bordered={false}
         style={{ marginBottom: 20, boxShadow: '0 1px 2px 0 rgba(0,0,0,0.03)' }}
@@ -105,18 +105,14 @@ const ProductDetailsPage: React.FC = () => {
             {product.designation}
           </Descriptions.Item>
           <Descriptions.Item label="Type">
-            <Tag color={getProductTypeColor(product.type)}>
-              {getProductTypeLabel(product.type)}
-            </Tag>
+            <Tag color={getProductTypeColor(product.type)}>{getProductTypeLabel(product.type)}</Tag>
           </Descriptions.Item>
           <Descriptions.Item label="Statut">
             <Tag color={getProductStatusColor(product.is_active)}>
               {getProductStatusLabel(product.is_active)}
             </Tag>
           </Descriptions.Item>
-          <Descriptions.Item label="Catégorie">
-            {product.categorie?.name ?? '-'}
-          </Descriptions.Item>
+          <Descriptions.Item label="Catégorie">{product.categorie?.name ?? '-'}</Descriptions.Item>
           <Descriptions.Item label="Prix unitaire HT">
             {formatPrice(product.prix_unitaire_ht)}
           </Descriptions.Item>
@@ -130,7 +126,7 @@ const ProductDetailsPage: React.FC = () => {
         </Descriptions>
       </Card>
 
-      {/* Description Card */}
+      {}
       {product.description_longue && (
         <Card
           bordered={false}
@@ -141,7 +137,7 @@ const ProductDetailsPage: React.FC = () => {
         </Card>
       )}
 
-      {/* Additional Info Card */}
+      {}
       {product.meta && Object.keys(product.meta).length > 0 && (
         <Card
           bordered={false}
@@ -174,15 +170,13 @@ const ProductDetailsPage: React.FC = () => {
               </Descriptions.Item>
             )}
             {product.meta.coefficient !== undefined && (
-              <Descriptions.Item label="Coefficient">
-                {product.meta.coefficient}
-              </Descriptions.Item>
+              <Descriptions.Item label="Coefficient">{product.meta.coefficient}</Descriptions.Item>
             )}
           </Descriptions>
         </Card>
       )}
 
-      {/* Timestamps Card */}
+      {}
       <Card
         bordered={false}
         style={{ boxShadow: '0 1px 2px 0 rgba(0,0,0,0.03)' }}

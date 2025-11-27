@@ -346,15 +346,13 @@ const DevisDetailsPage: React.FC = () => {
                   >
                     <Descriptions column={2} bordered>
                       <Descriptions.Item label="Client" span={2}>
-                        {devis.client?.company?.name ?? devis.client?.contact?.name ?? '-'}
+                        {devis.client?.company?.name ?? devis.client?.name ?? '-'}
                       </Descriptions.Item>
                       {devis.client?.contact && (
                         <>
-                          <Descriptions.Item label="Contact">
-                            {devis.client.contact.name}
-                          </Descriptions.Item>
+                          <Descriptions.Item label="Contact">{devis.client.name}</Descriptions.Item>
                           <Descriptions.Item label="Email">
-                            {devis.client.contact.email ?? '-'}
+                            {devis.client.email ?? '-'}
                           </Descriptions.Item>
                           <Descriptions.Item label="Téléphone">
                             {devis.client.contact.phone ?? '-'}

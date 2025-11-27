@@ -148,7 +148,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('client'),
       }),
       render: (_, record) => {
-        const clientName = record.client?.contact?.name ?? record.client?.company?.name ?? 'N/A'
+        const clientName = record.client?.name ?? record.client?.company?.legalName ?? 'N/A'
         return <span>{clientName}</span>
       },
     },

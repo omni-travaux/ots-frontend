@@ -25,7 +25,7 @@ const ProductEditPage: React.FC = () => {
     }
   }, [dispatch, hasLoaded])
 
-  const product = (productState.data as Product[]).find((p: Product) => p.id === id)
+  const product = productState.data.find((p: Product) => p.id === id)
 
   const handleClose = () => {
     void navigate('/produits')
@@ -68,12 +68,8 @@ const ProductEditPage: React.FC = () => {
         currentPage={`Modifier - ${productDesignation}`}
         activePage="Produits"
       />
-      
-      <Button
-        icon={<ArrowLeftOutlined />}
-        onClick={handleClose}
-        style={{ marginBottom: 16 }}
-      >
+
+      <Button icon={<ArrowLeftOutlined />} onClick={handleClose} style={{ marginBottom: 16 }}>
         Retour à la liste
       </Button>
 

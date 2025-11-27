@@ -25,7 +25,7 @@ export function isValidEmail(email: string): boolean {
  */
 export function isValidMoroccanPhone(phone: string): boolean {
   const cleaned = phone.replace(/\D/g, '')
-  
+
   // Should be 10 digits starting with 0, or 12 digits starting with 212
   return /^0[5-7]\d{8}$/.test(cleaned) || /^212[5-7]\d{8}$/.test(cleaned)
 }
@@ -44,10 +44,7 @@ export function isValidIBAN(iban: string): boolean {
  */
 export function hasRequiredCompanyInfo(settings: CompanySettings): boolean {
   const { info } = settings
-  return !!(
-    info?.nom_entreprise &&
-    info?.forme_juridique
-  )
+  return !!(info?.nom_entreprise && info?.forme_juridique)
 }
 
 /**
@@ -63,11 +60,7 @@ export function hasRequiredLegalInfo(settings: CompanySettings): boolean {
  */
 export function hasRequiredContactInfo(settings: CompanySettings): boolean {
   const { contact } = settings
-  return !!(
-    contact?.email &&
-    isValidEmail(contact.email) &&
-    contact?.telephone
-  )
+  return !!(contact?.email && isValidEmail(contact.email) && contact?.telephone)
 }
 
 /**
@@ -75,11 +68,7 @@ export function hasRequiredContactInfo(settings: CompanySettings): boolean {
  */
 export function hasRequiredAddressInfo(settings: CompanySettings): boolean {
   const { address } = settings
-  return !!(
-    address?.ligne1 &&
-    address?.ville &&
-    address?.pays
-  )
+  return !!(address?.ligne1 && address?.ville && address?.pays)
 }
 
 /**
@@ -106,7 +95,7 @@ export function getSettingsCompletionPercentage(settings: CompanySettings): numb
     !!settings.banking?.iban,
     !!settings.tax?.tva_par_defaut,
   ]
-  
+
   const completed = checks.filter(Boolean).length
   return Math.round((completed / checks.length) * 100)
 }
@@ -116,8 +105,8 @@ export function getSettingsCompletionPercentage(settings: CompanySettings): numb
  */
 export function getMissingFields(settings: CompanySettings): string[] {
   const missing: string[] = []
-  
-  if (!settings.info?.nom_entreprise) missing.push('Nom de l\'entreprise')
+
+  if (!settings.info?.nom_entreprise) missing.push("Nom de l'entreprise")
   if (!settings.info?.forme_juridique) missing.push('Forme juridique')
   if (!settings.legal?.ice) missing.push('ICE')
   if (!settings.contact?.email) missing.push('Email')
@@ -125,6 +114,6 @@ export function getMissingFields(settings: CompanySettings): string[] {
   if (!settings.address?.ligne1) missing.push('Adresse')
   if (!settings.address?.ville) missing.push('Ville')
   if (!settings.address?.pays) missing.push('Pays')
-  
+
   return missing
 }

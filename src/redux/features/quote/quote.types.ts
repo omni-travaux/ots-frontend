@@ -1,11 +1,6 @@
-import type { Company, Contact } from '../client/client.types'
-import type { Product } from '../product/product.types'
-import type { Money, Quantity, Discount } from '../../shared/shared.types'
-
-export interface ClientReference {
-  contact?: Contact
-  company?: Company
-}
+import type { Client } from '../client/client.types'
+import type { Product } from '@redux/features/product'
+import type { Money, Quantity, Discount } from '@redux/shared'
 
 export interface ProjectReference {
   id: number
@@ -145,7 +140,7 @@ export interface Quote {
   version: number
   parentQuoteId?: number
 
-  client?: ClientReference
+  client?: Client
   clientId?: number
   project?: ProjectReference
   projectId?: number

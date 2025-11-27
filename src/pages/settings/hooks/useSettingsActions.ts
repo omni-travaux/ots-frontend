@@ -1,7 +1,3 @@
-/**
- * Custom hook for settings actions
- */
-
 import { useNavigate } from 'react-router-dom'
 import { message } from 'antd'
 import { useAppDispatch } from '@redux/store'
@@ -40,7 +36,7 @@ export function useSettingsActions() {
   }
 
   const handleCancel = () => {
-    navigate(-1)
+    void navigate(-1)
   }
 
   return {

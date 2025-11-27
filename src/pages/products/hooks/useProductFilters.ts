@@ -16,12 +16,12 @@ export interface ProductFilters {
 export function useProductFilters(initialFilters: ProductFilters = {}) {
   const [filters, setFilters] = useState<ProductFilters>(initialFilters)
 
-  const updateFilter = useCallback(<K extends keyof ProductFilters>(
-    key: K,
-    value: ProductFilters[K]
-  ) => {
-    setFilters(prev => ({ ...prev, [key]: value }))
-  }, [])
+  const updateFilter = useCallback(
+    <K extends keyof ProductFilters>(key: K, value: ProductFilters[K]) => {
+      setFilters(prev => ({ ...prev, [key]: value }))
+    },
+    []
+  )
 
   const updateFilters = useCallback((newFilters: Partial<ProductFilters>) => {
     setFilters(prev => ({ ...prev, ...newFilters }))

@@ -1,19 +1,12 @@
-export {
-  createClientContact,
-  createCompanyClient,
-  updateClientContact,
-  Contactstable,
-} from './client.slice'
-export { contactReducer as clientReducer } from './client.slice'
+export { fetchClients, createClient, updateClient, deleteClient } from './client.slice'
+export { clientReducer as clientReducer } from './client.slice'
 
 export type {
   Company,
+  Client,
   Contact,
   ContactSource,
-  CreateContactInput,
-  UpdateContactInput,
-  CreateCompanyClientPayload,
-  CompanyClientResult,
-  CreateCompanyInput,
-  ContactState,
+  ClientRequest,
+  UpdateClient,
+  ClientState,
 } from './client.types'

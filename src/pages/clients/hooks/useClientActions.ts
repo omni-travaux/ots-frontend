@@ -1,56 +1,73 @@
-/**
- * Custom hook for client actions
- */
-
-import { useNavigate } from 'react-router-dom'
 import { message } from 'antd'
 import { useAppDispatch } from '@redux/store'
-import { createClientContact, updateClientContact } from '@redux/features/client'
-import type { CreateContactInput } from '@redux/features/client'
+import {
+  type ClientRequest,
+  createClient,
+  deleteClient,
+  fetchClients,
+  updateClient,
+} from '@redux/features/client'
 
 export function useClientActions() {
   const dispatch = useAppDispatch()
-  const navigate = useNavigate()
 
-  const handleCreate = async (payload: CreateContactInput) => {
+  const handleCreate = async (payload: ClientRequest) => {
     try {
-      await dispatch(createClientContact(payload)).unwrap()
+      await dispatch(createClient(payload)).unwrap()
       message.success('Contact créé avec succès')
       return true
     } catch (error) {
-      message.error('Erreur lors de la création du contact')
+      message.error(
+        error instanceof Error ? error.message : 'Erreur lors de la création du contact'
+      )
       console.error('Create contact error:', error)
       return false
     }
   }
 
-  const handleUpdate = async (id: number, payload: CreateContactInput) => {
+  const handleUpdate = async (id: number, payload: ClientRequest) => {
     try {
-      await dispatch(updateClientContact({ ...payload, id })).unwrap()
+      await dispatch(updateClient({ ...payload, id }))
       message.success('Contact mis à jour avec succès')
       return true
     } catch (error) {
-      message.error('Erreur lors de la mise à jour du contact')
+      message.error(
+        error instanceof Error ? error.message : 'Erreur lors de la mise à jour du contact'
+      )
       console.error('Update contact error:', error)
       return false
     }
   }
 
-  const handleDelete = (_id: number) => {
-    // TODO: Implement delete contact action in Redux slice
-    console.warn('Delete contact not yet implemented')
-    message.warning('Delete functionality not yet available')
-    return Promise.resolve(false)
+  const handleDelete = async (_id: number) => {
+    try {
+      await dispatch(deleteClient(_id)).unwrap()
+      message.success('Contact supprimé avec succès')
+      return true
+    } catch (error) {
+      message.error(
+        error instanceof Error ? error.message : 'Erreur lors de la suppression du contact'
+      )
+      console.error('Delete contact error:', error)
+      return false
+    }
   }
 
-  const handleView = (id: number) => {
-    void navigate(`/clients/${id}`)
+  const handleFetchClients = async (page?: number, size?: number, search?: string) => {
+    try {
+      await dispatch(fetchClients({ page, size, search })).unwrap()
+    } catch (error) {
+      message.error(
+        error instanceof Error ? error.message : 'Erreur lors du chargement des contacts'
+      )
+      console.error('Fetch clients error:', error)
+    }
   }
 
   return {
     handleCreate,
     handleUpdate,
     handleDelete,
-    handleView,
+    handleFetchClients,
   }
 }

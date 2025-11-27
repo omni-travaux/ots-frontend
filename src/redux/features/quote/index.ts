@@ -31,7 +31,6 @@ export type {
   QuoteLine,
   HistoryAction,
   QuoteState,
-  ClientReference,
   ProjectReference,
   ProductReference,
   UserReference,

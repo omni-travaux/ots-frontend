@@ -23,7 +23,7 @@ export function calculateVAT(priceHT: number, vatRate: number): number {
  */
 export function calculateStockValue(products: Product[]): number {
   return products.reduce((total, product) => {
-    const stock = product.meta?.stock || 0
+    const stock = product.meta?.stock ?? 0
     return total + stock * product.prix_unitaire_ht
   }, 0)
 }
@@ -33,7 +33,7 @@ export function calculateStockValue(products: Product[]): number {
  */
 export function calculateTotalStock(products: Product[]): number {
   return products.reduce((total, product) => {
-    return total + (product.meta?.stock || 0)
+    return total + (product.meta?.stock ?? 0)
   }, 0)
 }
 

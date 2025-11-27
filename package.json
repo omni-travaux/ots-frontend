@@ -27,6 +27,7 @@
     "@types/react-resizable": "^3.0.8",
     "antd": "^5.28.0",
     "apexcharts": "^4.5.0",
+    "axios": "^1.13.2",
     "firebase": "^11.6.0",
     "formik": "^2.4.6",
     "react": "^19.1.0",

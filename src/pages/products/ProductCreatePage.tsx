@@ -22,12 +22,8 @@ const ProductCreatePage: React.FC = () => {
         currentPage="Créer un Produit"
         activePage="Produits"
       />
-      
-      <Button
-        icon={<ArrowLeftOutlined />}
-        onClick={handleClose}
-        style={{ marginBottom: 16 }}
-      >
+
+      <Button icon={<ArrowLeftOutlined />} onClick={handleClose} style={{ marginBottom: 16 }}>
         Retour à la liste
       </Button>
 
