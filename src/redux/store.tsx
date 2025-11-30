@@ -5,6 +5,7 @@ import { useDispatch } from 'react-redux'
 import { clientReducer } from '@redux/features/client'
 import { settingsReducer } from '@redux/features/settings'
 import { quoteReducer } from './features/quote'
+import { projectReducer } from './features/project'
 
 export const store = configureStore({
   reducer: {
@@ -13,6 +14,7 @@ export const store = configureStore({
     clients: clientReducer,
     settings: settingsReducer,
     quotes: quoteReducer,
+    projects: projectReducer,
   },
 })
 
