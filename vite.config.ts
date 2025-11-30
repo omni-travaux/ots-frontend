@@ -19,18 +19,36 @@ export default defineConfig({
   //base: '',
   server: {
     port: 3000,
+    host: true,
     proxy: {
-      '/api': {
+      '/api/v1': {
         target: 'http://localhost:8080',
         changeOrigin: true,
-        rewrite: path => path.replace(/^\/api/, ''),
+        secure: false,
       },
     },
   },
   build: {
     chunkSizeWarningLimit: 50000,
+    outDir: 'dist',
+    sourcemap: false,
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
+      },
+    },
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+        },
+      },
+    },
   },
   define: {
     global: 'window',
   },
+  envPrefix: 'VITE_',
 })
