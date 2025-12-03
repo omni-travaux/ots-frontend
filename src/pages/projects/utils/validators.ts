@@ -31,9 +31,5 @@ export function validateProjectData(data: Partial<ProjectRequest>): string[] {
 }
 
 export function isProjectDataComplete(data: Partial<ProjectRequest>): boolean {
-  return !!(
-    data.name &&
-    data.clientId &&
-    data.status
-  )
+  return !!(data.name && data.clientId && data.status)
 }

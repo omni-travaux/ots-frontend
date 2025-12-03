@@ -120,10 +120,13 @@ src/
 - 10 utility functions + 2 custom hooks
 
 **Settings**
-- Company information management
-- Nested form structure
+- Company information management with icon-enhanced UI
+- Logo upload with preview (MinIO integration)
+- Nested form structure with 4 tabs (Company, Legal & Fiscal, Banking, Documents)
+- Multi-select payment methods with custom tags
 - Tax and payment settings
-- 12 utility functions + 2 custom hooks
+- Version history tracking
+- 12 utility functions + 3 custom hooks
 
 ### In Progress 🚧
 

@@ -1,11 +1,73 @@
 import React from 'react'
-import { Form, Input, InputNumber, Select, Tabs, Card, Upload, Button, Alert, Row, Col } from 'antd'
-import { UploadOutlined } from '@ant-design/icons'
+import {
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  Tabs,
+  Card,
+  Upload,
+  Button,
+  Alert,
+  Row,
+  Col,
+  Space,
+  Tag,
+} from 'antd'
+import type { SelectProps } from 'antd'
+import {
+  UploadOutlined,
+  BankOutlined,
+  EnvironmentOutlined,
+  SafetyOutlined,
+  DollarOutlined,
+  SettingOutlined,
+  FileTextOutlined,
+  PhoneOutlined,
+  MailOutlined,
+  GlobalOutlined,
+  MobileOutlined,
+  HomeOutlined,
+  IdcardOutlined,
+  CreditCardOutlined,
+  PercentageOutlined,
+  FileProtectOutlined,
+  PictureOutlined,
+} from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { useSettingsActions, useSettingsForm } from '../hooks'
 
 const { TextArea } = Input
+
+const paymentMethodOptions: SelectProps['options'] = [
+  { value: 'Virement bancaire', label: 'Virement bancaire' },
+  { value: 'Chèque', label: 'Chèque' },
+  { value: 'Espèces', label: 'Espèces' },
+  { value: 'Carte bancaire', label: 'Carte bancaire' },
+  { value: 'Prélèvement automatique', label: 'Prélèvement automatique' },
+  { value: 'Traite', label: 'Traite' },
+  { value: 'Lettre de change', label: 'Lettre de change' },
+]
+
+const paymentMethodTagRender: SelectProps['tagRender'] = props => {
+  const { label, closable, onClose } = props
+  const onPreventMouseDown = (event: React.MouseEvent<HTMLSpanElement>) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  return (
+    <Tag
+      color="blue"
+      onMouseDown={onPreventMouseDown}
+      closable={closable}
+      onClose={onClose}
+      style={{ marginInlineEnd: 4 }}
+    >
+      {label}
+    </Tag>
+  )
+}
 
 const CompanySettingsForm: React.FC = () => {
   const {
@@ -15,8 +77,8 @@ const CompanySettingsForm: React.FC = () => {
     error,
   } = useSelector((state: RootState) => state.settings)
 
-  const { handleFetch, handleUpdate } = useSettingsActions()
-  const { form, handleLogoUpload } = useSettingsForm(settings)
+  const { handleFetch, handleCreate, handleUpdate } = useSettingsActions()
+  const { form, logoFile, logoPreviewUrl, handleLogoUpload } = useSettingsForm(settings)
 
   React.useEffect(() => {
     void handleFetch()
@@ -24,7 +86,11 @@ const CompanySettingsForm: React.FC = () => {
 
   const handleSubmit = async (values: typeof settings) => {
     if (values) {
-      await handleUpdate(values)
+      if (settings?.id) {
+        await handleUpdate(values, logoFile)
+      } else {
+        await handleCreate(values, logoFile)
+      }
     }
   }
 
@@ -40,12 +106,24 @@ const CompanySettingsForm: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24}>
         <Card
-          title="Paramètres de l'Entreprise"
+          title={
+            <Space>
+              <SettingOutlined style={{ fontSize: '20px', color: '#1890ff' }} />
+              <span>Paramètres de l'Entreprise</span>
+            </Space>
+          }
           extra={
-            <Button type="primary" onClick={() => form.submit()} loading={saving}>
+            <Button
+              type="primary"
+              size="large"
+              onClick={() => form.submit()}
+              loading={saving}
+              icon={<SettingOutlined />}
+            >
               Enregistrer
             </Button>
           }
+          style={{ borderRadius: '8px' }}
         >
           {error && (
             <Alert
@@ -53,6 +131,7 @@ const CompanySettingsForm: React.FC = () => {
               description={error}
               type="error"
               closable
+              showIcon
               style={{ marginBottom: 16 }}
             />
           )}
@@ -68,28 +147,56 @@ const CompanySettingsForm: React.FC = () => {
               items={[
                 {
                   key: 'company',
-                  label: 'Informations Entreprise',
+                  label: (
+                    <span>
+                      <BankOutlined />
+                      <span style={{ marginLeft: 8 }}>Entreprise</span>
+                    </span>
+                  ),
                   children: (
                     <Row gutter={[16, 16]}>
                       <Col xs={24}>
-                        <Card title="Informations de Base" size="small">
+                        <Card
+                          title={
+                            <Space>
+                              <BankOutlined style={{ color: '#1890ff' }} />
+                              <span>Informations de Base</span>
+                            </Space>
+                          }
+                          size="small"
+                          style={{ marginBottom: 16 }}
+                        >
                           <Row gutter={[16, 16]}>
                             <Col xs={24} sm={12}>
                               <Form.Item
-                                name={['info', 'nom_entreprise']}
-                                label="Nom de l'Entreprise"
+                                name={['info', 'companyName']}
+                                label={
+                                  <Space>
+                                    <BankOutlined />
+                                    <span>Nom de l'Entreprise</span>
+                                  </Space>
+                                }
                                 rules={[
                                   { required: true, message: "Le nom de l'entreprise est requis" },
                                 ]}
                               >
-                                <Input placeholder="Entrez le nom de l'entreprise" />
+                                <Input placeholder="Entrez le nom de l'entreprise" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12}>
-                              <Form.Item name={['info', 'forme_juridique']} label="Forme Juridique">
+                              <Form.Item
+                                name={['info', 'legalForm']}
+                                label={
+                                  <Space>
+                                    <IdcardOutlined />
+                                    <span>Forme Juridique</span>
+                                  </Space>
+                                }
+                              >
                                 <Select
                                   placeholder="Sélectionnez la forme juridique"
+                                  size="large"
                                   options={[
                                     { value: 'SARL', label: 'SARL' },
                                     { value: 'SA', label: 'SA' },
@@ -102,63 +209,94 @@ const CompanySettingsForm: React.FC = () => {
                             </Col>
 
                             <Col xs={24} sm={12}>
-                              <Form.Item name={['info', 'capital_social']} label="Capital Social">
-                                <Input placeholder="Ex: 100000" />
+                              <Form.Item
+                                name={['info', 'shareCapital']}
+                                label={
+                                  <Space>
+                                    <DollarOutlined />
+                                    <span>Capital Social</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="Ex: 100000 MAD" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12}>
                               <Form.Item
                                 name={['contact', 'email']}
-                                label="Email"
+                                label={
+                                  <Space>
+                                    <MailOutlined />
+                                    <span>Email</span>
+                                  </Space>
+                                }
                                 rules={[
                                   { required: true, message: "L'email est requis" },
                                   { type: 'email', message: 'Veuillez entrer un email valide' },
                                 ]}
                               >
-                                <Input placeholder="contact@entreprise.ma" />
+                                <Input placeholder="contact@entreprise.ma" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['contact', 'telephone']}
-                                label="Téléphone"
+                                name={['contact', 'phone']}
+                                label={
+                                  <Space>
+                                    <PhoneOutlined />
+                                    <span>Téléphone</span>
+                                  </Space>
+                                }
                                 rules={[{ required: true, message: 'Le téléphone est requis' }]}
                               >
-                                <Input placeholder="+212 5xx xxx xxx" />
+                                <Input placeholder="+212 5xx xxx xxx" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['contact', 'telephone_mobile']}
-                                label="Téléphone Mobile"
+                                name={['contact', 'mobilePhone']}
+                                label={
+                                  <Space>
+                                    <MobileOutlined />
+                                    <span>Téléphone Mobile</span>
+                                  </Space>
+                                }
                               >
-                                <Input placeholder="+212 6xx xxx xxx" />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24} sm={12} md={8}>
-                              <Form.Item name={['contact', 'fax']} label="Fax">
-                                <Input placeholder="+212 5xx xxx xxx" />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24} sm={12}>
-                              <Form.Item name={['contact', 'site_web']} label="Site Web">
-                                <Input placeholder="https://entreprise.ma" />
+                                <Input placeholder="+212 6xx xxx xxx" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['tax', 'devise']}
-                                label="Devise"
+                                name={['contact', 'website']}
+                                label={
+                                  <Space>
+                                    <GlobalOutlined />
+                                    <span>Site Web</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="https://entreprise.ma" size="large" />
+                              </Form.Item>
+                            </Col>
+
+                            <Col xs={24} sm={12} md={8}>
+                              <Form.Item
+                                name={['tax', 'currency']}
+                                label={
+                                  <Space>
+                                    <DollarOutlined />
+                                    <span>Devise</span>
+                                  </Space>
+                                }
                                 rules={[{ required: true, message: 'La devise est requise' }]}
                               >
                                 <Select
                                   placeholder="Sélectionnez la devise"
+                                  size="large"
                                   options={[
                                     { value: 'MAD', label: 'MAD - Dirham Marocain' },
                                     { value: 'EUR', label: 'EUR - Euro' },
@@ -169,8 +307,16 @@ const CompanySettingsForm: React.FC = () => {
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
-                              <Form.Item name={['tax', 'devise_symbole']} label="Symbole de Devise">
-                                <Input placeholder="DH" />
+                              <Form.Item
+                                name={['tax', 'currencySymbol']}
+                                label={
+                                  <Space>
+                                    <DollarOutlined />
+                                    <span>Symbole de Devise</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="DH" size="large" />
                               </Form.Item>
                             </Col>
                           </Row>
@@ -178,49 +324,90 @@ const CompanySettingsForm: React.FC = () => {
                       </Col>
 
                       <Col xs={24}>
-                        <Card title="Adresse" size="small">
+                        <Card
+                          title={
+                            <Space>
+                              <EnvironmentOutlined style={{ color: '#52c41a' }} />
+                              <span>Adresse</span>
+                            </Space>
+                          }
+                          size="small"
+                          style={{ marginBottom: 16 }}
+                        >
                           <Row gutter={[16, 16]}>
                             <Col xs={24}>
                               <Form.Item
-                                name={['address', 'ligne1']}
-                                label="Adresse Ligne 1"
+                                name={['address', 'line1']}
+                                label={
+                                  <Space>
+                                    <HomeOutlined />
+                                    <span>Adresse Ligne 1</span>
+                                  </Space>
+                                }
                                 rules={[{ required: true, message: "L'adresse est requise" }]}
                               >
-                                <Input placeholder="Numéro et rue" />
+                                <Input placeholder="Numéro et rue" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24}>
-                              <Form.Item name={['address', 'ligne2']} label="Adresse Ligne 2">
-                                <Input placeholder="Complément d'adresse" />
+                              <Form.Item
+                                name={['address', 'line2']}
+                                label={
+                                  <Space>
+                                    <HomeOutlined />
+                                    <span>Adresse Ligne 2</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="Complément d'adresse" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['address', 'ville']}
-                                label="Ville"
+                                name={['address', 'city']}
+                                label={
+                                  <Space>
+                                    <EnvironmentOutlined />
+                                    <span>Ville</span>
+                                  </Space>
+                                }
                                 rules={[{ required: true, message: 'La ville est requise' }]}
                               >
-                                <Input placeholder="Ville" />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24} sm={12} md={8}>
-                              <Form.Item name={['address', 'code_postal']} label="Code Postal">
-                                <Input placeholder="Code postal" />
+                                <Input placeholder="Ville" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['address', 'pays']}
-                                label="Pays"
+                                name={['address', 'postalCode']}
+                                label={
+                                  <Space>
+                                    <MailOutlined />
+                                    <span>Code Postal</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="Code postal" size="large" />
+                              </Form.Item>
+                            </Col>
+
+                            <Col xs={24} sm={12} md={8}>
+                              <Form.Item
+                                name={['address', 'country']}
+                                label={
+                                  <Space>
+                                    <GlobalOutlined />
+                                    <span>Pays</span>
+                                  </Space>
+                                }
                                 rules={[{ required: true, message: 'Le pays est requis' }]}
                               >
                                 <Select
                                   placeholder="Sélectionnez le pays"
                                   showSearch
+                                  size="large"
                                   options={[
                                     { value: 'Maroc', label: 'Maroc' },
                                     { value: 'France', label: 'France' },
@@ -234,27 +421,41 @@ const CompanySettingsForm: React.FC = () => {
                       </Col>
 
                       <Col xs={24}>
-                        <Card title="Logo de l'Entreprise" size="small">
+                        <Card
+                          title={
+                            <Space>
+                              <PictureOutlined style={{ color: '#722ed1' }} />
+                              <span>Logo de l'Entreprise</span>
+                            </Space>
+                          }
+                          size="small"
+                        >
                           <Form.Item label="Télécharger le Logo">
                             <Upload
                               beforeUpload={handleLogoUpload}
                               maxCount={1}
-                              listType="picture"
+                              listType="picture-card"
                               accept="image/*"
-                              fileList={[]}
+                              showUploadList={false}
                             >
-                              <Button icon={<UploadOutlined />}>Cliquez pour télécharger</Button>
+                              {logoPreviewUrl ? (
+                                <div
+                                  style={{ position: 'relative', width: '100%', height: '100%' }}
+                                >
+                                  <img
+                                    src={logoPreviewUrl}
+                                    alt="Logo"
+                                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                                  />
+                                </div>
+                              ) : (
+                                <div>
+                                  <UploadOutlined style={{ fontSize: 32, color: '#1890ff' }} />
+                                  <div style={{ marginTop: 8 }}>Télécharger</div>
+                                </div>
+                              )}
                             </Upload>
                           </Form.Item>
-                          {form.getFieldValue(['info', 'logo_url']) && (
-                            <div style={{ marginTop: 16 }}>
-                              <img
-                                src={form.getFieldValue(['info', 'logo_url'])}
-                                alt="Logo de l'entreprise"
-                                style={{ maxWidth: 200, maxHeight: 100, objectFit: 'contain' }}
-                              />
-                            </div>
-                          )}
                         </Card>
                       </Col>
                     </Row>
@@ -262,57 +463,84 @@ const CompanySettingsForm: React.FC = () => {
                 },
                 {
                   key: 'legal',
-                  label: 'Identifiants Légaux',
+                  label: (
+                    <span>
+                      <SafetyOutlined />
+                      <span style={{ marginLeft: 8 }}>Légal & Fiscal</span>
+                    </span>
+                  ),
                   children: (
                     <Row gutter={[16, 16]}>
                       <Col xs={24}>
-                        <Card title="Identifiants Marocains" size="small">
+                        <Card
+                          title={
+                            <Space>
+                              <SafetyOutlined style={{ color: '#fa8c16' }} />
+                              <span>Identifiants Légaux</span>
+                            </Space>
+                          }
+                          size="small"
+                        >
                           <Row gutter={[16, 16]}>
                             <Col xs={24} sm={12}>
                               <Form.Item
-                                name={['legal', 'ice']}
-                                label="ICE (Identifiant Commun de l'Entreprise)"
+                                name={['legal', 'taxId']}
+                                label={
+                                  <Space>
+                                    <IdcardOutlined />
+                                    <span>IF (Identifiant Fiscal)</span>
+                                  </Space>
+                                }
                               >
-                                <Input placeholder="Numéro ICE" />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24} sm={12}>
-                              <Form.Item name={['legal', 'rc']} label="RC (Registre de Commerce)">
-                                <Input placeholder="Numéro RC" />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24} sm={12}>
-                              <Form.Item name={['legal', 'if']} label="IF (Identifiant Fiscal)">
-                                <Input placeholder="Numéro IF" />
+                                <Input placeholder="Numéro IF" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12}>
                               <Form.Item
-                                name={['legal', 'tp']}
-                                label="TP (Taxe Professionnelle/Patente)"
+                                name={['legal', 'patent']}
+                                label={
+                                  <Space>
+                                    <FileProtectOutlined />
+                                    <span>TP (Taxe Professionnelle/Patente)</span>
+                                  </Space>
+                                }
                               >
-                                <Input placeholder="Numéro TP" />
+                                <Input placeholder="Numéro TP" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12}>
                               <Form.Item
-                                name={['legal', 'cnss']}
-                                label="CNSS (Caisse Nationale de Sécurité Sociale)"
+                                name={['legal', 'socialSecurity']}
+                                label={
+                                  <Space>
+                                    <SafetyOutlined />
+                                    <span>CNSS (Caisse Nationale de Sécurité Sociale)</span>
+                                  </Space>
+                                }
                               >
-                                <Input placeholder="Numéro CNSS" />
+                                <Input placeholder="Numéro CNSS" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12}>
                               <Form.Item
-                                name={['tax', 'tva_par_defaut']}
-                                label="TVA par Défaut (%)"
+                                name={['tax', 'defaultVat']}
+                                label={
+                                  <Space>
+                                    <PercentageOutlined />
+                                    <span>TVA par Défaut (%)</span>
+                                  </Space>
+                                }
                               >
-                                <Input placeholder="20" />
+                                <InputNumber
+                                  min={0}
+                                  max={100}
+                                  style={{ width: '100%' }}
+                                  placeholder="20"
+                                  size="large"
+                                />
                               </Form.Item>
                             </Col>
                           </Row>
@@ -323,39 +551,78 @@ const CompanySettingsForm: React.FC = () => {
                 },
                 {
                   key: 'banking',
-                  label: 'Informations Bancaires',
+                  label: (
+                    <span>
+                      <CreditCardOutlined />
+                      <span style={{ marginLeft: 8 }}>Bancaire</span>
+                    </span>
+                  ),
                   children: (
                     <Row gutter={[16, 16]}>
                       <Col xs={24}>
-                        <Card title="Coordonnées Bancaires" size="small">
+                        <Card
+                          title={
+                            <Space>
+                              <CreditCardOutlined style={{ color: '#13c2c2' }} />
+                              <span>Coordonnées Bancaires</span>
+                            </Space>
+                          }
+                          size="small"
+                        >
                           <Row gutter={[16, 16]}>
                             <Col xs={24} sm={12}>
-                              <Form.Item name={['banking', 'bank_name']} label="Nom de la Banque">
-                                <Input placeholder="Nom de la banque" />
+                              <Form.Item
+                                name={['banking', 'bankName']}
+                                label={
+                                  <Space>
+                                    <BankOutlined />
+                                    <span>Nom de la Banque</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="Nom de la banque" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12}>
-                              <Form.Item name={['banking', 'bank_agency']} label="Agence">
-                                <Input placeholder="Nom de l'agence" />
+                              <Form.Item
+                                name={['banking', 'accountNumber']}
+                                label={
+                                  <Space>
+                                    <CreditCardOutlined />
+                                    <span>Numéro de Compte</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="Numéro de compte bancaire" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12}>
-                              <Form.Item name={['banking', 'rib']} label="RIB">
-                                <Input placeholder="Relevé d'Identité Bancaire" />
+                              <Form.Item
+                                name={['banking', 'rib']}
+                                label={
+                                  <Space>
+                                    <CreditCardOutlined />
+                                    <span>RIB</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="Relevé d'Identité Bancaire" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12}>
-                              <Form.Item name={['banking', 'iban']} label="IBAN">
-                                <Input placeholder="MA00 0000 0000 0000 0000 0000 000" />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24} sm={12}>
-                              <Form.Item name={['banking', 'swift_bic']} label="SWIFT/BIC">
-                                <Input placeholder="Code SWIFT/BIC" />
+                              <Form.Item
+                                name={['banking', 'swiftBic']}
+                                label={
+                                  <Space>
+                                    <GlobalOutlined />
+                                    <span>SWIFT/BIC</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="Code SWIFT/BIC" size="large" />
                               </Form.Item>
                             </Col>
                           </Row>
@@ -366,63 +633,107 @@ const CompanySettingsForm: React.FC = () => {
                 },
                 {
                   key: 'documents',
-                  label: 'Configuration Documents',
+                  label: (
+                    <span>
+                      <FileTextOutlined />
+                      <span style={{ marginLeft: 8 }}>Documents</span>
+                    </span>
+                  ),
                   children: (
                     <Row gutter={[16, 16]}>
                       <Col xs={24}>
-                        <Card title="Numérotation Documents" size="small">
+                        <Card
+                          title={
+                            <Space>
+                              <FileTextOutlined style={{ color: '#1890ff' }} />
+                              <span>Numérotation Documents</span>
+                            </Space>
+                          }
+                          size="small"
+                          style={{ marginBottom: 16 }}
+                        >
                           <Row gutter={[16, 16]}>
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['documents', 'prefixe_devis']}
-                                label="Préfixe Devis"
+                                name={['documents', 'quotePrefix']}
+                                label={
+                                  <Space>
+                                    <FileTextOutlined />
+                                    <span>Préfixe Devis</span>
+                                  </Space>
+                                }
                               >
-                                <Input placeholder="DV-" />
+                                <Input placeholder="DV-" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['documents', 'prefixe_facture']}
-                                label="Préfixe Facture"
-                              >
-                                <Input placeholder="FC-" />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24} sm={12} md={8}>
-                              <Form.Item
-                                name={['documents', 'numero_devis_suivant']}
+                                name={['documents', 'nextQuoteNumber']}
                                 label="Numéro Devis Suivant"
                               >
-                                <InputNumber min={1} style={{ width: '100%' }} placeholder="1001" />
+                                <InputNumber
+                                  min={1}
+                                  style={{ width: '100%' }}
+                                  placeholder="1001"
+                                  size="large"
+                                />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['documents', 'numero_facture_suivant']}
+                                name={['documents', 'invoicePrefix']}
+                                label={
+                                  <Space>
+                                    <FileTextOutlined />
+                                    <span>Préfixe Facture</span>
+                                  </Space>
+                                }
+                              >
+                                <Input placeholder="FC-" size="large" />
+                              </Form.Item>
+                            </Col>
+
+                            <Col xs={24} sm={12} md={8}>
+                              <Form.Item
+                                name={['documents', 'nextInvoiceNumber']}
                                 label="Numéro Facture Suivant"
                               >
-                                <InputNumber min={1} style={{ width: '100%' }} placeholder="1001" />
+                                <InputNumber
+                                  min={1}
+                                  style={{ width: '100%' }}
+                                  placeholder="1001"
+                                  size="large"
+                                />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['documents', 'validite_devis_jours']}
-                                label="Validité Devis (jours)"
+                                name={['documents', 'deliveryPrefix']}
+                                label={
+                                  <Space>
+                                    <FileTextOutlined />
+                                    <span>Préfixe Bon de Livraison</span>
+                                  </Space>
+                                }
                               >
-                                <Input placeholder="30" />
+                                <Input placeholder="BL-" size="large" />
                               </Form.Item>
                             </Col>
 
                             <Col xs={24} sm={12} md={8}>
                               <Form.Item
-                                name={['documents', 'delai_execution_defaut']}
-                                label="Délai d'Exécution par Défaut"
+                                name={['documents', 'nextDeliveryNumber']}
+                                label="Numéro BL Suivant"
                               >
-                                <Input placeholder="15 jours" />
+                                <InputNumber
+                                  min={1}
+                                  style={{ width: '100%' }}
+                                  placeholder="1001"
+                                  size="large"
+                                />
                               </Form.Item>
                             </Col>
                           </Row>
@@ -430,11 +741,20 @@ const CompanySettingsForm: React.FC = () => {
                       </Col>
 
                       <Col xs={24}>
-                        <Card title="Conditions de Paiement" size="small">
+                        <Card
+                          title={
+                            <Space>
+                              <DollarOutlined style={{ color: '#52c41a' }} />
+                              <span>Conditions de Paiement</span>
+                            </Space>
+                          }
+                          size="small"
+                          style={{ marginBottom: 16 }}
+                        >
                           <Row gutter={[16, 16]}>
                             <Col xs={24} md={12}>
                               <Form.Item
-                                name={['payment', 'conditions_paiement']}
+                                name={['payment', 'paymentTerms']}
                                 label="Conditions de Paiement"
                               >
                                 <TextArea rows={3} placeholder="Ex: Paiement à 30 jours net" />
@@ -443,12 +763,21 @@ const CompanySettingsForm: React.FC = () => {
 
                             <Col xs={24} md={12}>
                               <Form.Item
-                                name={['payment', 'modalites_paiement']}
-                                label="Modalités de Paiement"
+                                name={['payment', 'paymentMethods']}
+                                label={
+                                  <Space>
+                                    <CreditCardOutlined />
+                                    <span>Modalités de Paiement</span>
+                                  </Space>
+                                }
                               >
-                                <TextArea
-                                  rows={3}
-                                  placeholder="Ex: Virement bancaire, chèque, espèces"
+                                <Select
+                                  mode="multiple"
+                                  size="large"
+                                  tagRender={paymentMethodTagRender}
+                                  placeholder="Sélectionnez les modalités de paiement"
+                                  style={{ width: '100%' }}
+                                  options={paymentMethodOptions}
                                 />
                               </Form.Item>
                             </Col>
@@ -457,37 +786,21 @@ const CompanySettingsForm: React.FC = () => {
                       </Col>
 
                       <Col xs={24}>
-                        <Card title="Mentions et Notes" size="small">
+                        <Card
+                          title={
+                            <Space>
+                              <FileProtectOutlined style={{ color: '#fa8c16' }} />
+                              <span>Mentions et Notes</span>
+                            </Space>
+                          }
+                          size="small"
+                        >
                           <Row gutter={[16, 16]}>
                             <Col xs={24}>
-                              <Form.Item
-                                name={['documents', 'mention_legale']}
-                                label="Mention Légale"
-                              >
+                              <Form.Item name={['documents', 'legalNotice']} label="Mention Légale">
                                 <TextArea
-                                  rows={3}
+                                  rows={4}
                                   placeholder="Mentions légales à afficher sur les documents"
-                                />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24}>
-                              <Form.Item
-                                name={['documents', 'conditions_generales']}
-                                label="Conditions Générales"
-                              >
-                                <TextArea rows={4} placeholder="Conditions générales de vente" />
-                              </Form.Item>
-                            </Col>
-
-                            <Col xs={24}>
-                              <Form.Item
-                                name={['documents', 'notes_pied_page']}
-                                label="Notes en Pied de Page"
-                              >
-                                <TextArea
-                                  rows={2}
-                                  placeholder="Notes à afficher en bas des documents"
                                 />
                               </Form.Item>
                             </Col>

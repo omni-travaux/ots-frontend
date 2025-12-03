@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { message } from 'antd'
-import { useAppDispatch } from '@redux/store'
-import { fetchSettings, updateSettings } from '@redux/features/settings'
+import { type AppDispatch, useAppDispatch } from '@redux/store'
+import { fetchSettings, updateSettings, createSettings } from '@redux/features/settings'
 import type { CompanySettings } from '@redux/features/settings'
 
 export function useSettingsActions() {
-  const dispatch = useAppDispatch()
+  const dispatch: AppDispatch = useAppDispatch()
   const navigate = useNavigate()
 
   const handleFetch = async () => {
@@ -19,9 +19,21 @@ export function useSettingsActions() {
     }
   }
 
-  const handleUpdate = async (settings: CompanySettings) => {
+  const handleCreate = async (settings: CompanySettings, logo?: File) => {
     try {
-      await dispatch(updateSettings(settings)).unwrap()
+      await dispatch(createSettings({ input: settings, logo })).unwrap()
+      message.success('Paramètres créés avec succès')
+      return true
+    } catch (error) {
+      message.error('Erreur lors de la création des paramètres')
+      console.error('Create settings error:', error)
+      return false
+    }
+  }
+
+  const handleUpdate = async (settings: CompanySettings, logo?: File) => {
+    try {
+      await dispatch(updateSettings({ input: settings, logo })).unwrap()
       message.success('Paramètres mis à jour avec succès')
       return true
     } catch (error) {
@@ -41,6 +53,7 @@ export function useSettingsActions() {
 
   return {
     handleFetch,
+    handleCreate,
     handleUpdate,
     handleReset,
     handleCancel,

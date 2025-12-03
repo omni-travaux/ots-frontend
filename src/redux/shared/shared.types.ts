@@ -21,11 +21,11 @@ export interface TaxRate {
 }
 
 export interface Address {
-  ligne1: string
-  ligne2?: string
-  ville: string
-  code_postal?: string
-  pays: string
+  line1: string
+  line2?: string
+  city: string
+  postalCode?: string
+  country: string
   coordinates?: {
     lat: number
     lng: number
@@ -33,19 +33,16 @@ export interface Address {
 }
 
 export interface BankingInfo {
-  bank_name: string
-  bank_agency?: string
+  bankName: string
+  accountNumber?: string
   rib?: string
-  iban: string
-  swift_bic: string
+  swiftBic: string
 }
 
 export interface LegalIdentifiers {
-  ice: string
-  rc?: string
-  if?: string
-  tp?: string
-  cnss?: string
+  taxId?: string
+  patent?: string
+  socialSecurity?: string
 }
 
 export const moneyHelpers = {

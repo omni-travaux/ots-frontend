@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1'
 const API_TIMEOUT = 30000
 
 const axiosInstance: AxiosInstance = axios.create({

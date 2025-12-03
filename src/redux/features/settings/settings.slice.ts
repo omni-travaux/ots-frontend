@@ -30,13 +30,26 @@ export const fetchSettings = createAsyncThunk<CompanySettings, void, { rejectVal
 
 export const updateSettings = createAsyncThunk<
   CompanySettings,
-  UpdateSettingsInput,
+  { input: UpdateSettingsInput; logo?: File },
   { rejectValue: string }
->('settings/updateSettings', async (payload, { rejectWithValue }) => {
+>('settings/updateSettings', async ({ input, logo }, { rejectWithValue }) => {
   try {
-    return await settingsApi.updateSettings(payload)
+    return await settingsApi.updateSettings(input, logo)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unable to update settings'
+    return rejectWithValue(message)
+  }
+})
+
+export const createSettings = createAsyncThunk<
+  CompanySettings,
+  { input: CompanySettings; logo?: File },
+  { rejectValue: string }
+>('settings/createSettings', async ({ input, logo }, { rejectWithValue }) => {
+  try {
+    return await settingsApi.createSettings(input, logo)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to create settings'
     return rejectWithValue(message)
   }
 })
@@ -75,6 +88,19 @@ const settingsSlice = createSlice({
       .addCase(updateSettings.rejected, (state, action) => {
         state.isSaving = false
         state.error = action.payload ?? action.error.message ?? 'Unable to update settings'
+      })
+
+      .addCase(createSettings.pending, state => {
+        state.isSaving = true
+        state.error = null
+      })
+      .addCase(createSettings.fulfilled, (state, action) => {
+        state.isSaving = false
+        state.data = action.payload
+      })
+      .addCase(createSettings.rejected, (state, action) => {
+        state.isSaving = false
+        state.error = action.payload ?? action.error.message ?? 'Unable to create settings'
       })
   },
 })

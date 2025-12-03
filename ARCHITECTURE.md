@@ -97,15 +97,15 @@ src/
 │   ├── settings/              # Settings module - COMPLETE ✅
 │   │   ├── SettingsPage.tsx
 │   │   ├── components/
-│   │   │   ├── SettingsForm.tsx
+│   │   │   ├── SettingsForm.tsx      # Icon-enhanced form with 4 tabs
 │   │   │   └── index.ts
 │   │   ├── utils/            # Settings utilities (12 functions)
 │   │   │   ├── formatters.ts
 │   │   │   ├── validators.ts
 │   │   │   └── index.ts
-│   │   ├── hooks/            # Custom hooks (2 hooks)
-│   │   │   ├── useSettingsActions.ts
-│   │   │   ├── useSettingsForm.ts
+│   │   ├── hooks/            # Custom hooks (3 hooks)
+│   │   │   ├── useSettingsActions.ts # CRUD with logo upload
+│   │   │   ├── useSettingsForm.ts    # Form state + logo preview
 │   │   │   └── index.ts
 │   │   └── index.ts
 │   └── error/
@@ -355,9 +355,96 @@ ProductDetailsPage → (Edit) → ProductEditPage → (Save) → ProductListPage
 - ✅ Card-based type selection responsive
 
 ### Settings Module (COMPLETE ✅)
-- `settingsApi.ts` - Fetch/update with format conversion
-- `settingsSlice.ts` - Redux state management
-- `SettingsForm.tsx` - Responsive 4-tab form
+
+**Icon-enhanced UI with logo upload and multi-select payment methods**
+
+#### Module Structure
+
+```text
+src/pages/settings/
+├── SettingsPage.tsx            # Main settings page
+├── components/
+│   ├── SettingsForm.tsx        # 4-tab form with 20+ icons
+│   └── index.ts
+├── utils/
+│   ├── formatters.ts           # 6 functions (display formatting)
+│   ├── validators.ts           # 6 functions (validation rules)
+│   └── index.ts
+├── hooks/
+│   ├── useSettingsActions.ts   # CRUD with logo upload (multipart)
+│   ├── useSettingsForm.ts      # Form state + logo preview URL
+│   └── index.ts
+└── index.ts
+```
+
+#### Key Features
+
+- **Icon-Enhanced UI**: 20+ Ant Design icons for visual hierarchy (BankOutlined, PhoneOutlined, MailOutlined, etc.)
+- **Logo Upload**: Picture card upload with preview, fetches presigned URL from backend
+- **Multi-Select Payment Methods**: Custom tag renderer with predefined options (Virement, Chèque, Espèces, Carte bancaire, etc.)
+- **4-Tab Structure**: Company, Legal & Fiscal, Banking, Documents
+- **Color-Coded Sections**: Blue (company), Green (address), Orange (legal), Cyan (banking), Purple (logo)
+- **Nested Form Paths**: Uses Ant Design array notation `name={['info', 'companyName']}`
+- **Version History**: Backend tracks all settings changes
+- **Large Input Fields**: Enhanced UX with `size="large"` inputs
+
+#### API Integration
+
+- **settingsApi.ts**: 
+  - `fetchSettings()` - GET current settings
+  - `createSettings(data, logo)` - POST with multipart/form-data
+  - `updateSettings(data, logo)` - PUT with multipart/form-data
+  - `fetchLogoUrl(logoPath)` - GET presigned URL for logo display
+  - `fetchSettingsHistory()` - GET version history
+  - `checkSettingsExist()` - GET existence check
+
+- **settingsSlice.ts**: Redux state with loading/error handling
+
+#### Form Structure
+
+**Tab 1: Company (Entreprise)**
+- Company Info Card: Name, legal form, share capital, email, phone, mobile, website, currency
+- Address Card: Line 1, Line 2, city, postal code, country
+- Logo Card: Picture card upload with preview
+
+**Tab 2: Legal & Fiscal**
+- Legal Identifiers Card: Tax ID (IF), Patent (TP), Social Security (CNSS), VAT percentage
+
+**Tab 3: Banking (Bancaire)**
+- Banking Info Card: Bank name, account number, RIB, SWIFT/BIC
+
+**Tab 4: Documents**
+- Document Numbering Card: Quote/Invoice/Delivery prefixes and next numbers
+- Payment Conditions Card: Payment terms (textarea), Payment methods (multi-select)
+- Legal Notice Card: Legal text (textarea)
+
+#### Logo Upload Workflow
+
+1. User selects image file → `handleLogoUpload()` stores File object
+2. Creates local preview URL with `URL.createObjectURL()`
+3. On save → Sends multipart/form-data with logo file
+4. Backend stores in MinIO → Returns `logoUrl` path
+5. On load → Fetches presigned URL from backend → Displays preview
+
+#### Payment Methods Multi-Select
+
+- **Component**: `Select mode="multiple"` with custom tag renderer
+- **Options**: Virement bancaire, Chèque, Espèces, Carte bancaire, Prélèvement automatique, Traite, Lettre de change
+- **Tags**: Blue colored tags with close functionality
+- **Storage**: Array of strings in `payment.paymentMethods`
+
+#### Build Status
+
+- ✅ Build: No TypeScript errors
+- ✅ Icon imports: 20+ icons from @ant-design/icons
+- ✅ Form validation: Required fields enforced
+- ✅ File upload: Multipart support working
+- ✅ Logo preview: Presigned URL fetching working
+- ✅ Responsive: Mobile-friendly with Col breakpoints
+
+- **settingsApi.ts** - Fetch/update with format conversion and logo upload
+- **settingsSlice.ts** - Redux state management
+- **SettingsForm.tsx** - Responsive 4-tab form with icons and logo upload
 - Uses both structured and flat formats internally
 
 ### Quote Module (IN PROGRESS)
