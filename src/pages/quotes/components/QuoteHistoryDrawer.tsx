@@ -12,12 +12,13 @@ import {
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/fr'
-import type { QuoteHistoryEntry, HistoryAction } from '@redux/features/quote'
+import type { QuoteHistory } from '@redux/features/quote'
 import {
-  getHistoryActionLabel,
-  getHistoryActionIcon,
   getHistoryActionColor,
-} from '@redux/features/quote'
+  getHistoryActionIcon,
+  getHistoryActionLabel,
+  type HistoryActionValue,
+} from '@redux/features/quote/quote.enums.ts'
 
 dayjs.extend(relativeTime)
 dayjs.locale('fr')
@@ -27,7 +28,7 @@ const { Text } = Typography
 interface DevisHistoryDrawerProps {
   open: boolean
   onClose: () => void
-  history: QuoteHistoryEntry[]
+  history: QuoteHistory[]
   devisNumber?: string
 }
 
@@ -37,7 +38,19 @@ const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
   history,
   devisNumber,
 }) => {
-  const getActionIcon = (action: HistoryAction) => {
+  // Determine action type from status change
+  const getActionFromEntry = (entry: QuoteHistory): HistoryActionValue => {
+    if (!entry.oldStatus && entry.newStatus === 'DRAFT') return 'creation'
+    if (entry.newStatus === 'ACCEPTED') return 'acceptance'
+    if (entry.newStatus === 'REJECTED') return 'rejection'
+    if (entry.newStatus === 'CANCELLED') return 'cancellation'
+    if (entry.newStatus === 'SENT') return 'emailSent'
+    if (entry.oldStatus && entry.newStatus) return 'statusChange'
+    return 'modification'
+  }
+
+  const getActionIcon = (entry: QuoteHistory) => {
+    const action = getActionFromEntry(entry)
     const iconName = getHistoryActionIcon(action)
     const color = getHistoryActionColor(action)
     const IconMap: Record<string, React.ReactNode> = {
@@ -53,7 +66,8 @@ const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
     return IconMap[iconName] ?? <FileTextOutlined style={{ color }} />
   }
 
-  const getActionColor = (action: HistoryAction): string => {
+  const getActionColor = (entry: QuoteHistory): string => {
+    const action = getActionFromEntry(entry)
     switch (action) {
       case 'creation':
         return 'blue'
@@ -76,22 +90,23 @@ const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
     }
   }
 
-  const renderEntryContent = (entry: QuoteHistoryEntry) => {
+  const renderEntryContent = (entry: QuoteHistory) => {
+    const action = getActionFromEntry(entry)
     return (
       <Space direction="vertical" size="small" style={{ width: '100%' }}>
         <Space>
-          <Tag color={getActionColor(entry.action)}>{getHistoryActionLabel(entry.action)}</Tag>
+          <Tag color={getActionColor(entry)}>{getHistoryActionLabel(action)}</Tag>
           <Text type="secondary" style={{ fontSize: '12px' }}>
-            {dayjs(entry.date).format('DD/MM/YYYY HH:mm')}
+            {dayjs(entry.eventDate).format('DD/MM/YYYY HH:mm')}
           </Text>
           <Text type="secondary" style={{ fontSize: '12px' }}>
-            ({dayjs(entry.date).fromNow()})
+            ({dayjs(entry.eventDate).fromNow()})
           </Text>
         </Space>
 
-        {entry.user && <Text strong>Par: {entry.user.name}</Text>}
+        {entry.createdBy && <Text strong>Par: {entry.createdBy}</Text>}
 
-        {entry.action === 'statusChange' && entry.oldStatus && entry.newStatus && (
+        {action === 'statusChange' && entry.oldStatus && entry.newStatus && (
           <Space>
             <Text>Statut changé de</Text>
             <Tag color="default">{entry.oldStatus}</Tag>
@@ -100,29 +115,29 @@ const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
           </Space>
         )}
 
-        {entry.action === 'emailSent' && entry.comment && (
+        {action === 'emailSent' && entry.comment && (
           <Text type="secondary">
             <MailOutlined /> {entry.comment}
           </Text>
         )}
 
-        {entry.action === 'modification' && entry.comment && (
+        {action === 'modification' && entry.comment && (
           <Text type="secondary">Détails: {entry.comment}</Text>
         )}
 
-        {entry.action === 'duplication' && entry.comment && (
+        {action === 'duplication' && entry.comment && (
           <Text type="secondary">
             <CopyOutlined /> {entry.comment}
           </Text>
         )}
 
-        {entry.action === 'acceptance' && (
+        {action === 'acceptance' && (
           <Text type="success">
             <CheckCircleOutlined /> Le devis a été accepté par le client
           </Text>
         )}
 
-        {entry.action === 'rejection' && (
+        {action === 'rejection' && (
           <Space direction="vertical" size={0}>
             <Text type="danger">
               <CloseCircleOutlined /> Le devis a été refusé par le client
@@ -131,7 +146,7 @@ const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
           </Space>
         )}
 
-        {entry.action === 'cancellation' && entry.comment && (
+        {action === 'cancellation' && entry.comment && (
           <Text type="secondary">Raison: {entry.comment}</Text>
         )}
       </Space>
@@ -139,7 +154,7 @@ const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
   }
 
   const sortedHistory = [...history].sort((a, b) => {
-    return dayjs(b.date).valueOf() - dayjs(a.date).valueOf()
+    return dayjs(b.eventDate).valueOf() - dayjs(a.eventDate).valueOf()
   })
 
   return (
@@ -167,7 +182,7 @@ const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
 
           <Timeline mode="left">
             {sortedHistory.map(entry => (
-              <Timeline.Item key={entry.date} dot={getActionIcon(entry.action)}>
+              <Timeline.Item key={entry.id} dot={getActionIcon(entry)}>
                 {renderEntryContent(entry)}
               </Timeline.Item>
             ))}

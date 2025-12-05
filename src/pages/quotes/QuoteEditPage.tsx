@@ -1,13 +1,14 @@
 import React, { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Card, Button, Space, Spin } from 'antd'
+import { Card, Button, Space, Spin, message } from 'antd'
 import { ArrowLeftOutlined } from '@ant-design/icons'
 import { QuoteForm } from './components'
 import { useAppDispatch } from '@redux/store.tsx'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
-import { message } from 'antd'
-import { fetchQuotes, updateQuote } from '@redux/features/quote'
+import { fetchQuoteById, updateQuote } from '@redux/features/quote'
+import { fetchClients } from '@redux/features/client'
+import { fetchProjects } from '@redux/features/project'
 import type { Quote } from '@redux/features/quote'
 
 const DevisEditPage: React.FC = () => {
@@ -15,25 +16,32 @@ const DevisEditPage: React.FC = () => {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
 
-  const devisState = useSelector((state: RootState) => state.quotes)
-  const devis = devisState.items.find(d => d.id === Number(id))
-  const loading = devisState.loading
+  const quotesState = useSelector((state: RootState) => state.quotes)
+  const devis = quotesState.currentQuote
+  const loading = quotesState.loading
 
   useEffect(() => {
-    if (!devis && id) {
-      void dispatch(fetchQuotes({ filters: {}, page: 1, limit: 20 }))
+    if (id) {
+      void dispatch(fetchQuoteById(Number(id))).catch(() => {
+        message.error('Erreur lors du chargement du devis')
+        void navigate('/devis')
+      })
+      void dispatch(fetchClients({}))
+      void dispatch(fetchProjects({}))
     }
-  }, [id, devis, dispatch])
+  }, [id, dispatch, navigate])
 
   const handleSave = async (values: Partial<Quote>) => {
     try {
       if (!id) return
+
+      
       await dispatch(updateQuote({ id: Number(id), updates: values })).unwrap()
       message.success('Devis modifié avec succès')
-      await dispatch(fetchQuotes({ filters: {}, page: 1, limit: 20 }))
       void navigate('/devis')
-    } catch {
+    } catch (error) {
       message.error('Erreur lors de la modification du devis')
+      console.error('Update quote error:', error)
     }
   }
 
@@ -41,7 +49,7 @@ const DevisEditPage: React.FC = () => {
     void navigate('/devis')
   }
 
-  if (loading) {
+  if (loading && !devis) {
     return (
       <div style={{ padding: '24px', textAlign: 'center' }}>
         <Spin size="large" />
@@ -75,7 +83,7 @@ const DevisEditPage: React.FC = () => {
         }
         bordered={false}
       >
-        <QuoteForm devis={devis} onSave={handleSave} onCancel={handleCancel} />
+        <QuoteForm devis={devis} onSave={handleSave} onCancel={handleCancel} loading={loading} />
       </Card>
     </div>
   )

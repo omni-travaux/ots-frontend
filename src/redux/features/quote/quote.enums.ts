@@ -1,24 +1,28 @@
 export const QuoteStatus = {
-  DRAFT: 'draft',
-  SENT: 'sent',
-  PENDING: 'pending',
-  ACCEPTED: 'accepted',
-  REJECTED: 'rejected',
-  EXPIRED: 'expired',
-  CANCELLED: 'cancelled',
+  DRAFT: 'DRAFT',
+  SENT: 'SENT',
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED',
+  INVOICED: 'INVOICED',
+  ARCHIVED: 'ARCHIVED',
 } as const
 
 export type QuoteStatusValue = (typeof QuoteStatus)[keyof typeof QuoteStatus]
 
 export const LineType = {
-  PRODUCT: 'product',
-  SERVICE: 'service',
-  TEXT: 'text',
-  SUBTOTAL: 'subtotal',
-  SECTION: 'section',
+  PRODUCT: 'PRODUCT',
+  SERVICE: 'SERVICE',
+  TEXT: 'TEXT',
+  SUBTOTAL: 'SUBTOTAL',
+  SECTION: 'SECTION',
 } as const
 
 export type LineTypeValue = (typeof LineType)[keyof typeof LineType]
+
+export type ComplexityLevel = 'SIMPLE' | 'MEDIUM' | 'COMPLEX'
 
 export const HistoryAction = {
   CREATION: 'creation',
@@ -75,6 +79,16 @@ export const QUOTE_STATUS_CONFIG: Record<QuoteStatusValue, StatusConfig> = {
     color: 'default',
     description: 'Devis annulé',
   },
+  [QuoteStatus.INVOICED]: {
+    label: 'Facturé',
+    color: 'success',
+    description: 'Devis facturé',
+  },
+  [QuoteStatus.ARCHIVED]: {
+    label: 'Archivé',
+    color: 'default',
+    description: 'Devis archivé',
+  },
 }
 
 export function getQuoteStatusLabel(status: QuoteStatusValue): string {
@@ -88,10 +102,6 @@ export function getQuoteStatusColor(status: QuoteStatusValue): string {
 export function getQuoteStatusDescription(status: QuoteStatusValue): string {
   return QUOTE_STATUS_CONFIG[status]?.description ?? ''
 }
-
-// ============================================
-// Line Type Helpers
-// ============================================
 
 export interface LineTypeConfig {
   label: string
@@ -226,6 +236,8 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<QuoteStatusValue, QuoteStatusVal
   [QuoteStatus.REJECTED]: [],
   [QuoteStatus.EXPIRED]: [QuoteStatus.SENT],
   [QuoteStatus.CANCELLED]: [],
+  [QuoteStatus.INVOICED]: [],
+  [QuoteStatus.ARCHIVED]: [],
 }
 
 export function canTransitionTo(

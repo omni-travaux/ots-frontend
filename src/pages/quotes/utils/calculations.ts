@@ -27,23 +27,18 @@ export function calculateLineAmounts(
   }
 }
 
-export function calculateQuoteTotals(lines: QuoteLine[], currency = 'MAD'): QuoteTotals {
-  const subtotal = lines.reduce((sum, line) => sum + line.amounts.subtotal.amount, 0)
+export function calculateQuoteTotals(lines: QuoteLine[], taxRate = 20): QuoteTotals {
+  const totalHt = lines.reduce((sum, line) => sum + parseFloat(line.lineTotal || '0'), 0)
 
-  const discount = lines.reduce((sum, line) => sum + (line.amounts.discount.amount?.amount || 0), 0)
+  // Calculate tax using the provided rate (from settings)
+  const taxTotal = (totalHt * taxRate) / 100
 
-  const subtotalAfterDiscount = subtotal - discount
-
-  const tax = lines.reduce((sum, line) => sum + line.amounts.tax.amount, 0)
-
-  const total = lines.reduce((sum, line) => sum + line.amounts.total.amount, 0)
+  const totalTtc = totalHt + taxTotal
 
   return {
-    subtotal: { amount: subtotal, currency },
-    discount: { amount: discount, currency },
-    subtotalAfterDiscount: { amount: subtotalAfterDiscount, currency },
-    tax: { amount: tax, currency },
-    total: { amount: total, currency },
+    totalHt: totalHt.toFixed(2),
+    taxTotal: taxTotal.toFixed(2),
+    totalTtc: totalTtc.toFixed(2),
   }
 }
 

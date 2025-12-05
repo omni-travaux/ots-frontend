@@ -1,14 +1,19 @@
-export function formatMoney(amount: number, currency = 'MAD'): string {
+export function formatMoney(amount: number, currency = 'MAD', currencySymbol = 'DH'): string {
+  // Use custom symbol instead of Intl for MAD
+  if (currency === 'MAD') {
+    return `${amount.toFixed(2)} ${currencySymbol}`
+  }
+  
   return new Intl.NumberFormat('fr-FR', {
     style: 'currency',
-    currency: currency === 'MAD' ? 'EUR' : currency,
+    currency: currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount)
 }
 
-export function formatMoneySimple(amount: number, currency = 'DH'): string {
-  return `${amount.toFixed(2)} ${currency}`
+export function formatMoneySimple(amount: number, currencySymbol = 'DH'): string {
+  return `${amount.toFixed(2)} ${currencySymbol}`
 }
 
 export function formatDate(date: string | Date, format = 'DD/MM/YYYY'): string {

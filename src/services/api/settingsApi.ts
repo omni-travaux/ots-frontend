@@ -4,7 +4,7 @@ import type { CompanySettings, UpdateSettingsInput } from '@/redux/features/sett
 export const settingsApi = {
   async createSettings(input: CompanySettings, logo?: File): Promise<CompanySettings> {
     const formData = new FormData()
-    formData.append('settings', JSON.stringify(input))
+    formData.append('request', JSON.stringify(input))
     if (logo) {
       formData.append('logo', logo)
     }
@@ -24,7 +24,7 @@ export const settingsApi = {
 
   async updateSettings(input: UpdateSettingsInput, logo?: File): Promise<CompanySettings> {
     const formData = new FormData()
-    formData.append('settings', JSON.stringify(input))
+    formData.append('request', JSON.stringify(input))
     if (logo) {
       formData.append('logo', logo)
     }

@@ -17,6 +17,7 @@ import {
   Divider,
   Tag,
   Typography,
+  Radio,
 } from 'antd'
 import {
   PlusOutlined,
@@ -25,7 +26,11 @@ import {
   CloseOutlined,
   EditOutlined,
   HolderOutlined,
+  UserOutlined,
+  ProjectOutlined,
 } from '@ant-design/icons'
+import { useSelector } from 'react-redux'
+import type { RootState } from '@redux/store.tsx'
 import {
   DndContext,
   closestCenter,
@@ -43,9 +48,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { Quote, QuoteLine, LineType } from '@redux/features/quote'
+import type { Quote, QuoteLine } from '@redux/features/quote'
+import type { LineTypeValue } from '@redux/features/quote/quote.enums'
 import { getLineTypeLabel, getLineTypeColor } from '@redux/features/quote'
-import { formatMoney, calculateLineAmounts, calculateQuoteTotals } from '../utils'
+import { formatMoney, calculateQuoteTotals } from '../utils'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import dayjs from 'dayjs'
 
@@ -115,6 +121,19 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
   const [showLineDrawer, setShowLineDrawer] = useState(false)
   const [editingLine, setEditingLine] = useState<QuoteLine | null>(null)
   const [lineForm] = Form.useForm()
+  const [quoteType, setQuoteType] = useState<'client' | 'project'>(
+    devis?.projectId ? 'project' : 'client'
+  )
+
+  // Get clients and projects from Redux
+  const clients = useSelector((state: RootState) => state.clients?.data ?? [])
+  const projects = useSelector((state: RootState) => state.projects?.data ?? [])
+  const settings = useSelector((state: RootState) => state.settings.data)
+
+  // Get currency and symbol from settings
+  const currency = settings?.tax?.currency ?? 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const defaultVat = settings?.tax?.defaultVat ?? 20
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -134,14 +153,14 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         projectId: devis.projectId,
         subject: devis.subject,
         description: devis.description,
-        dateValidity: devis.dates?.validity ? dayjs(devis.dates.validity) : null,
+        validityDate: devis.validityDate ? dayjs(devis.validityDate) : null,
         workLocation: devis.workLocation?.address,
         executionDelay: devis.execution?.delayDays,
-        paymentConditions: devis.paymentTerms?.conditions,
-        paymentMethods: devis.paymentTerms?.methods?.join(', '),
         specificConditions: devis.specificConditions,
         internalNotes: devis.internalNotes,
       })
+      // Set quote type based on whether projectId exists
+      setQuoteType(devis.projectId ? 'project' : 'client')
       // Ensure all lines have IDs for drag-and-drop
       const linesWithIds = devis.lines.map((line, idx) => ({
         ...line,
@@ -183,13 +202,12 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
     setEditingLine(line)
     lineForm.setFieldsValue({
       lineType: line.lineType,
-      designation: line.designation,
-      description: line.description,
-      quantite: line.quantity.value,
-      unite: line.quantity.unit,
-      prix_unitaire: line.amounts.unitPrice.amount,
-      remise: line.amounts.discount.percentage,
-      tva_taux: line.taxRate,
+      designation: line.product.designation,
+      description: line.product.description,
+      quantite: parseFloat(line.product.quantity),
+      unite: line.product.unitLabel,
+      prix_unitaire: parseFloat(line.product.unitPrice),
+      remise: parseFloat(line.product.discountRate || '0'),
     })
     setShowLineDrawer(true)
   }
@@ -202,35 +220,37 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
   const handleSaveLine = async () => {
     try {
       const values = (await lineForm.validateFields()) as {
-        lineType: 'product' | 'service' | 'text'
+        lineType: 'PRODUCT' | 'SERVICE' | 'TEXT'
         designation: string
         description?: string
         quantite: number
         unite: string
         prix_unitaire: number
         remise: number
-        tva_taux: number
       }
       const unitPrice = values.prix_unitaire ?? 0
       const quantity = values.quantite ?? 1
-      const discountPercentage = values.remise ?? 0
-      const taxRate = values.tva_taux ?? 20
+      const discountRate = values.remise ?? 0
 
-      // Calculate amounts using utility
-      const amounts = calculateLineAmounts(unitPrice, quantity, discountPercentage, taxRate, 'MAD')
+      // Calculate line total
+      const subtotal = unitPrice * quantity
+      const discountAmount = (subtotal * discountRate) / 100
+      const lineTotal = subtotal - discountAmount
 
       const newLine: QuoteLine = {
         id: editingLine?.id ?? Date.now(),
-        order: editingLine?.order ?? lines.length,
-        lineType: values.lineType ?? 'product',
-        designation: values.designation ?? '',
-        description: values.description,
-        quantity: {
-          value: quantity,
-          unit: values.unite ?? 'piece',
+        lineOrder: editingLine?.lineOrder ?? lines.length + 1,
+        lineType: (values.lineType?.toUpperCase() || 'PRODUCT') as LineTypeValue,
+        product: {
+          designation: values.designation ?? '',
+          description: values.description,
+          quantity: quantity.toString(),
+          unitLabel: values.unite ?? 'piece',
+          unitPrice: unitPrice.toString(),
+          discountRate: discountRate > 0 ? discountRate.toString() : null,
+          discountAmount: discountAmount > 0 ? discountAmount.toString() : null,
         },
-        amounts,
-        taxRate: taxRate,
+        lineTotal: lineTotal.toFixed(2),
       }
 
       if (editingLine) {
@@ -248,23 +268,48 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
     }
   }
 
-  const totals = calculateQuoteTotals(lines, 'MAD')
+  const totals = calculateQuoteTotals(lines, defaultVat)
 
   const handleSubmit = async () => {
     try {
       const values = (await form.validateFields()) as Record<string, unknown> & {
-        date_validite?: dayjs.Dayjs
+        validityDate?: dayjs.Dayjs
+        clientId?: number
+        projectId?: number
+        subject?: string
+        description?: string
+        executionDelay?: number
+        workLocation?: string
+        paymentConditions?: string
+        paymentMethods?: string
+        specificConditions?: string
+        internalNotes?: string
       }
-      await onSave({
-        ...values,
+
+      // Transform form data to match API format
+      const quoteData: Partial<Quote> = {
+        clientId: quoteType === 'client' ? values.clientId : undefined,
+        projectId: quoteType === 'project' ? values.projectId : undefined,
+        subject: values.subject ?? '',
+        description: values.description,
+        validityDate: values.validityDate?.format('YYYY-MM-DD') ?? '',
         lines: lines,
-        dates: {
-          ...devis?.dates,
-          created: devis?.dates?.created ?? new Date().toISOString(),
-          validity: values.date_validite?.toISOString() ?? '',
-        },
+        execution: values.executionDelay
+          ? {
+              delayDays: values.executionDelay,
+            }
+          : undefined,
+        workLocation: values.workLocation
+          ? {
+              address: values.workLocation,
+            }
+          : undefined,
+        specificConditions: values.specificConditions,
+        internalNotes: values.internalNotes,
         totals,
-      })
+      }
+
+      await onSave(quoteData)
     } catch (error) {
       console.error('Form validation failed:', error)
     }
@@ -281,14 +326,15 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       title: 'Type',
       dataIndex: 'lineType',
       width: 100,
-      render: (type: LineType) => (
+      render: (type: LineTypeValue) => (
         <Tag color={getLineTypeColor(type)}>{getLineTypeLabel(type)}</Tag>
       ),
     },
     {
       title: 'Désignation',
-      dataIndex: 'designation',
+      key: 'designation',
       ellipsis: true,
+      render: (_: unknown, record: QuoteLine) => record.product.designation,
     },
     {
       title: 'Quantité',
@@ -296,11 +342,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       width: 100,
       align: 'right' as const,
       render: (_: unknown, record: QuoteLine) => {
-        const unit =
-          typeof record.quantity.unit === 'string'
-            ? record.quantity.unit
-            : record.quantity.unit.label
-        return `${record.quantity.value} ${unit}`
+        return `${record.product.quantity} ${record.product.unitLabel}`
       },
     },
     {
@@ -308,38 +350,23 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       key: 'unit_price',
       width: 120,
       align: 'right' as const,
-      render: (_: unknown, record: QuoteLine) =>
-        formatMoney(record.amounts.unitPrice.amount, 'MAD'),
+      render: (_: unknown, record: QuoteLine) => formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
     },
     {
       title: 'Remise',
       key: 'discount',
       width: 80,
       align: 'right' as const,
-      render: (_: unknown, record: QuoteLine) => `${record.amounts.discount.percentage}%`,
+      render: (_: unknown, record: QuoteLine) =>
+        `${record.product.discountRate ? parseFloat(record.product.discountRate) : 0}%`,
     },
     {
       title: 'Total HT',
-      key: 'subtotal',
-      width: 120,
-      align: 'right' as const,
-      render: (_: unknown, record: QuoteLine) =>
-        formatMoney(record.amounts.priceAfterDiscount.amount, 'MAD'),
-    },
-    {
-      title: 'TVA',
-      dataIndex: 'tax_rate',
-      width: 80,
-      align: 'right' as const,
-      render: (rate: number) => `${rate}%`,
-    },
-    {
-      title: 'Total TTC',
       key: 'total',
       width: 120,
       align: 'right' as const,
       render: (_: unknown, record: QuoteLine) => (
-        <Text strong>{formatMoney(record.amounts.total.amount, 'MAD')}</Text>
+        <Text strong>{formatMoney(parseFloat(record.lineTotal), currency, currencySymbol)}</Text>
       ),
     },
     {
@@ -357,7 +384,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           />
           <Popconfirm
             title="Supprimer cette ligne ?"
-            onConfirm={() => handleDeleteLine(record.id)}
+            onConfirm={() => handleDeleteLine(record.id ?? undefined)}
             okText="Oui"
             cancelText="Non"
           >
@@ -373,27 +400,95 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       <Form form={form} layout="vertical">
         <Card title="Informations Générales" style={{ marginBottom: 16 }}>
           <Row gutter={[16, 16]}>
-            <Col xs={24} md={12}>
-              <Form.Item
-                name="client_id"
-                label="Client"
-                rules={[{ required: true, message: 'Le client est requis' }]}
-              >
-                <Select placeholder="Sélectionnez un client" showSearch>
-                  <Select.Option value={1}>Client Demo</Select.Option>
-                </Select>
+            <Col xs={24}>
+              <Form.Item label="Type de Devis">
+                <Radio.Group
+                  value={quoteType}
+                  onChange={e => {
+                    setQuoteType(e.target.value)
+                    // Clear the opposite field when switching
+                    if (e.target.value === 'client') {
+                      form.setFieldValue('projectId', undefined)
+                    } else {
+                      form.setFieldValue('clientId', undefined)
+                    }
+                  }}
+                  buttonStyle="solid"
+                >
+                  <Radio.Button value="client">
+                    <UserOutlined /> Client direct
+                  </Radio.Button>
+                  <Radio.Button value="project">
+                    <ProjectOutlined /> Lié à un projet
+                  </Radio.Button>
+                </Radio.Group>
               </Form.Item>
             </Col>
-            <Col xs={24} md={12}>
-              <Form.Item name="projet_id" label="Projet">
-                <Select placeholder="Sélectionnez un projet (optionnel)" showSearch allowClear>
-                  <Select.Option value={1}>Projet Demo</Select.Option>
-                </Select>
+
+            {quoteType === 'client' ? (
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="clientId"
+                  label="Client"
+                  rules={[{ required: true, message: 'Le client est requis' }]}
+                >
+                  <Select
+                    placeholder="Sélectionnez un client"
+                    showSearch
+                    filterOption={(input, option) =>
+                      (option?.label?.toString().toLowerCase() ?? '').includes(
+                        input.toLowerCase()
+                      )
+                    }
+                    options={clients.map(client => ({
+                      value: client.id,
+                      label: `${client.name} (${client.email})`,
+                    }))}
+                  />
+                </Form.Item>
+              </Col>
+            ) : (
+              <Col xs={24} md={12}>
+                <Form.Item
+                  name="projectId"
+                  label="Projet"
+                  rules={[{ required: true, message: 'Le projet est requis' }]}
+                >
+                  <Select
+                    placeholder="Sélectionnez un projet"
+                    showSearch
+                    onChange={value => {
+                      const project = projects.find(p => p.id === value)
+                      if (project) {
+                        message.info(`Client du projet: ${project.client.name}`)
+                      }
+                    }}
+                    filterOption={(input, option) =>
+                      (option?.label?.toString().toLowerCase() ?? '').includes(
+                        input.toLowerCase()
+                      )
+                    }
+                    options={projects.map(project => ({
+                      value: project.id,
+                      label: `${project.name} - ${project.client.name}`,
+                    }))}
+                  />
+                </Form.Item>
+              </Col>
+            )}
+
+            <Col xs={24} md={quoteType === 'client' ? 12 : 12}>
+              <Form.Item
+                name="validityDate"
+                label="Date de Validité"
+                rules={[{ required: true, message: 'La date de validité est requise' }]}
+              >
+                <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
               </Form.Item>
             </Col>
             <Col xs={24}>
               <Form.Item
-                name="objet"
+                name="subject"
                 label="Objet du Devis"
                 rules={[{ required: true, message: "L'objet est requis" }]}
               >
@@ -405,18 +500,13 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 <TextArea rows={3} placeholder="Description détaillée du devis" />
               </Form.Item>
             </Col>
-            <Col xs={24} md={8}>
-              <Form.Item name="date_validite" label="Date de Validité">
-                <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} md={8}>
-              <Form.Item name="delai_execution" label="Délai d'Exécution (jours)">
+            <Col xs={24} md={12}>
+              <Form.Item name="executionDelay" label="Délai d'Exécution (jours)">
                 <InputNumber min={1} style={{ width: '100%' }} placeholder="15" />
               </Form.Item>
             </Col>
-            <Col xs={24} md={8}>
-              <Form.Item name="lieu_travaux" label="Lieu des Travaux">
+            <Col xs={24} md={12}>
+              <Form.Item name="workLocation" label="Lieu des Travaux">
                 <Input placeholder="Adresse du chantier" />
               </Form.Item>
             </Col>
@@ -467,20 +557,12 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
             <Col xs={24} md={8}>
               <Space direction="vertical" style={{ width: '100%' }} size="small">
                 <Row justify="space-between">
-                  <Text>Sous-total HT:</Text>
-                  <Text strong>{formatMoney(totals.subtotal.amount, 'MAD')}</Text>
+                  <Text>Total HT:</Text>
+                  <Text strong>{formatMoney(parseFloat(totals.totalHt), currency, currencySymbol)}</Text>
                 </Row>
                 <Row justify="space-between">
-                  <Text>Remise:</Text>
-                  <Text>-{formatMoney(totals.discount.amount, 'MAD')}</Text>
-                </Row>
-                <Row justify="space-between">
-                  <Text>Sous-total après remise:</Text>
-                  <Text strong>{formatMoney(totals.subtotalAfterDiscount.amount, 'MAD')}</Text>
-                </Row>
-                <Row justify="space-between">
-                  <Text>TVA:</Text>
-                  <Text>{formatMoney(totals.tax.amount, 'MAD')}</Text>
+                  <Text>TVA ({defaultVat}%):</Text>
+                  <Text>{formatMoney(parseFloat(totals.taxTotal), currency, currencySymbol)}</Text>
                 </Row>
                 <Divider style={{ margin: '8px 0' }} />
                 <Row justify="space-between">
@@ -488,7 +570,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                     Total TTC:
                   </Title>
                   <Title level={4} type="success" style={{ margin: 0 }}>
-                    {formatMoney(totals.total.amount, 'MAD')}
+                    {formatMoney(parseFloat(totals.totalTtc), currency, currencySymbol)}
                   </Title>
                 </Row>
               </Space>
@@ -499,22 +581,22 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         <Card title="Conditions & Notes" style={{ marginBottom: 16 }}>
           <Row gutter={[16, 16]}>
             <Col xs={24} md={12}>
-              <Form.Item name="conditions_paiement" label="Conditions de Paiement">
+              <Form.Item name="paymentConditions" label="Conditions de Paiement">
                 <TextArea rows={3} placeholder="Conditions de paiement" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
-              <Form.Item name="modalites_paiement" label="Modalités de Paiement">
+              <Form.Item name="paymentMethods" label="Modalités de Paiement">
                 <TextArea rows={3} placeholder="Modalités de paiement" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
-              <Form.Item name="conditions_particulieres" label="Conditions Particulières">
+              <Form.Item name="specificConditions" label="Conditions Particulières">
                 <TextArea rows={3} placeholder="Conditions particulières du devis" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
-              <Form.Item name="notes_internes" label="Notes Internes">
+              <Form.Item name="internalNotes" label="Notes Internes">
                 <TextArea rows={3} placeholder="Notes internes (non visibles sur le PDF)" />
               </Form.Item>
             </Col>
@@ -550,14 +632,14 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       >
         <Form form={lineForm} layout="vertical">
           <Form.Item
-            name="type_ligne"
+            name="lineType"
             label="Type de Ligne"
             rules={[{ required: true, message: 'Le type est requis' }]}
           >
             <Select placeholder="Sélectionnez le type">
-              <Select.Option value="produit">Produit</Select.Option>
+              <Select.Option value="product">Produit</Select.Option>
               <Select.Option value="service">Service</Select.Option>
-              <Select.Option value="texte">Texte/Section</Select.Option>
+              <Select.Option value="text">Texte/Section</Select.Option>
             </Select>
           </Form.Item>
 

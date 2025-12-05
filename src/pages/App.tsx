@@ -8,12 +8,22 @@ import Sidebar from '../shared/layouts-components/sidebar/sidebar'
 import Header from '../shared/layouts-components/header/header'
 import Switcher from '../shared/layouts-components/switcher/switcher'
 import { data$, getState } from '../shared/layouts-components/services/switcherServices'
+import { useAppDispatch } from '@redux/store.tsx'
+import { fetchClients } from '@redux/features/client'
+import { fetchProjects } from '@redux/features/project'
+import { fetchSettings } from '@redux/features/settings'
 
 function App() {
   const [lateLoad, setlateLoad] = useState(false)
   const progressRef = useRef<HTMLDivElement>(null)
-
   const [pageloading, setpageloading] = useState(false)
+  const dispatch = useAppDispatch()
+
+  useEffect(() => {
+    void dispatch(fetchClients({}))
+    void dispatch(fetchProjects({}))
+    void dispatch(fetchSettings())
+  }, [dispatch])
 
   useEffect(() => {
     setlateLoad(true)

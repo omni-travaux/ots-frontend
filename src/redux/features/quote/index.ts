@@ -1,13 +1,13 @@
 export {
   fetchQuotes,
   fetchQuoteById,
+  fetchQuoteHistory,
   createQuote,
   updateQuote,
   updateQuoteStatus,
   deleteQuote,
   duplicateQuote,
-  generateQuotePDF,
-  sendQuoteEmail,
+  generatePdf,
   setFilters,
   clearFilters,
   setCurrentQuote,
@@ -20,27 +20,14 @@ export { quoteReducer } from './quote.slice'
 
 export type {
   Quote,
-  QuoteDates,
   QuoteTotals,
-  PaymentTerms,
   WorkLocation,
   ExecutionDetails,
-  QuoteHistoryEntry,
   QuoteFilters,
-  QuoteStatus,
   QuoteLine,
-  HistoryAction,
   QuoteState,
-  ProjectReference,
-  ProductReference,
-  UserReference,
-  LineType,
-  LineAmounts,
-  LineMetadata,
-  CreateQuoteInput,
-  UpdateQuoteInput,
+  QuoteHistory,
   QuoteSummary,
-  QuoteStatistics,
 } from './quote.types'
 
 export {
@@ -52,17 +39,12 @@ export {
   getQuoteStatusDescription,
   getLineTypeLabel,
   getLineTypeColor,
-  getHistoryActionLabel,
-  getHistoryActionIcon,
-  getHistoryActionColor,
   isValidQuoteStatus,
   isValidLineType,
-  isValidHistoryAction,
   canTransitionTo,
   getAvailableTransitions,
   QUOTE_STATUS_CONFIG,
   LINE_TYPE_CONFIG,
-  HISTORY_ACTION_CONFIG,
   ALLOWED_STATUS_TRANSITIONS,
 } from './quote.enums'
-export type { StatusConfig, LineTypeConfig, ActionConfig } from './quote.enums'
+export type { StatusConfig, LineTypeConfig } from './quote.enums'

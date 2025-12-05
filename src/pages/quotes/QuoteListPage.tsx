@@ -9,7 +9,6 @@ import {
   Input,
   Select,
   DatePicker,
-  Popconfirm,
   Tooltip,
   Row,
   Col,
@@ -21,8 +20,6 @@ import {
   PlusOutlined,
   EyeOutlined,
   EditOutlined,
-  DeleteOutlined,
-  CopyOutlined,
   HistoryOutlined,
   FilterOutlined,
   ReloadOutlined,
@@ -34,35 +31,41 @@ import { useAppDispatch } from '@redux/store.tsx'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { ResizableTableTitle } from '@shared/@spk-reusable-components/general-reusable/reusable-table-components'
-import { QuoteHistoryDrawer } from './components'
+import { QuoteHistoryDrawer, QuoteActions } from './components'
 import {
   fetchQuotes,
   getQuoteStatusLabel,
   getQuoteStatusColor,
-  type Quote,
-  type QuoteStatus,
+  type QuoteSummary,
 } from '@redux/features/quote'
+import type { QuoteStatusValue } from '@redux/features/quote/quote.enums'
 import { formatMoney } from './utils'
-import { useQuoteActions, useQuoteFilters } from './hooks'
+import { useQuoteFilters } from './hooks'
 
 const { RangePicker } = DatePicker
 const { Search } = Input
 
 interface QuoteListComponentProps {
-  onEdit?: (devis: Quote) => void
-  onView?: (devis: Quote) => void
+  onEdit?: (devis: QuoteSummary) => void
+  onView?: (devis: QuoteSummary) => void
   onCreate?: () => void
 }
 
 const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView, onCreate }) => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
-  const devisState = useSelector((state: RootState) => state.quotes)
-  const devisList = devisState.items
-  const loading = devisState.loading
-  const pagination = devisState.pagination
+  const quotesState = useSelector((state: RootState) => state.quotes)
+  const settings = useSelector((state: RootState) => state.settings.data)
+  const devisList = quotesState.items || []
+  const loading = quotesState.loading
+  const totalElements = quotesState.items?.length || 0
+  const currentPage = 0
 
-  const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null)
+  
+  const currency = settings?.tax?.currency ?? 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+
+  const [selectedQuote, setSelectedQuote] = useState<QuoteSummary | null>(null)
   const [showFilters, setShowFilters] = useState(false)
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false)
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>({
@@ -76,11 +79,10 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
     actions: 180,
   })
 
-  const { handleDelete, handleDuplicate } = useQuoteActions()
   const { filters: localFilters, updateFilter, updateFilters, resetFilters } = useQuoteFilters()
 
   useEffect(() => {
-    void dispatch(fetchQuotes({ filters: {}, page: 1, limit: 20 }))
+    void dispatch(fetchQuotes({ filters: {}, page: 0, limit: 20 }))
   }, [dispatch])
 
   const handleCreate = () => {
@@ -88,30 +90,39 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
     onCreate?.()
   }
 
-  const handleEdit = (devis: Quote) => {
+  const handleEdit = (devis: QuoteSummary) => {
     void navigate(`/devis/edit/${devis.id}`)
     onEdit?.(devis)
   }
 
-  const handleView = (devis: Quote) => {
+  const handleView = (devis: QuoteSummary) => {
     void navigate(`/devis/${devis.id}`)
     onView?.(devis)
   }
 
-  const handleShowHistory = (devis: Quote) => {
+  const handleShowHistory = (devis: QuoteSummary) => {
     setSelectedQuote(devis)
     setShowHistoryDrawer(true)
   }
 
   const handleApplyFilters = () => {
-    void dispatch(fetchQuotes({ filters: localFilters, page: 1, limit: 20 }))
+    // Clean up empty filter values
+    const cleanFilters = Object.entries(localFilters).reduce((acc, [key, value]) => {
+      if (value !== undefined && value !== null && value !== '' && 
+          !(Array.isArray(value) && value.length === 0)) {
+        acc[key] = value
+      }
+      return acc
+    }, {} as Record<string, any>)
+    
+    void dispatch(fetchQuotes({ filters: cleanFilters, page: 0, limit: 20 }))
     message.success('Filtres appliqués')
     setShowFilters(false)
   }
 
   const handleResetFilters = () => {
     resetFilters()
-    void dispatch(fetchQuotes({ filters: {}, page: 1, limit: 20 }))
+    void dispatch(fetchQuotes({ filters: {}, page: 0, limit: 20 }))
     message.info('Filtres réinitialisés')
   }
 
@@ -124,7 +135,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
       }))
     }
 
-  const columns: ColumnsType<Quote> = [
+  const columns: ColumnsType<QuoteSummary> = [
     {
       title: 'Numéro',
       dataIndex: 'number',
@@ -148,8 +159,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('client'),
       }),
       render: (_, record) => {
-        const clientName = record.client?.name ?? record.client?.company?.legalName ?? 'N/A'
-        return <span>{clientName}</span>
+        return <span>{record.clientName ?? 'N/A'}</span>
       },
     },
     {
@@ -172,7 +182,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('created'),
       }),
       render: (_, record) =>
-        record.dates?.created ? dayjs(record.dates.created).format('DD/MM/YYYY') : '-',
+        record.createdAt ? dayjs(record.createdAt).format('DD/MM/YYYY') : '-',
     },
     {
       title: 'Date Validité',
@@ -183,7 +193,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('validity'),
       }),
       render: (_, record) =>
-        record.dates?.validity ? dayjs(record.dates.validity).format('DD/MM/YYYY') : '-',
+        record.validityDate ? dayjs(record.validityDate).format('DD/MM/YYYY') : '-',
     },
     {
       title: 'Montant TTC',
@@ -196,7 +206,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
       }),
       render: (_, record) => (
         <span style={{ fontWeight: 'bold' }}>
-          {formatMoney(record.totals?.total?.amount ?? 0, record.totals?.total?.currency ?? 'MAD')}
+          {formatMoney(parseFloat(record.totalTtc ?? '0'), currency, currencySymbol)}
         </span>
       ),
     },
@@ -209,7 +219,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         width: columnWidths.status,
         onResize: handleResize('status'),
       }),
-      render: (status: QuoteStatus) => (
+      render: (status: QuoteStatusValue) => (
         <Tag color={getQuoteStatusColor(status)}>{getQuoteStatusLabel(status)}</Tag>
       ),
     },
@@ -248,24 +258,11 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
               size="small"
             />
           </Tooltip>
-          <Tooltip title="Dupliquer">
-            <Button
-              type="text"
-              icon={<CopyOutlined />}
-              onClick={() => record.id && handleDuplicate(record.id)}
-              size="small"
-            />
-          </Tooltip>
-          <Popconfirm
-            title="Êtes-vous sûr de vouloir supprimer ce devis ?"
-            onConfirm={() => record.id && handleDelete(record.id)}
-            okText="Oui"
-            cancelText="Non"
-          >
-            <Tooltip title="Supprimer">
-              <Button type="text" danger icon={<DeleteOutlined />} size="small" />
-            </Tooltip>
-          </Popconfirm>
+          <QuoteActions 
+            quote={record} 
+            compact 
+            onSuccess={() => void dispatch(fetchQuotes({ filters: {}, page: currentPage, limit: 20 }))}
+          />
         </Space>
       ),
     },
@@ -273,9 +270,12 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
 
   const stats = React.useMemo(() => {
     const total = devisList.length
-    const accepte = devisList.filter(d => d.status === 'accepted').length
-    const en_attente = devisList.filter(d => d.status === 'pending').length
-    const totalAmount = devisList.reduce((sum, d) => sum + (d.totals?.total?.amount ?? 0), 0)
+    const accepte = devisList.filter((d: QuoteSummary) => d.status === 'ACCEPTED').length
+    const en_attente = devisList.filter((d: QuoteSummary) => d.status === 'PENDING').length
+    const totalAmount = devisList.reduce(
+      (sum: number, d: QuoteSummary) => sum + parseFloat(d.totalTtc ?? '0'),
+      0
+    )
     return { total, accepte, en_attente, totalAmount }
   }, [devisList])
 
@@ -317,7 +317,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
             </Button>
             <Button
               icon={<ReloadOutlined />}
-              onClick={() => void dispatch(fetchQuotes({ filters: {}, page: 1, limit: 20 }))}
+              onClick={() => void dispatch(fetchQuotes({ filters: {}, page: 0, limit: 20 }))}
             >
               Actualiser
             </Button>
@@ -346,13 +346,15 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
                   value={localFilters.status}
                   onChange={status => updateFilter('status', status)}
                   options={[
-                    { value: 'brouillon', label: 'Brouillon' },
-                    { value: 'envoye', label: 'Envoyé' },
-                    { value: 'en_attente', label: 'En Attente' },
-                    { value: 'accepte', label: 'Accepté' },
-                    { value: 'refuse', label: 'Refusé' },
-                    { value: 'expire', label: 'Expiré' },
-                    { value: 'annule', label: 'Annulé' },
+                    { value: 'DRAFT', label: 'Brouillon' },
+                    { value: 'SENT', label: 'Envoyé' },
+                    { value: 'PENDING', label: 'En Attente' },
+                    { value: 'ACCEPTED', label: 'Accepté' },
+                    { value: 'REJECTED', label: 'Refusé' },
+                    { value: 'EXPIRED', label: 'Expiré' },
+                    { value: 'CANCELLED', label: 'Annulé' },
+                    { value: 'INVOICED', label: 'Facturé' },
+                    { value: 'ARCHIVED', label: 'Archivé' },
                   ]}
                   allowClear
                 />
@@ -394,11 +396,14 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
             },
           }}
           pagination={{
-            current: pagination.page,
-            pageSize: pagination.limit,
-            total: pagination.total,
+            current: currentPage + 1, 
+            pageSize: 20,
+            total: totalElements,
             showSizeChanger: true,
             showTotal: total => `Total ${total} devis`,
+            onChange: (page, pageSize) => {
+              void dispatch(fetchQuotes({ filters: {}, page: page - 1, limit: pageSize }))
+            },
           }}
         />
       </Card>
@@ -407,7 +412,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
       <QuoteHistoryDrawer
         open={showHistoryDrawer}
         onClose={() => setShowHistoryDrawer(false)}
-        history={selectedQuote?.history ?? []}
+        history={quotesState.quoteHistory ?? []}
         devisNumber={selectedQuote?.number}
       />
     </>

@@ -1,247 +1,210 @@
-import type { Client } from '../client/client.types'
-import type { Product } from '@redux/features/product'
-import type { Money, Quantity, Discount } from '@redux/shared'
-
-export interface ProjectReference {
-  id: number
-  name: string
-  reference: string
-  status?: string
-}
-
-export type ProductReference = Pick<
-  Product,
-  'id' | 'reference' | 'designation' | 'type' | 'prix_unitaire_ht' | 'tva_rate' | 'unite'
->
-
-export interface UserReference {
-  id: number
-  name: string
-  email?: string
-}
+import {
+  type ComplexityLevel,
+  type LineTypeValue,
+  type QuoteStatusValue,
+} from '@redux/features/quote/quote.enums.ts'
+import type { Money } from '@redux/shared'
 
 export interface WorkLocation {
-  address: string
-  city?: string
-  postalCode?: string
-  country?: string
-  coordinates?: {
-    lat: number
-    lng: number
-  }
-}
-
-export interface PaymentTerms {
-  conditions: string
-  methods: string[]
-  deposit?: {
-    percentage: number
-    amount: Money
-    required: boolean
-  }
-}
-
-export interface QuoteDates {
-  created: string
-  validity: string
-  accepted?: string
-  rejected?: string
-  expired?: string
-  startPlanned?: string
-  endPlanned?: string
+  address?: string | null
+  city?: string | null
+  postalCode?: string | null
+  country?: string | null
 }
 
 export interface ExecutionDetails {
-  delayDays?: number
-  startDate?: string
-  endDate?: string
-  estimatedHours?: number
-  complexity?: 'simple' | 'medium' | 'complex'
+  delayDays?: number | null
+  startDate?: string | null
+  endDate?: string | null
+  estimatedHours?: number | null
+  complexity?: ComplexityLevel | null
 }
 
-export type LineType = 'product' | 'service' | 'text' | 'subtotal' | 'section'
+export interface QuoteTotals {
+  totalHt: string
+  taxTotal: string
+  totalTtc: string
+}
 
-export interface LineAmounts {
-  unitPrice: Money
-  discount: Discount
-  priceAfterDiscount: Money
-  subtotal: Money
-  tax: Money
-  total: Money
+export interface ProductDetails {
+  productReference?: string | null
+  designation: string
+  category?: string | null
+  description?: string | null
+  quantity: string
+  unitLabel: string
+  unitPrice: string
+  discountRate?: string | null
+  discountAmount?: string | null
 }
 
 export interface LineMetadata {
-  section?: string
-  isSectionHeader?: boolean
-  uniteOeuvre?: string
-  tempsEstime?: number
-  coefficient?: number
-  [key: string]: unknown
+  section?: string | null
+  uniteOeuvre?: string | null
+  tempsEstime?: number | null
+  coefficient?: string | null
 }
 
-export interface QuoteLine {
-  id?: number
-  quoteId?: number
-  order: number
-  lineType: LineType
-
-  product?: ProductReference
-  reference?: string
-  designation: string
-  description?: string
-
-  quantity: Quantity
-  amounts: LineAmounts
-
-  taxRate: number
-
-  metadata?: LineMetadata
+export interface QuoteLineDto {
+  id?: number | null
+  lineOrder: number
+  lineType: LineTypeValue
+  product: ProductDetails
+  lineTotal: string
+  metadata?: LineMetadata | null
 }
 
-export type HistoryAction =
-  | 'creation'
-  | 'modification'
-  | 'emailSent'
-  | 'statusChange'
-  | 'acceptance'
-  | 'rejection'
-  | 'duplication'
-  | 'cancellation'
-
-export interface QuoteHistoryEntry {
-  date: string
-  action: HistoryAction
-  oldStatus?: QuoteStatus
-  newStatus?: QuoteStatus
-  user?: UserReference
-  comment?: string
+export interface QuoteHistoryDto {
+  id: number
+  eventDate: string
+  oldStatus?: QuoteStatusValue | null
+  newStatus?: QuoteStatusValue | null
+  comment?: string | null
+  createdBy?: string | null
 }
 
-export type QuoteStatus =
-  | 'draft'
-  | 'sent'
-  | 'pending'
-  | 'accepted'
-  | 'rejected'
-  | 'expired'
-  | 'cancelled'
-
-export interface QuoteTotals {
-  subtotal: Money
-  discount: Money
-  subtotalAfterDiscount: Money
-  tax: Money
-  total: Money
-}
-
-export interface Quote {
-  id?: number
+export interface QuoteDto {
+  id: number
   number: string
   version: number
-  parentQuoteId?: number
-
-  client?: Client
-  clientId?: number
-  project?: ProjectReference
-  projectId?: number
-
-  dates: QuoteDates
-
+  clientId: number
+  clientName: string
+  projectId?: number | null
+  projectName?: string | null
+  status: QuoteStatusValue
   subject: string
-  description?: string
-  status: QuoteStatus
-
-  workLocation?: WorkLocation
-  execution?: ExecutionDetails
-
-  totals: QuoteTotals
-  paymentTerms?: PaymentTerms
-
-  specificConditions?: string
-  internalNotes?: string
-
-  lines: QuoteLine[]
-
-  history: QuoteHistoryEntry[]
-  createdBy?: UserReference
-  updatedBy?: UserReference
-  createdAt?: string
-  updatedAt?: string
-}
-
-export interface QuoteFilters {
-  status?: QuoteStatus[]
-  clientId?: number
-  projectId?: number
-  startDate?: string
-  endDate?: string
-  search?: string
-  minAmount?: number
-  maxAmount?: number
-}
-
-export interface QuoteState {
-  items: Quote[]
-  currentQuote: Quote | null
-  loading: boolean
-  saving: boolean
-  error: string | null
-  filters: QuoteFilters
-  pagination: {
-    page: number
-    limit: number
-    total: number
-    pages: number
-  }
-}
-
-export interface CreateQuoteLineInput {
-  lineType: LineType
-  productId?: string
-  designation: string
-  description?: string
-  quantity: number
-  unit: string
-  unitPriceHt: number
-  discountPercentage?: number
-  taxRate: number
-  reference?: string
-  metadata?: LineMetadata
-}
-
-export interface CreateQuoteInput {
-  clientId?: number
-  projectId?: number
-  subject: string
-  description?: string
+  description?: string | null
   validityDate: string
-  workLocation?: string
-  executionDelay?: number
-  paymentConditions?: string
-  paymentMethods?: string
-  depositPercentage?: number
-  lines?: CreateQuoteLineInput[]
+  acceptedDate?: string | null
+  rejectedDate?: string | null
+  expiredDate?: string | null
+  startPlanned?: string | null
+  endPlanned?: string | null
+  workLocation?: WorkLocation | null
+  execution?: ExecutionDetails | null
+  lines: QuoteLineDto[]
+  totals: QuoteTotals
+  specificConditions?: string | null
+  internalNotes?: string | null
+  pdfUrl?: string | null
+  createdAt?: string | null
+  updatedAt?: string | null
+  createdBy?: string | null
+  updatedBy?: string | null
 }
 
-export interface UpdateQuoteInput extends Partial<CreateQuoteInput> {
-  id: number
-}
-
-export interface QuoteSummary {
+export interface QuoteSummaryDto {
   id: number
   number: string
-  clientName?: string
+  clientName: string
   subject: string
-  totalTtc: number
-  status: QuoteStatus
-  createdDate: string
+  status: QuoteStatusValue
+  totalTtc: string
   validityDate: string
+  createdAt?: string | null
+}
+
+export interface CreateQuoteLineRequest {
+  lineOrder: number
+  lineType: LineTypeValue
+  product: ProductDetails
+  metadata?: LineMetadata | null
+}
+
+export interface CreateQuoteRequest {
+  clientId: number
+  projectId?: number | null
+  subject: string
+  description?: string | null
+  validityDate: string
+  startPlanned?: string | null
+  endPlanned?: string | null
+  workLocation?: WorkLocation | null
+  execution?: ExecutionDetails | null
+  lines: CreateQuoteLineRequest[]
+  specificConditions?: string | null
+  internalNotes?: string | null
+}
+
+export interface UpdateQuoteRequest {
+  subject?: string | null
+  description?: string | null
+  validityDate?: string | null
+  startPlanned?: string | null
+  endPlanned?: string | null
+  workLocation?: WorkLocation | null
+  execution?: ExecutionDetails | null
+  lines?: CreateQuoteLineRequest[] | null
+  specificConditions?: string | null
+  internalNotes?: string | null
+}
+
+export interface UpdateQuoteStatusRequest {
+  status: QuoteStatusValue
+  comment?: string | null
+}
+
+export interface DuplicateQuoteRequest {
+  newSubject?: string | null
+  newValidityDate?: string | null
+}
+
+export interface PdfResponse {
+  url: string
+}
+
+export interface SuccessResponse {
+  message: string
 }
 
 export interface QuoteStatistics {
   totalQuotes: number
   totalAmount: Money
-  byStatus: Record<QuoteStatus, number>
+  byStatus: Record<QuoteStatusValue, number>
   acceptanceRate: number
   averageAmount: Money
+}
+
+// ============================================
+// Redux State Types
+// ============================================
+
+// Main Quote type used in Redux state (same as QuoteDto)
+export type Quote = QuoteDto
+export type QuoteLine = QuoteLineDto
+export type QuoteSummary = QuoteSummaryDto
+export type QuoteHistory = QuoteHistoryDto
+
+// Filters for quote search/filtering
+export interface QuoteFilters {
+  status?: QuoteStatusValue
+  clientId?: number
+  projectId?: number
+  search?: string
+  startDate?: string
+  endDate?: string
+  minAmount?: number
+  maxAmount?: number
+  page?: number
+  size?: number
+}
+
+// Pagination metadata
+export interface Pagination {
+  page: number
+  limit: number
+  total: number
+  pages: number
+}
+
+// Redux Quote State
+export interface QuoteState {
+  items: QuoteSummary[]
+  currentQuote: Quote | null
+  quoteHistory: QuoteHistory[]
+  loading: boolean
+  saving: boolean
+  error: string | null
+  filters: QuoteFilters
+  pagination: Pagination
 }

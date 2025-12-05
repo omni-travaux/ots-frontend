@@ -55,24 +55,24 @@ src/
 │   │   │   └── index.ts
 │   │   └── index.ts
 │   ├── quotes/                # Quote module - COMPLETE ✅
-│   │   ├── QuoteListPage.tsx
-│   │   ├── QuoteCreatePage.tsx
-│   │   ├── QuoteEditPage.tsx
-│   │   ├── QuoteDetailsPage.tsx
-│   │   ├── components/       # Quote-specific components
-│   │   │   ├── QuoteForm.tsx
-│   │   │   ├── QuoteDetailsDrawer.tsx
-│   │   │   ├── QuoteHistoryDrawer.tsx
+│   │   ├── QuoteListPage.tsx         # Main list view with filters, stats, actions
+│   │   ├── QuoteCreatePage.tsx       # Create page with full form
+│   │   ├── QuoteEditPage.tsx         # Edit page with pre-filled form
+│   │   ├── QuoteDetailsPage.tsx      # Full-page details with tabs (Details, History)
+│   │   ├── components/               # Quote-specific components
+│   │   │   ├── QuoteForm.tsx         # Form with drag-and-drop line items (@dnd-kit)
+│   │   │   ├── QuoteDetailsDrawer.tsx  # Legacy drawer (being phased out)
+│   │   │   ├── QuoteHistoryDrawer.tsx  # Legacy drawer (being phased out)
 │   │   │   └── index.ts
-│   │   ├── utils/            # Quote utilities (23 functions)
-│   │   │   ├── formatters.ts
-│   │   │   ├── calculations.ts
-│   │   │   ├── validators.ts
+│   │   ├── utils/                    # Quote utilities (23 functions)
+│   │   │   ├── formatters.ts         # Display formatting (money, dates, status labels)
+│   │   │   ├── calculations.ts       # Totals, discounts, tax calculations
+│   │   │   ├── validators.ts         # Business rules, status transitions
 │   │   │   └── index.ts
-│   │   ├── hooks/            # Custom hooks (3 hooks)
-│   │   │   ├── useQuoteActions.ts
-│   │   │   ├── useQuoteCalculations.ts
-│   │   │   ├── useQuoteFilters.ts
+│   │   ├── hooks/                    # Custom hooks (3 hooks)
+│   │   │   ├── useQuoteActions.ts    # CRUD operations, status changes, PDF generation
+│   │   │   ├── useQuoteCalculations.ts  # Real-time totals calculation
+│   │   │   ├── useQuoteFilters.ts    # Filter management (status, client, project, search)
 │   │   │   └── index.ts
 │   │   └── index.ts
 │   ├── invoices/
@@ -447,12 +447,178 @@ src/pages/settings/
 - **SettingsForm.tsx** - Responsive 4-tab form with icons and logo upload
 - Uses both structured and flat formats internally
 
-### Quote Module (IN PROGRESS)
-- `quoteApi.ts` - Typed API methods ✅
-- `QuoteSlice.ts` - Uses quoteApi ✅
-- Types optimized with reusable entities ✅
-- Compatibility layer for migration ✅
-- UI components - PENDING
+### Quote Module (COMPLETE ✅)
+
+**Full-featured quote management with drag-and-drop, status workflow, and PDF generation**
+
+#### Module Structure
+
+```text
+src/pages/quotes/
+├── QuoteListPage.tsx           # Main list view with filters and stats
+├── QuoteCreatePage.tsx         # Full-page create form
+├── QuoteEditPage.tsx           # Full-page edit form
+├── QuoteDetailsPage.tsx        # Full-page details with tabs (NEW)
+├── components/
+│   ├── QuoteForm.tsx           # Form with drag-and-drop line items
+│   ├── QuoteDetailsDrawer.tsx  # Legacy drawer (being phased out)
+│   ├── QuoteHistoryDrawer.tsx  # Legacy drawer (being phased out)
+│   └── index.ts
+├── utils/
+│   ├── formatters.ts           # 8 functions (money, dates, labels)
+│   ├── calculations.ts         # 8 functions (totals, discounts, taxes)
+│   ├── validators.ts           # 7 functions (validation, transitions)
+│   └── index.ts
+├── hooks/
+│   ├── useQuoteActions.ts      # CRUD operations
+│   ├── useQuoteCalculations.ts # Real-time calculations
+│   ├── useQuoteFilters.ts      # Filter management
+│   └── index.ts
+└── index.ts
+```
+
+#### Key Features
+
+- **Multi-Line Support**: PRODUCT, SERVICE, TEXT, and SECTION line types
+- **Drag-and-Drop**: Reorder line items with @dnd-kit library
+- **Automatic Calculations**: Backend calculates totals (HT, tax, TTC) - never send totals in requests
+- **Status Workflow**: DRAFT → SENT → PENDING → ACCEPTED/REJECTED/INVOICED
+- **History Timeline**: Track all status changes with user attribution
+- **PDF Generation**: Generate and download PDFs with 7-day presigned URLs
+- **Quote Duplication**: Create copies with new quote numbers
+- **Advanced Filtering**: By client, project, status, or search term
+- **Full-Page Details**: Dedicated page with tabs (Details, History) instead of drawers
+- **Type-Safe**: Complete TypeScript coverage with enums and helpers
+
+#### Quote Status Workflow
+
+**Available Statuses:**
+- `DRAFT` - Initial creation, editable
+- `SENT` - Sent to client, awaiting response
+- `PENDING` - Under client review
+- `ACCEPTED` - Client accepted, can invoice
+- `REJECTED` - Client rejected, can reactivate
+- `CANCELLED` - Manually cancelled
+- `EXPIRED` - Validity period passed
+- `INVOICED` - Converted to invoice
+- `ARCHIVED` - Historical record
+
+**Allowed Transitions:**
+- DRAFT → SENT, CANCELLED
+- SENT → PENDING, CANCELLED
+- PENDING → ACCEPTED, REJECTED, EXPIRED
+- ACCEPTED → INVOICED
+- REJECTED → DRAFT (reactivation)
+- EXPIRED → DRAFT (reactivation)
+
+**See [Quote Status Workflow Guide](../QUOTE_STATUS_WORKFLOW.md) for complete workflow documentation.**
+
+#### Line Item Types
+
+- **PRODUCT**: Physical products with quantity, unit price, discount
+- **SERVICE**: Services with hourly/daily rates
+- **TEXT**: Informational text (no calculation)
+- **SECTION**: Visual separator with heading
+
+**Important**: Only PRODUCT and SERVICE lines calculate totals. TEXT and SECTION are display-only.
+
+#### API Integration
+
+- **quoteApi.ts**: Complete CRUD operations
+  - `fetchQuotes()` - GET /api/v1/quotes with filters
+  - `createQuote()` - POST /api/v1/quotes
+  - `updateQuote()` - PUT /api/v1/quotes/{id}
+  - `deleteQuote()` - DELETE /api/v1/quotes/{id}
+  - `updateQuoteStatus()` - PUT /api/v1/quotes/{id}/status
+  - `duplicateQuote()` - POST /api/v1/quotes/{id}/duplicate
+  - `generateQuotePDF()` - POST /api/v1/quotes/{id}/pdf
+  - `fetchQuoteHistory()` - GET /api/v1/quotes/{id}/history
+
+- **quote.slice.ts**: Redux state management
+  - State: quotes list, current quote, loading, error
+  - Async thunks for all API operations
+  - Selectors for filtered data and statistics
+
+- **quote.types.ts**: Type definitions
+  - `Quote` - Main quote entity with nested objects
+  - `QuoteLine` - Line item with product details
+  - `QuoteTotals` - Financial totals (HT, tax, TTC)
+  - `QuoteDates` - Date tracking (created, valid, sent)
+  - `QuoteHistory` - Status change timeline
+
+#### Navigation Flow
+
+```text
+QuoteListPage → (Create) → QuoteCreatePage → (Save) → QuoteListPage
+             → (Edit) → QuoteEditPage → (Save) → QuoteListPage
+             → (View) → QuoteDetailsPage
+
+QuoteDetailsPage → (Edit) → QuoteEditPage
+                → (Back) → QuoteListPage
+                → (Duplicate) → New quote created
+                → (Delete) → Confirms, returns to list
+```
+
+#### Enums & Helper Functions
+
+**Centralized constants** in `quote.enums.ts` for type-safe UI rendering:
+
+```typescript
+// Status Helpers
+QuoteStatus.DRAFT, SENT, PENDING, ACCEPTED, REJECTED, etc.
+getQuoteStatusLabel(status)       // 'Brouillon', 'Envoyé'
+getQuoteStatusColor(status)       // 'default', 'processing'
+getQuoteStatusDescription(status) // Full description
+
+// Line Type Helpers
+LineType.PRODUCT, SERVICE, TEXT, SECTION
+getLineTypeLabel(type)   // 'Produit', 'Service'
+getLineTypeColor(type)   // 'blue', 'green'
+
+// History Action Helpers
+HistoryAction.CREATION, MODIFICATION, STATUS_CHANGE, etc.
+getHistoryActionLabel(action)  // 'Création', 'Modification'
+getHistoryActionIcon(action)   // Icon component name
+getHistoryActionColor(action)  // Hex color code
+
+// Status Transition Helpers
+canTransitionTo(current, new)     // Validate transition
+getAvailableTransitions(status)   // Get valid next statuses
+```
+
+#### Calculation Logic
+
+**Backend-Driven Totals** (Never send totals in requests):
+```typescript
+// Backend calculates on create/update:
+lineTotal = (quantity × unitPrice) - discount  // HT only
+taxTotal = totalHt × (defaultVat / 100)
+totalTtc = totalHt + taxTotal
+
+// Frontend displays backend-calculated values
+// Settings.tax.defaultVat determines tax rate
+```
+
+#### Redux Integration
+
+- **State**: `@redux/features/quote/quote.slice.ts`
+- **Types**: `@redux/features/quote/quote.types.ts`
+- **Enums**: `@redux/features/quote/quote.enums.ts`
+- **API**: `@services/api/quoteApi.ts`
+
+#### Build Status
+
+- ✅ Complete CRUD operations
+- ✅ Drag-and-drop line items
+- ✅ Status workflow with validation
+- ✅ PDF generation and download
+- ✅ History timeline
+- ✅ Advanced filtering
+- ✅ Full-page details view
+- ✅ Type-safe enums and helpers
+- ✅ 23 utility functions
+- ✅ 3 custom hooks
+- ✅ 0 TypeScript errors
 
 ## Migration Strategy
 
@@ -1601,3 +1767,88 @@ Previous: November 2025 - Complete code organization implementation for Quotes/P
 - Build successful with 0 errors
 
 Previous: January 2025 - Major refactoring: Redux file naming convention (`*.slice.ts` / `*.types.ts`), documentation consolidation into single ARCHITECTURE.md, DevisDetailsPage full implementation with Details/History tabs
+
+---
+
+## 🔧 Troubleshooting
+
+### Quote Module Issues
+
+#### Quote Totals Show Zero or Incorrect Values
+
+**Problem**: Quote totals (HT, tax, TTC) are not calculating correctly.
+
+**Solution**:
+1. **Never send `totals` in create/update requests** - Backend calculates automatically
+2. Check company settings have `defaultVat` > 0 (e.g., 20 for 20% VAT)
+3. Ensure line items are `PRODUCT` or `SERVICE` type (not `TEXT` or `SECTION`)
+4. Verify each line has valid `quantity` and `unitPrice`
+5. Backend recalculates totals on every update - frontend displays backend values
+
+**Backend Formula**:
+```
+lineTotal = (quantity × unitPrice) - discount  // HT only, per line
+totalHt = sum of all lineTotal values
+taxTotal = totalHt × (defaultVat / 100)
+totalTtc = totalHt + taxTotal
+```
+
+#### Status Actions Not Appearing
+
+**Problem**: Expected action buttons not showing in quote actions.
+
+**Solution**:
+1. Verify quote status is UPPERCASE (e.g., `DRAFT` not `draft`)
+2. Check status is valid: DRAFT, SENT, PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED, INVOICED, ARCHIVED
+3. Use `canTransitionTo(currentStatus, newStatus)` to validate transitions
+4. See [QUOTE_STATUS_WORKFLOW.md](../QUOTE_STATUS_WORKFLOW.md) for complete status rules
+
+#### Drag and Drop Not Working
+
+**Problem**: Unable to reorder quote line items.
+
+**Solution**:
+1. Ensure each line has unique `id` field
+2. Check browser console for @dnd-kit errors
+3. Verify lines array is not empty
+4. Make sure component is not in read-only mode
+5. Check `DndContext` wrapper is present
+
+#### PDF Generation Fails
+
+**Problem**: "Generate PDF" button doesn't work or returns error.
+
+**Solution**:
+1. Verify backend is running and accessible
+2. Check quote has all required fields (client, lines, totals)
+3. Ensure PDF template is configured in backend
+4. Check backend logs for template rendering errors
+5. Presigned URLs expire after 7 days - regenerate if needed
+
+### General Frontend Issues
+
+#### API Connection Failed
+
+**Problem**: "Network Error" or 500 responses.
+
+**Solution**:
+1. Verify backend is running: `http://localhost:8080/actuator/health`
+2. Check `VITE_API_URL` in `.env` file
+3. Ensure CORS is configured in backend
+4. Check browser console for specific error messages
+5. Verify network connectivity
+
+#### State Not Updating
+
+**Problem**: UI doesn't reflect changes after API calls.
+
+**Solution**:
+1. Check Redux DevTools for action dispatch
+2. Verify async thunks are handling success/error cases
+3. Ensure component is using correct selector
+4. Check for race conditions in parallel requests
+5. Verify Redux store is properly configured
+
+---
+
+**Last Updated**: December 4, 2025

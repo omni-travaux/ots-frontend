@@ -6,7 +6,6 @@ import {
   Space,
   Tabs,
   Spin,
-  Popconfirm,
   Typography,
   Tag,
   Row,
@@ -15,13 +14,11 @@ import {
   Table,
   Timeline,
   Empty,
+  message,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
   ArrowLeftOutlined,
-  EditOutlined,
-  DeleteOutlined,
-  CopyOutlined,
   InfoCircleOutlined,
   HistoryOutlined,
   UserOutlined,
@@ -29,26 +26,21 @@ import {
   CalendarOutlined,
   EnvironmentOutlined,
   DollarOutlined,
-  CreditCardOutlined,
-  MailOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
-  StopOutlined,
 } from '@ant-design/icons'
-import { useAppDispatch } from '@redux/store.tsx'
+import { type AppDispatch, useAppDispatch } from '@redux/store.tsx'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import {
-  fetchQuotes,
+  fetchQuoteById,
+  fetchQuoteHistory,
   getQuoteStatusLabel,
   getQuoteStatusColor,
-  getHistoryActionLabel,
-  getHistoryActionIcon,
-  getHistoryActionColor,
+  type Quote,
+  type QuoteSummary,
 } from '@redux/features/quote'
-import type { QuoteLine, QuoteHistoryEntry, HistoryAction } from '@redux/features/quote'
+import type { QuoteLine } from '@redux/features/quote'
 import { formatMoney } from './utils'
-import { useQuoteActions } from './hooks'
+import { QuoteActions } from './components'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/fr'
@@ -58,42 +50,54 @@ dayjs.locale('fr')
 
 const { Title, Text } = Typography
 
+
+const toQuoteSummary = (quote: Quote): QuoteSummary => ({
+  id: quote.id,
+  number: quote.number,
+  clientName: quote.clientName,
+  subject: quote.subject,
+  status: quote.status,
+  totalTtc: quote.totals.totalTtc,
+  validityDate: quote.validityDate,
+  createdAt: quote.createdAt,
+})
+
 const DevisDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const dispatch = useAppDispatch()
+  const dispatch: AppDispatch = useAppDispatch()
   const [activeTab, setActiveTab] = useState<string>('details')
 
-  const { handleDelete, handleDuplicate } = useQuoteActions()
+  const quotesState = useSelector((state: RootState) => state.quotes)
+  const settings = useSelector((state: RootState) => state.settings.data)
+  const devis = quotesState.currentQuote
+  const quoteHistory = quotesState.quoteHistory || []
+  const loading = quotesState.loading
 
-  const devisState = useSelector((state: RootState) => state.quotes)
-  const devis = devisState.items.find(d => d.id === Number(id))
-  const loading = devisState.loading
+  
+  const currency = settings?.tax?.currency ?? 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const defaultVat = settings?.tax?.defaultVat ?? 20
 
   useEffect(() => {
-    if (!devis && id) {
-      void dispatch(fetchQuotes({ filters: {}, page: 1, limit: 100 }))
+    if (id) {
+      void dispatch(fetchQuoteById(Number(id))).catch(() => {
+        message.error('Erreur lors du chargement du devis')
+        void navigate('/devis')
+      })
+      void dispatch(fetchQuoteHistory(Number(id)))
     }
-  }, [id, devis, dispatch])
-
-  const getActionIcon = (action: HistoryAction) => {
-    const iconName = getHistoryActionIcon(action)
-    const color = getHistoryActionColor(action)
-    const IconMap: Record<string, React.ReactNode> = {
-      FileTextOutlined: <FileTextOutlined style={{ color }} />,
-      EditOutlined: <EditOutlined style={{ color }} />,
-      MailOutlined: <MailOutlined style={{ color }} />,
-      SwapOutlined: <EditOutlined style={{ color }} />,
-      CheckCircleOutlined: <CheckCircleOutlined style={{ color }} />,
-      CloseCircleOutlined: <CloseCircleOutlined style={{ color }} />,
-      CopyOutlined: <CopyOutlined style={{ color }} />,
-      StopOutlined: <StopOutlined style={{ color }} />,
-    }
-    return IconMap[iconName] ?? <FileTextOutlined style={{ color }} />
-  }
+  }, [id, dispatch, navigate])
 
   const handleEdit = () => {
     void navigate(`/devis/edit/${id}`)
+  }
+
+  const handleRefresh = () => {
+    if (id) {
+      void dispatch(fetchQuoteById(Number(id)))
+      void dispatch(fetchQuoteHistory(Number(id)))
+    }
   }
 
   const handleBack = () => {
@@ -120,31 +124,24 @@ const DevisDetailsPage: React.FC = () => {
 
   const columns: ColumnsType<QuoteLine> = [
     {
-      title: 'Pos',
-      dataIndex: 'position',
-      key: 'position',
-      width: 60,
-      align: 'center',
-    },
-    {
       title: 'Type',
-      dataIndex: 'type_ligne',
-      key: 'type_ligne',
+      dataIndex: 'lineType',
+      key: 'lineType',
       width: 100,
       render: (type: string) => {
         const typeLabels: Record<string, string> = {
-          produit: 'Produit',
-          service: 'Service',
-          texte: 'Texte',
-          sous_total: 'Sous-total',
-          section: 'Section',
+          PRODUCT: 'Produit',
+          SERVICE: 'Service',
+          TEXT: 'Texte',
+          SUBTOTAL: 'Sous-total',
+          SECTION: 'Section',
         }
         const typeColors: Record<string, string> = {
-          produit: 'blue',
-          service: 'green',
-          texte: 'default',
-          sous_total: 'orange',
-          section: 'purple',
+          PRODUCT: 'blue',
+          SERVICE: 'green',
+          TEXT: 'default',
+          SUBTOTAL: 'orange',
+          SECTION: 'purple',
         }
         return <Tag color={typeColors[type] ?? 'default'}>{typeLabels[type] ?? type}</Tag>
       },
@@ -156,121 +153,37 @@ const DevisDetailsPage: React.FC = () => {
       ellipsis: true,
     },
     {
-      title: 'Référence',
-      dataIndex: 'reference',
-      key: 'reference',
-      width: 120,
-    },
-    {
       title: 'Quantité',
-      dataIndex: 'quantite',
-      key: 'quantite',
-      width: 90,
+      key: 'quantity',
+      width: 120,
       align: 'right',
-      render: (qte: number | undefined) => qte ?? '-',
-    },
-    {
-      title: 'Unité',
-      dataIndex: 'unite',
-      key: 'unite',
-      width: 80,
-      align: 'center',
+      render: (_, record) => {
+        return `${record.product.quantity} ${record.product.unitLabel}`
+      },
     },
     {
       title: 'Prix U. HT',
-      dataIndex: 'prix_unitaire_ht',
-      key: 'prix_unitaire_ht',
+      key: 'unitPrice',
       width: 110,
       align: 'right',
-      render: (prix: number | undefined) => (prix ? formatMoney(prix, 'MAD') : '-'),
+      render: (_, record) => formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
     },
     {
       title: 'Remise',
-      dataIndex: 'remise',
-      key: 'remise',
+      key: 'discount',
       width: 90,
       align: 'right',
-      render: (remise: number | undefined) => (remise ? `${remise}%` : '-'),
+      render: (_, record) =>
+        `${record.product.discountRate ? parseFloat(record.product.discountRate) : 0}%`,
     },
     {
       title: 'Total HT',
-      dataIndex: 'total_ht',
-      key: 'total_ht',
+      key: 'total',
       width: 120,
       align: 'right',
-      render: (total: number | undefined) => (total ? formatMoney(total, 'MAD') : '-'),
+      render: (_, record) => formatMoney(parseFloat(record.lineTotal), currency, currencySymbol),
     },
   ]
-
-  const renderEntryContent = (entry: QuoteHistoryEntry) => {
-    return (
-      <Space direction="vertical" size="small" style={{ width: '100%' }}>
-        <Space>
-          <Tag color={getHistoryActionColor(entry.action)}>
-            {getHistoryActionLabel(entry.action)}
-          </Tag>
-          <Text type="secondary" style={{ fontSize: '12px' }}>
-            {dayjs(entry.date).format('DD/MM/YYYY HH:mm')}
-          </Text>
-          <Text type="secondary" style={{ fontSize: '12px' }}>
-            ({dayjs(entry.date).fromNow()})
-          </Text>
-        </Space>
-
-        {entry.user && <Text strong>Par: {entry.user.name}</Text>}
-
-        {entry.action === 'statusChange' && entry.oldStatus && entry.newStatus && (
-          <Space>
-            <Text>Statut changé de</Text>
-            <Tag color="default">{entry.oldStatus}</Tag>
-            <Text>à</Text>
-            <Tag color="processing">{entry.newStatus}</Tag>
-          </Space>
-        )}
-
-        {entry.action === 'emailSent' && entry.comment && (
-          <Text type="secondary">
-            <MailOutlined /> {entry.comment}
-          </Text>
-        )}
-
-        {entry.action === 'modification' && entry.comment && (
-          <Text type="secondary">Détails: {entry.comment}</Text>
-        )}
-
-        {entry.action === 'duplication' && entry.comment && (
-          <Text type="secondary">
-            <CopyOutlined /> {entry.comment}
-          </Text>
-        )}
-
-        {entry.action === 'acceptance' && (
-          <Text type="success">
-            <CheckCircleOutlined /> Le devis a été accepté par le client
-          </Text>
-        )}
-
-        {entry.action === 'rejection' && (
-          <Space direction="vertical" size={0}>
-            <Text type="danger">
-              <CloseCircleOutlined /> Le devis a été refusé par le client
-            </Text>
-            {entry.comment && <Text type="secondary">Raison: {entry.comment}</Text>}
-          </Space>
-        )}
-
-        {entry.action === 'cancellation' && entry.comment && (
-          <Text type="secondary">Raison: {entry.comment}</Text>
-        )}
-      </Space>
-    )
-  }
-
-  const sortedHistory = devis.history
-    ? [...devis.history].sort((a, b) => {
-        return dayjs(b.date).valueOf() - dayjs(a.date).valueOf()
-      })
-    : []
 
   return (
     <div style={{ padding: '24px' }}>
@@ -298,22 +211,12 @@ const DevisDetailsPage: React.FC = () => {
               >
                 {getQuoteStatusLabel(devis.status)}
               </Tag>
-              <Button icon={<EditOutlined />} onClick={handleEdit}>
-                Modifier
-              </Button>
-              <Button icon={<CopyOutlined />} onClick={() => handleDuplicate(Number(id))}>
-                Dupliquer
-              </Button>
-              <Popconfirm
-                title="Êtes-vous sûr de vouloir supprimer ce devis ?"
-                onConfirm={() => handleDelete(Number(id))}
-                okText="Oui"
-                cancelText="Non"
-              >
-                <Button icon={<DeleteOutlined />} danger>
-                  Supprimer
-                </Button>
-              </Popconfirm>
+              <QuoteActions
+                quote={toQuoteSummary(devis)}
+                onEdit={handleEdit}
+                onViewHistory={() => setActiveTab('history')}
+                onSuccess={handleRefresh}
+              />
             </Space>
           </Col>
         </Row>
@@ -346,22 +249,11 @@ const DevisDetailsPage: React.FC = () => {
                   >
                     <Descriptions column={2} bordered>
                       <Descriptions.Item label="Client" span={2}>
-                        {devis.client?.company?.name ?? devis.client?.name ?? '-'}
+                        {devis.clientName ?? '-'}
                       </Descriptions.Item>
-                      {devis.client?.contact && (
-                        <>
-                          <Descriptions.Item label="Contact">{devis.client.name}</Descriptions.Item>
-                          <Descriptions.Item label="Email">
-                            {devis.client.email ?? '-'}
-                          </Descriptions.Item>
-                          <Descriptions.Item label="Téléphone">
-                            {devis.client.contact.phone ?? '-'}
-                          </Descriptions.Item>
-                        </>
-                      )}
-                      {devis.client?.company?.address && (
-                        <Descriptions.Item label="Adresse" span={2}>
-                          {devis.client.company.address}
+                      {devis.projectId && (
+                        <Descriptions.Item label="Projet" span={2}>
+                          {devis.projectName ?? `Projet #${devis.projectId}`}
                         </Descriptions.Item>
                       )}
                     </Descriptions>
@@ -381,19 +273,19 @@ const DevisDetailsPage: React.FC = () => {
                       <Descriptions.Item label="Numéro">{devis.number}</Descriptions.Item>
                       <Descriptions.Item label="Version">{devis.version}</Descriptions.Item>
                       <Descriptions.Item label="Date de création">
-                        {dayjs(devis.dates.created).format('DD/MM/YYYY')}
+                        {devis.createdAt ? dayjs(devis.createdAt).format('DD/MM/YYYY') : '-'}
                       </Descriptions.Item>
                       <Descriptions.Item label="Date de validité">
-                        {dayjs(devis.dates.validity).format('DD/MM/YYYY')}
+                        {dayjs(devis.validityDate).format('DD/MM/YYYY')}
                       </Descriptions.Item>
-                      {devis.dates.accepted && (
+                      {devis.acceptedDate && (
                         <Descriptions.Item label="Date d'acceptation">
-                          {dayjs(devis.dates.accepted).format('DD/MM/YYYY')}
+                          {dayjs(devis.acceptedDate).format('DD/MM/YYYY')}
                         </Descriptions.Item>
                       )}
-                      {devis.dates.rejected && (
+                      {devis.rejectedDate && (
                         <Descriptions.Item label="Date de refus">
-                          {dayjs(devis.dates.rejected).format('DD/MM/YYYY')}
+                          {dayjs(devis.rejectedDate).format('DD/MM/YYYY')}
                         </Descriptions.Item>
                       )}
                       <Descriptions.Item label="Objet" span={2}>
@@ -408,7 +300,7 @@ const DevisDetailsPage: React.FC = () => {
                   </Card>
 
                   {}
-                  {(devis.dates.startPlanned ?? devis.dates.endPlanned ?? devis.execution) && (
+                  {(devis.startPlanned ?? devis.endPlanned ?? devis.execution) && (
                     <Card
                       title={
                         <Space>
@@ -419,14 +311,14 @@ const DevisDetailsPage: React.FC = () => {
                       size="small"
                     >
                       <Descriptions column={2} bordered>
-                        {devis.dates.startPlanned && (
+                        {devis.startPlanned && (
                           <Descriptions.Item label="Date de début prévue">
-                            {dayjs(devis.dates.startPlanned).format('DD/MM/YYYY')}
+                            {dayjs(devis.startPlanned).format('DD/MM/YYYY')}
                           </Descriptions.Item>
                         )}
-                        {devis.dates.endPlanned && (
+                        {devis.endPlanned && (
                           <Descriptions.Item label="Date de fin prévue">
-                            {dayjs(devis.dates.endPlanned).format('DD/MM/YYYY')}
+                            {dayjs(devis.endPlanned).format('DD/MM/YYYY')}
                           </Descriptions.Item>
                         )}
                         {devis.execution?.delayDays && (
@@ -496,56 +388,18 @@ const DevisDetailsPage: React.FC = () => {
                   >
                     <Descriptions column={1} bordered>
                       <Descriptions.Item label="Total HT">
-                        {formatMoney(devis.totals.subtotal.amount, 'MAD')}
+                        {formatMoney(parseFloat(devis.totals.totalHt), currency, currencySymbol)}
                       </Descriptions.Item>
-                      {devis.totals.discount && devis.totals.discount.amount > 0 && (
-                        <Descriptions.Item label="Remise totale">
-                          {formatMoney(devis.totals.discount.amount, 'MAD')}
-                        </Descriptions.Item>
-                      )}
-                      <Descriptions.Item label="TVA">
-                        {formatMoney(devis.totals.tax.amount, 'MAD')}
+                      <Descriptions.Item label={`TVA (${defaultVat}%)`}>
+                        {formatMoney(parseFloat(devis.totals.taxTotal), currency, currencySymbol)}
                       </Descriptions.Item>
                       <Descriptions.Item label="Total TTC">
                         <Text strong style={{ fontSize: '16px' }}>
-                          {formatMoney(devis.totals.total.amount, 'MAD')}
+                          {formatMoney(parseFloat(devis.totals.totalTtc), currency, currencySymbol)}
                         </Text>
                       </Descriptions.Item>
                     </Descriptions>
                   </Card>
-
-                  {}
-                  {devis.paymentTerms && (
-                    <Card
-                      title={
-                        <Space>
-                          <CreditCardOutlined />
-                          <span>Conditions de paiement</span>
-                        </Space>
-                      }
-                      size="small"
-                    >
-                      <Descriptions column={1} bordered>
-                        {devis.paymentTerms.conditions && (
-                          <Descriptions.Item label="Conditions">
-                            {devis.paymentTerms.conditions}
-                          </Descriptions.Item>
-                        )}
-                        {devis.paymentTerms.deposit && (
-                          <Descriptions.Item
-                            label={`Acompte (${devis.paymentTerms.deposit.percentage}%)`}
-                          >
-                            {formatMoney(devis.paymentTerms.deposit.amount.amount, 'MAD')}
-                          </Descriptions.Item>
-                        )}
-                        {devis.paymentTerms.methods && devis.paymentTerms.methods.length > 0 && (
-                          <Descriptions.Item label="Modalités">
-                            {devis.paymentTerms.methods.join(', ')}
-                          </Descriptions.Item>
-                        )}
-                      </Descriptions>
-                    </Card>
-                  )}
 
                   {}
                   {devis.internalNotes && (
@@ -568,24 +422,45 @@ const DevisDetailsPage: React.FC = () => {
               key: 'history',
               label: (
                 <span>
-                  <HistoryOutlined /> Historique ({sortedHistory.length})
+                  <HistoryOutlined /> Historique ({quoteHistory.length})
                 </span>
               ),
               children:
-                sortedHistory.length === 0 ? (
+                quoteHistory.length === 0 ? (
                   <Empty description="Aucun historique disponible" />
                 ) : (
                   <>
                     <div style={{ marginBottom: 16 }}>
                       <Text type="secondary">
-                        {sortedHistory.length} événement{sortedHistory.length > 1 ? 's' : ''}
+                        {quoteHistory.length} événement{quoteHistory.length > 1 ? 's' : ''}
                       </Text>
                     </div>
 
                     <Timeline mode="left">
-                      {sortedHistory.map(entry => (
-                        <Timeline.Item key={entry.date} dot={getActionIcon(entry.action)}>
-                          {renderEntryContent(entry)}
+                      {quoteHistory.map((entry, index) => (
+                        <Timeline.Item key={entry.id ?? index} color="blue">
+                          <Space direction="vertical" size="small">
+                            <Space>
+                              <Text strong>
+                                Changement de statut: {entry.oldStatus ?? 'N/A'} →{' '}
+                                {entry.newStatus ?? 'N/A'}
+                              </Text>
+                              <Text type="secondary">
+                                {dayjs(entry.eventDate).format('DD/MM/YYYY HH:mm')}
+                              </Text>
+                            </Space>
+                            {entry.createdBy && (
+                              <Text type="secondary">Par: {entry.createdBy}</Text>
+                            )}
+                            {entry.oldStatus && entry.newStatus && (
+                              <Space>
+                                <Tag>{entry.oldStatus}</Tag>
+                                <Text>→</Text>
+                                <Tag color="processing">{entry.newStatus}</Tag>
+                              </Space>
+                            )}
+                            {entry.comment && <Text>{entry.comment}</Text>}
+                          </Space>
                         </Timeline.Item>
                       ))}
                     </Timeline>

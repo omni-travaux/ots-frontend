@@ -106,11 +106,19 @@ src/
 - 20 utility functions + 3 custom hooks
 
 **Quote Management**
-- Create and manage quotes
-- Drag-and-drop line items
-- Quote history timeline
-- Full-page details view
+- Create and manage quotes with multi-line support (PRODUCT, SERVICE, TEXT, SECTION)
+- Drag-and-drop line items for easy reordering
+- Automatic totals calculation (HT, tax, TTC) synced with backend
+- Status workflow management (DRAFT → SENT → PENDING → ACCEPTED/REJECTED/INVOICED)
+- Quote history timeline with status change tracking
+- PDF generation and download (7-day presigned URLs)
+- Quote duplication with new numbers
+- Full-page details view with tabs (Details, Lines, History)
+- Advanced filtering (client, project, status, search)
+- Status-driven UI (actions adapt to current status)
+- Reactivation workflow for rejected quotes
 - 23 utility functions + 3 custom hooks
+- See [Quote Status Workflow Guide](../QUOTE_STATUS_WORKFLOW.md) for complete workflow documentation
 
 **Project Management**
 - Project tracking with status workflow
@@ -124,8 +132,10 @@ src/
 - Logo upload with preview (MinIO integration)
 - Nested form structure with 4 tabs (Company, Legal & Fiscal, Banking, Documents)
 - Multi-select payment methods with custom tags
-- Tax and payment settings
+- Tax settings (defaultVat, currency, currencySymbol) - integrated with quote calculations
+- Payment settings and document numbering (quote prefix, next number)
 - Version history tracking
+- Currency symbol display throughout application
 - 12 utility functions + 3 custom hooks
 
 ### In Progress 🚧
@@ -293,6 +303,44 @@ npm run test:coverage
 - **XSS Protection**: React's built-in sanitization
 - **HTTPS**: Enforced in production
 
+## 🔧 Troubleshooting
+
+### Common Issues
+
+#### Quote Totals Not Updating
+**Problem**: Totals show zero or incorrect values.
+
+**Solution**: The backend automatically calculates totals. Never send `totals` in create/update requests. Ensure:
+1. Company settings have `defaultVat` > 0
+2. Line items use `PRODUCT` or `SERVICE` type (not `TEXT` or `SECTION`)
+3. Each line has valid `quantity` and `unitPrice`
+
+#### Status Actions Not Appearing
+**Problem**: Expected buttons not showing in QuoteActions.
+
+**Solution**: 
+1. Verify quote status is UPPERCASE (e.g., `DRAFT` not `draft`)
+2. Check status is one of the valid values: DRAFT, SENT, PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED, INVOICED, ARCHIVED
+3. See [QUOTE_STATUS_WORKFLOW.md](../QUOTE_STATUS_WORKFLOW.md) for status-specific actions
+
+#### API Connection Failed
+**Problem**: "Network Error" or 500 responses.
+
+**Solution**:
+1. Verify backend is running: `http://localhost:8080/actuator/health`
+2. Check `VITE_API_URL` in `.env` file
+3. Ensure CORS is configured in backend
+4. Check browser console for specific error messages
+
+#### Drag and Drop Not Working
+**Problem**: Quote lines won't reorder.
+
+**Solution**:
+1. Ensure each line has unique `id` field
+2. Check console for dnd-kit errors
+3. Verify lines array is not empty
+4. Make sure component is not in read-only mode
+
 ## 🎨 UI/UX
 
 ### Ant Design Theming
@@ -312,10 +360,17 @@ Mobile-first approach:
 
 ## 📚 Additional Resources
 
+### Project Documentation
 - [Architecture Documentation](./ARCHITECTURE.md) - Complete architecture guide
+- [Quote Status Workflow Guide](../QUOTE_STATUS_WORKFLOW.md) - Quote lifecycle and status management
+- [Backend API Documentation](../back-end/spec/README.md) - API endpoints and examples
+- [Backend API Spec (OpenAPI)](../back-end/spec/api.yaml) - Complete OpenAPI 3.0 specification
+
+### External Documentation
 - [Ant Design Documentation](https://ant.design/) - UI component library
 - [Redux Toolkit Documentation](https://redux-toolkit.js.org/) - State management
 - [Vite Documentation](https://vitejs.dev/) - Build tool
+- [dnd-kit Documentation](https://docs.dndkit.com/) - Drag and drop library
 
 ## 🤝 Contributing
 
@@ -350,4 +405,4 @@ For support and questions, please contact the development team.
 
 ---
 
-**Last Updated**: November 30, 2025
+**Last Updated**: December 4, 2025
