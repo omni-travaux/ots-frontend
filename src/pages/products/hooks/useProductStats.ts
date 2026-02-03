@@ -1,7 +1,3 @@
-/**
- * Custom hook for product statistics
- */
-
 import { useMemo } from 'react'
 import type { Product } from '@redux/features/product'
 import {

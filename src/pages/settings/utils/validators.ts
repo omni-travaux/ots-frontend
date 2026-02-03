@@ -1,7 +1,6 @@
 import type { CompanySettings } from '@redux/features/settings'
 
 export function isValidICE(ice: string): boolean {
-  // ICE should be 15 digits
   return /^\d{15}$/.test(ice)
 }
 

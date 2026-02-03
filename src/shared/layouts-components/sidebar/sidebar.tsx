@@ -152,7 +152,6 @@ const Sidebar = () => {
         WindowPreSize[WindowPreSize.length - 1] < 992 &&
         WindowPreSize[WindowPreSize.length - 2] >= 992
       ) {
-        // less than 992;
         const newState = {
           toggled: 'close',
         }
@@ -164,7 +163,7 @@ const Sidebar = () => {
         WindowPreSize[WindowPreSize.length - 2] < 992
       ) {
         const theme = getState()
-        // greater than 992
+
         if (theme.dataVerticalStyle == 'doublemenu') {
           const doublemenuactive = slidesArrow('.double-menu-active')
 
@@ -224,7 +223,6 @@ const Sidebar = () => {
   }
 
   function switcherArrowFn() {
-    // Used to remove is-expanded class and remove class on clicking arrow buttons
     function slideClick() {
       const slide = SelectorAll('.slide')
       const slideMenu = SelectorAll('.slide-menu') as NodeListOf<HTMLElement>
@@ -264,7 +262,6 @@ const Sidebar = () => {
       let mainContainer1Width = mainContainer1?.offsetWidth
 
       if (menuNav.scrollWidth > mainContainer1.offsetWidth) {
-        //TODO: To check dir !!
         if (!(local_varaiable.dataVerticalStyle === 'rtl')) {
           if (Math.abs(check) > Math.abs(marginLeftValue)) {
             menuNav.style.marginInlineEnd = '0'
@@ -337,7 +334,6 @@ const Sidebar = () => {
       let mainContainer1Width = mainContainer1.offsetWidth
 
       if (menuNav.scrollWidth > mainContainer1.offsetWidth) {
-        //todo: to check dataVerticalStyle.dir
         if (!(local_varaiable.dataVerticalStyle === 'rtl')) {
           if (Math.abs(check) <= Math.abs(marginLeftValue)) {
             menuNav.style.marginInlineStart = '0px'
@@ -394,8 +390,8 @@ const Sidebar = () => {
             item.selected = true
             setMenuAncestorsActive(item)
           } else if (!item.active && !item.selected) {
-            item.active = false // Set active to false for items not matching the target
-            item.selected = false // Set active to false for items not matching the target
+            item.active = false
+            item.selected = false
           } else {
             removeActiveOtherMenus(item)
           }
@@ -414,12 +410,10 @@ const Sidebar = () => {
     for (const item of items) {
       if (!item.children) continue
 
-      // Direct child match
       if (item.children.includes(childObject)) {
         return item
       }
 
-      // Recursive search in children
       const parent = getParentObject(item.children, childObject)
       if (parent) {
         return parent
@@ -463,11 +457,10 @@ const Sidebar = () => {
     }
   }
 
-  //
   function setMenuUsingUrl(currentPath: string) {
     hasParent = false
     hasParentLevel = 1
-    // Check current url and trigger the setSidemenu method to active the menu.
+
     const setSubmenuRecursively = (items: undefined | MenuItem[]) => {
       items?.forEach((item: MenuItem) => {
         if (item.path === currentPath) {
@@ -512,20 +505,17 @@ const Sidebar = () => {
       for (const item of MenuItems) {
         if (item === targetObject) {
           if (theme.dataVerticalStyle === 'doublemenu') {
-            // checking for child in double menu
             if (isChild) {
-              item.active = !item.active // Children toggle normally
+              item.active = !item.active
             } else {
-              item.active = true // Parent should always stay active when double menu active
+              item.active = true
             }
           } else {
-            item.active = !item.active // Regular toggle
+            item.active = !item.active
           }
 
           if (item.active) {
             closeOtherMenus(MenuItems, item)
-          } else if (theme.dataVerticalStyle === 'doublemenu') {
-            // setState({ ...theme, toggled: "double-menu-close" });
           }
 
           setAncestorsActive(MenuItems, item)
@@ -534,7 +524,7 @@ const Sidebar = () => {
         }
 
         if (item.children && item.children.length > 0) {
-          toggleSidemenu(event, targetObject, item.children, true) // Always pass isChild = true for recursive
+          toggleSidemenu(event, targetObject, item.children, true)
         }
       }
 
@@ -544,7 +534,6 @@ const Sidebar = () => {
         }
       }
 
-      // Directional logic for horizontal layout
       if (
         element &&
         element instanceof Element &&
@@ -580,7 +569,7 @@ const Sidebar = () => {
       }
     }
 
-    setMenuitems((arr: MenuItem[]) => [...arr]) // ✅ Triggers re-render
+    setMenuitems((arr: MenuItem[]) => [...arr])
   }
 
   function setAncestorsActive(MenuItems: MenuItem[], targetObject: MenuItem) {
@@ -626,7 +615,6 @@ const Sidebar = () => {
     return null
   }
 
-  //
   function HoverToggleInnerMenuFn(
     event: React.MouseEvent<HTMLElement, MouseEvent>,
     item: MenuItem
@@ -637,7 +625,6 @@ const Sidebar = () => {
       if (theme.dataNavStyle == 'menu-hover' || theme.dataNavStyle == 'icon-hover') {
         const listItem = element.closest('li')
         if (listItem) {
-          // Find the first sibling <ul> element
           const siblingUL = listItem.querySelector('ul')
           let outterUlWidth = 0
           let listItemUL: undefined | null | Element = listItem.closest('ul:not(.main-menu)')
@@ -648,7 +635,6 @@ const Sidebar = () => {
             }
           }
           if (siblingUL) {
-            // You've found the sibling <ul> element
             const siblingULRect = listItem.getBoundingClientRect()
             if (theme.dir == 'rtl') {
               item.dirchange =
@@ -719,7 +705,7 @@ const Sidebar = () => {
           menuClose()
         }}
       ></div>
-      {/* <!-- Start::app-sidebar --> */}
+      {}
 
       <aside
         className="app-sidebar sticky"
@@ -727,7 +713,7 @@ const Sidebar = () => {
         onMouseOver={Onhover}
         onMouseLeave={Outhover}
       >
-        {/* <!-- Start::main-sidebar-header --> */}
+        {}
 
         <div className="main-sidebar-header">
           <Link to={`${import.meta.env.BASE_URL}dashboard/`} className="header-logo">
@@ -737,12 +723,12 @@ const Sidebar = () => {
             <Image src={logo4} alt="logo" className="toggle-logo" />
           </Link>
         </div>
-        {/* <!-- End::main-sidebar-header --> */}
+        {}
 
-        {/* <!-- Start::main-sidebar --> */}
+        {}
 
         <SimpleBar className="main-sidebar" id="sidebar-scroll">
-          {/* <!-- Start::nav --> */}
+          {}
           <nav className="main-menu-container nav nav-pills flex-column sub-open">
             <div className="slide-left" id="slide-left" onClick={slideLeft}>
               <svg
@@ -757,7 +743,7 @@ const Sidebar = () => {
               </svg>
             </div>
             <ul className="main-menu">
-              {/* <!-- Start::slide --> */}
+              {}
 
               {MENUITEMS.map((menuItem: MenuItem, index: number) => (
                 <Fragment key={index}>
@@ -839,11 +825,11 @@ const Sidebar = () => {
                 </ul>
               </li>
 
-              {/* <!-- End::slide --> */}
+              {}
             </ul>
 
             <ul className="doublemenu_bottom-menu main-menu mb-0 border-top">
-              {/* <!-- Start::slide --> */}
+              {}
               <li className="slide">
                 <Link
                   to="#!;"
@@ -851,7 +837,7 @@ const Sidebar = () => {
                   onClick={toggleTheme}
                 >
                   <span className="light-layout">
-                    {/* <!-- Start::header-link-icon --> */}
+                    {}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="side-menu__icon"
@@ -871,10 +857,10 @@ const Sidebar = () => {
                         strokeWidth="16"
                       />
                     </svg>
-                    {/* <!-- End::header-link-icon --> */}
+                    {}
                   </span>
                   <span className="dark-layout">
-                    {/* <!-- Start::header-link-icon --> */}
+                    {}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="side-menu__icon"
@@ -981,13 +967,13 @@ const Sidebar = () => {
                         strokeWidth="16"
                       />
                     </svg>
-                    {/* <!-- End::header-link-icon --> */}
+                    {}
                   </span>
                   <span className="side-menu__label">Theme Settings</span>
                 </Link>
               </li>
-              {/* <!-- End::slide --> */}
-              {/* <!-- Start::slide --> */}
+              {}
+              {}
               <li className="slide">
                 <Link to="#!" className="side-menu__item">
                   <svg
@@ -1031,8 +1017,8 @@ const Sidebar = () => {
                   <span className="side-menu__label">Logout</span>
                 </Link>
               </li>
-              {/* <!-- End::slide --> */}
-              {/* <!-- Start::slide --> */}
+              {}
+              {}
               <li className="slide">
                 <Link to="#!" className="side-menu__item">
                   <svg
@@ -1151,8 +1137,8 @@ const Sidebar = () => {
                   <span className="side-menu__label">Profile Settings</span>
                 </Link>
               </li>
-              {/* <!-- End::slide --> */}
-              {/* <!-- Start::slide --> */}
+              {}
+              {}
               <li className="slide">
                 <Link to="#!" className="side-menu__item p-1 rounded-circle mb-0">
                   <span className="avatar avatar-md avatar-rounded">
@@ -1176,13 +1162,13 @@ const Sidebar = () => {
             </div>
           </nav>
 
-          {/* <!-- End::nav --> */}
+          {}
         </SimpleBar>
 
-        {/* <!-- End::main-sidebar --> */}
+        {}
       </aside>
 
-      {/* <!-- End::app-sidebar --> */}
+      {}
     </Fragment>
   )
 }

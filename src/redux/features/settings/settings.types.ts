@@ -14,7 +14,23 @@ export interface CompanyContact {
   website?: string
 }
 
-export interface DocumentSettings {
+export interface TaxSettings {
+  defaultVat: number
+  currency: string
+  currencySymbol: string
+}
+
+export interface PdfTemplateSettings {
+  headerEnabled?: boolean
+  showLogo?: boolean
+  showTagline?: boolean
+  showAddress?: boolean
+  showDivider?: boolean
+  showVat?: boolean
+  showPaymentInfo?: boolean
+  showSignature?: boolean
+  showPageNumbers?: boolean
+  pageNumberFormat?: string
   quotePrefix?: string
   nextQuoteNumber?: number
   invoicePrefix?: string
@@ -22,25 +38,11 @@ export interface DocumentSettings {
   deliveryPrefix?: string
   nextDeliveryNumber?: number
   legalNotice?: string
-}
-
-export interface PaymentSettings {
-  paymentTerms?: string
-  paymentMethods?: string[]
-}
-
-export interface TaxSettings {
-  defaultVat: number
-  currency: string // 'MAD', 'EUR', 'USD'
-  currencySymbol: string // 'DH', '€', '$'
-}
-
-export interface DisplaySettings {
-  showLogo?: boolean
-  showVat?: boolean
   showDiscount?: boolean
-  dateFormat?: string // 'DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'
-  defaultLanguage?: string // 'fr', 'ar', 'en'
+  dateFormat?: string
+  signatureText?: string
+  tableHeaders?: string[]
+  tableColumnWidths?: number[]
 }
 
 export interface CompanySettings {
@@ -52,9 +54,7 @@ export interface CompanySettings {
   legal: LegalIdentifiers
   banking: BankingInfo
   tax: TaxSettings
-  payment: PaymentSettings
-  display: DisplaySettings
-  documents: DocumentSettings
+  pdfTemplate?: PdfTemplateSettings
   createdAt?: string
   updatedAt?: string
 }

@@ -30,7 +30,6 @@ export function calculateLineAmounts(
 export function calculateQuoteTotals(lines: QuoteLine[], taxRate = 20): QuoteTotals {
   const totalHt = lines.reduce((sum, line) => sum + parseFloat(line.lineTotal || '0'), 0)
 
-  // Calculate tax using the provided rate (from settings)
   const taxTotal = (totalHt * taxRate) / 100
 
   const totalTtc = totalHt + taxTotal

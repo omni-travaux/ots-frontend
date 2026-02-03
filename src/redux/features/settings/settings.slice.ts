@@ -9,8 +9,49 @@ interface SettingsState {
   error: string | null
 }
 
+export const defaultSettings: CompanySettings = {
+  info: {
+    companyName: '',
+    legalForm: '',
+    shareCapital: '',
+    logoUrl: '',
+  },
+  contact: {
+    email: '',
+    phone: '',
+    mobilePhone: '',
+    website: '',
+  },
+  address: {
+    line1: '',
+    line2: '',
+    city: '',
+    postalCode: '',
+    country: '',
+  },
+  legal: {
+    ice: '',
+    rc: '',
+    taxId: '',
+    patent: '',
+    socialSecurity: '',
+  },
+  banking: {
+    bankName: '',
+    accountNumber: '',
+    rib: '',
+    swiftBic: '',
+  },
+  tax: {
+    currency: '',
+    currencySymbol: '',
+    defaultVat: 0,
+  },
+  pdfTemplate: undefined,
+}
+
 const initialState: SettingsState = {
-  data: null,
+  data: defaultSettings,
   isLoading: false,
   isSaving: false,
   error: null,

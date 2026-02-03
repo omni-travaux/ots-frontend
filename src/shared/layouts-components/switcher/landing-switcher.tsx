@@ -37,7 +37,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
   }, [])
   return (
     <Fragment>
-      {/* <!-- Start Switcher --> */}
+      {}
       <Offcanvas
         className="offcanvas offcanvas-end"
         placement="end"
@@ -265,7 +265,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
           </div>
         </Offcanvas.Body>
       </Offcanvas>
-      {/* <!-- End Switcher --> */}
+      {}
     </Fragment>
   )
 }

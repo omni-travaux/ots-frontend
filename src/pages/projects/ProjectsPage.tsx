@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from 'react'
-import { Card, Space, Button, Table, Input, Select, Statistic, Row, Col, Modal } from 'antd'
+import {
+  Card,
+  Space,
+  Button,
+  Table,
+  Input,
+  Select,
+  Statistic,
+  Row,
+  Col,
+  Modal,
+  Dropdown,
+} from 'antd'
 import {
   PlusOutlined,
   EditOutlined,
@@ -10,11 +22,16 @@ import {
   ClockCircleOutlined,
   PauseCircleOutlined,
   ReloadOutlined,
+  SwapOutlined,
 } from '@ant-design/icons'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@redux/store'
-import { type Project, type ProjectStatus } from '@redux/features/project/project.types'
+import {
+  type Project,
+  type ProjectStatus,
+  ProjectStatus as ProjectStatusEnum,
+} from '@redux/features/project/project.types'
 import { fetchClients } from '@redux/features/client/client.slice'
 import { useProjectActions } from './hooks'
 import { useProjectStats } from '@pages/projects/hooks'
@@ -31,7 +48,8 @@ const ProjectsPage: React.FC = () => {
     pagination,
   } = useSelector((state: RootState) => state.projects)
   const { data: clients } = useSelector((state: RootState) => state.clients)
-  const { handleFetchProjects, handleSearchProjects, handleDelete } = useProjectActions()
+  const { handleFetchProjects, handleSearchProjects, handleDelete, handleUpdateStatus } =
+    useProjectActions()
   const stats = useProjectStats(projects)
 
   const [modalOpen, setModalOpen] = useState(false)
@@ -129,6 +147,35 @@ const ProjectsPage: React.FC = () => {
     void handleFetchProjects({ page: 0, size: pagination.pageSize })
   }
 
+  const getAvailableStatusTransitions = (currentStatus: ProjectStatus): ProjectStatus[] => {
+    const transitions: Record<ProjectStatus, ProjectStatus[]> = {
+      DRAFT: [ProjectStatusEnum.IN_PROGRESS, ProjectStatusEnum.CANCELLED],
+      IN_PROGRESS: [
+        ProjectStatusEnum.COMPLETED,
+        ProjectStatusEnum.ON_HOLD,
+        ProjectStatusEnum.CANCELLED,
+      ],
+      ON_HOLD: [ProjectStatusEnum.IN_PROGRESS, ProjectStatusEnum.CANCELLED],
+      COMPLETED: [],
+      CANCELLED: [],
+    }
+    return transitions[currentStatus] ?? []
+  }
+
+  const handleStatusChange = (project: Project, newStatus: ProjectStatus) => {
+    Modal.confirm({
+      title: 'Changer le statut du projet',
+      icon: <ExclamationCircleOutlined />,
+      content: `Êtes-vous sûr de vouloir changer le statut de "${project.name}" en ${newStatus} ?`,
+      okText: 'Changer',
+      okType: 'primary',
+      cancelText: 'Annuler',
+      onOk: async () => {
+        await handleUpdateStatus(project, newStatus)
+      },
+    })
+  }
+
   const columns: ColumnsType<Project> = [
     {
       title: 'Nom du projet',
@@ -149,7 +196,29 @@ const ProjectsPage: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: 150,
-      render: (status: ProjectStatus) => <StatusTag status={status} />,
+      render: (status: ProjectStatus, record: Project) => {
+        const availableTransitions = getAvailableStatusTransitions(status)
+        if (availableTransitions.length === 0) {
+          return <StatusTag status={status} />
+        }
+
+        return (
+          <Dropdown
+            menu={{
+              items: availableTransitions.map(newStatus => ({
+                key: newStatus,
+                label: newStatus,
+                onClick: () => void handleStatusChange(record, newStatus),
+              })),
+            }}
+            trigger={['click']}
+          >
+            <div style={{ cursor: 'pointer' }}>
+              <StatusTag status={status} />
+            </div>
+          </Dropdown>
+        )
+      },
     },
     {
       title: 'Budget',
@@ -176,25 +245,49 @@ const ProjectsPage: React.FC = () => {
     {
       title: 'Actions',
       key: 'actions',
-      width: 100,
+      width: 150,
       fixed: 'right',
-      render: (_: unknown, record: Project) => (
-        <Space>
-          <Button
-            type="link"
-            icon={<EditOutlined />}
-            onClick={() => handleEdit(record)}
-            size="small"
-          />
-          <Button
-            type="link"
-            danger
-            icon={<DeleteOutlined />}
-            onClick={() => handleDeleteConfirm(record)}
-            size="small"
-          />
-        </Space>
-      ),
+      render: (_: unknown, record: Project) => {
+        const availableTransitions = getAvailableStatusTransitions(record.status)
+        return (
+          <Space>
+            <Button
+              type="link"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+              size="small"
+              title="Modifier"
+            />
+            {availableTransitions.length > 0 && (
+              <Dropdown
+                menu={{
+                  items: availableTransitions.map(newStatus => ({
+                    key: newStatus,
+                    label: newStatus,
+                    onClick: () => void handleStatusChange(record, newStatus),
+                  })),
+                }}
+                trigger={['click']}
+              >
+                <Button
+                  type="link"
+                  icon={<SwapOutlined />}
+                  size="small"
+                  title="Changer le statut"
+                />
+              </Dropdown>
+            )}
+            <Button
+              type="link"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => handleDeleteConfirm(record)}
+              size="small"
+              title="Supprimer"
+            />
+          </Space>
+        )
+      },
     },
   ]
 

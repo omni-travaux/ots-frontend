@@ -1,5 +1,3 @@
-///*** Dashboard - Icons ***///
-
 export const Dashboardicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="none" />
@@ -642,8 +640,6 @@ export const Posicon = (
   </svg>
 )
 
-///*** Application - Icons ***///
-
 export const Applicationicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="none"></rect>
@@ -1025,8 +1021,6 @@ export const Todoicon = (
   </svg>
 )
 
-///*** Nested - Icons ***///
-
 export const Nestedmenuicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="none"></rect>
@@ -1133,8 +1127,6 @@ export const Nested2icon = (
     ></line>
   </svg>
 )
-
-///*** Pages - Icons ***///
 
 export const Pagesicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
@@ -1972,8 +1964,6 @@ export const Timelineicon = (
   </svg>
 )
 
-///*** General - Icons ***///
-
 export const Generalicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="none"></rect>
@@ -2166,8 +2156,6 @@ export const Advancedicon = (
   </svg>
 )
 
-///*** Widgets - Icons ***///
-
 export const widgetsicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="none"></rect>
@@ -2221,8 +2209,6 @@ export const widgetsicon = (
     ></path>
   </svg>
 )
-
-///*** Maps - Icons ***///
 
 export const Mapsicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
@@ -2332,8 +2318,6 @@ export const Googleicon = (
   </svg>
 )
 
-///*** Icon - Icons ***///
-
 export const Iconsicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="none"></rect>
@@ -2385,8 +2369,6 @@ export const Iconsicon = (
     ></path>
   </svg>
 )
-
-///*** Charts - Icons ***///
 
 export const Chartsicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
@@ -2551,8 +2533,6 @@ export const Echartsicon = (
     ></line>
   </svg>
 )
-
-///*** Tables - Icons ***///
 
 export const Tablesicon = (
   <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">

@@ -6,13 +6,10 @@ interface AntdThemeProviderProps {
   children: React.ReactNode
 }
 
-/**
- * Converts RGB string format "4, 118, 141" to hex color "#04768d"
- */
 const rgbToHex = (rgb: string): string => {
   const [r, g, b] = rgb.split(',').map(s => parseInt(s.trim(), 10))
   if (isNaN(r) || isNaN(g) || isNaN(b)) {
-    return '#04768d' // Default fallback color
+    return '#04768d'
   }
   const toHex = (n: number) => {
     const hex = n.toString(16)
@@ -21,9 +18,6 @@ const rgbToHex = (rgb: string): string => {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`
 }
 
-/**
- * Generate lighter/darker shades for better theme consistency
- */
 const adjustColorBrightness = (hex: string, percent: number): string => {
   const num = parseInt(hex.replace('#', ''), 16)
   const amt = Math.round(2.55 * percent)
@@ -48,37 +42,28 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
   const [layoutWidth, setLayoutWidth] = useState<string>('fullwidth')
 
   useEffect(() => {
-    // Subscribe to state changes from switcherServices
     const subscription = data$.subscribe(state => {
-      // Convert RGB to Hex for Ant Design
       const hexColor = rgbToHex(state.colorPrimaryRgb)
       setPrimaryColor(hexColor)
 
-      // Detect dark/light mode
       setIsDarkMode(state.dataThemeMode === 'dark')
 
-      // Set direction (RTL/LTR support)
       setDirection(state.dir === 'rtl' ? 'rtl' : 'ltr')
 
-      // Set background colors if provided
       if (state.bodyBg) {
         setBodyBgColor(`rgb(${state.bodyBg})`)
       }
 
-      // Set input border color if provided
       if (state.inputBorder) {
         setInputBorderColor(state.inputBorder)
       }
 
-      // Set form control background if provided
       if (state.formControlBg) {
         setFormBgColor(state.formControlBg)
       }
 
-      // Page style (regular, classic, modern, flat)
       setPageStyle(state.dataPageStyle)
 
-      // Layout width (fullwidth, boxed, default)
       setLayoutWidth(state.dataWidth)
     })
 
@@ -87,13 +72,11 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
     }
   }, [])
 
-  // Generate complementary colors
-  const successColor = '#52c41a' // Keep Ant's default success green
-  const warningColor = '#faad14' // Keep Ant's default warning orange
-  const errorColor = '#ff4d4f' // Keep Ant's default error red
-  const infoColor = primaryColor // Use primary color for info
+  const successColor = '#52c41a'
+  const warningColor = '#faad14'
+  const errorColor = '#ff4d4f'
+  const infoColor = primaryColor
 
-  // Page style configurations
   const borderRadiusConfig = {
     regular: 6,
     classic: 8,
@@ -114,7 +97,6 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
   const currentBoxShadow =
     boxShadowConfig[pageStyle as keyof typeof boxShadowConfig] ?? boxShadowConfig.regular
 
-  // Layout width configuration
   const screenSizes = {
     fullwidth: undefined,
     boxed: {
@@ -137,27 +119,22 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
       theme={{
         algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          // Primary colors
           colorPrimary: primaryColor,
           colorSuccess: successColor,
           colorWarning: warningColor,
           colorError: errorColor,
           colorInfo: infoColor,
 
-          // Background colors (use custom values if available, otherwise defaults)
           colorBgContainer: bodyBgColor || (isDarkMode ? '#1f1f1f' : '#ffffff'),
           colorBgLayout: isDarkMode ? '#141414' : '#f5f5f5',
 
-          // Border radius based on page style
           borderRadius: currentBorderRadius,
           borderRadiusLG: Math.max(currentBorderRadius + 2, 0),
           borderRadiusSM: Math.max(currentBorderRadius - 2, 0),
           borderRadiusXS: Math.max(currentBorderRadius - 4, 0),
 
-          // Border colors (use custom if provided)
           colorBorder: inputBorderColor || (isDarkMode ? '#424242' : '#d9d9d9'),
 
-          // Typography
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif',
           fontSize: 14,
@@ -167,12 +144,10 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
           fontSizeHeading4: 20,
           fontSizeHeading5: 16,
 
-          // Spacing
           controlHeight: 40,
           controlHeightLG: 48,
           controlHeightSM: 32,
 
-          // Effects based on page style
           boxShadow: currentBoxShadow,
           boxShadowSecondary:
             pageStyle === 'flat'
@@ -181,7 +156,6 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
                 ? '0 6px 16px 0 rgba(0, 0, 0, 0.4)'
                 : '0 6px 16px 0 rgba(0, 0, 0, 0.08)',
 
-          // Screen sizes for boxed layout
           ...(typeof currentScreenSizes === 'object' ? currentScreenSizes : {}),
         },
         components: {

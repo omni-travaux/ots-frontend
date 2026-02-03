@@ -16,7 +16,6 @@ const DevisCreatePage: React.FC = () => {
   const dispatch = useAppDispatch()
   const loading = useSelector((state: RootState) => state.quotes.loading)
 
-  
   useEffect(() => {
     void dispatch(fetchClients({}))
     void dispatch(fetchProjects({}))
@@ -24,7 +23,6 @@ const DevisCreatePage: React.FC = () => {
 
   const handleSave = async (values: Partial<Quote>) => {
     try {
-      
       await dispatch(createQuote(values as Quote)).unwrap()
       message.success('Devis créé avec succès')
       void navigate('/devis')

@@ -33,8 +33,6 @@ interface InitialState {
   body: Body
 }
 
-//  Initial state with default values
-
 const initialState: InitialState = {
   lang: 'en',
   dir: 'ltr',
@@ -110,8 +108,6 @@ export const setAttributes = () => {
   setAttributeIfValid(html, 'data-bg-img', currentState.bgImg)
   setAttributeIfValid(html, 'icon-text', currentState.iconText)
   setAttributeIfValid(html, 'loader', currentState.loader)
-
-  //  adding css styles to attribute
 
   Object.entries(cssVars).forEach(([varName, value]) => {
     if (value && value !== '') {

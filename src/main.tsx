@@ -1,4 +1,4 @@
-import '@ant-design/v5-patch-for-react-19' // Must be the first import
+import '@ant-design/v5-patch-for-react-19'
 
 import { Fragment, lazy } from 'react'
 import ReactDOM from 'react-dom/client'
@@ -21,7 +21,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <Provider store={store}>
       <RootWrapper>
         <BrowserRouter>
-          {/* <Scrolltotop /> */}
+          {}
           <Routes>
             <Route path={import.meta.env.BASE_URL} element={<Firebaselayout />}>
               <Route index element={<Signin />} />

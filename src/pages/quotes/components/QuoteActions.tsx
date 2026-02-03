@@ -12,15 +12,11 @@ import {
   HistoryOutlined,
 } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
-import {
-  generatePdf,
-  updateQuoteStatus,
-  duplicateQuote,
-  deleteQuote,
-} from '@redux/features/quote'
+import { generatePdf, updateQuoteStatus, duplicateQuote, deleteQuote } from '@redux/features/quote'
 import type { QuoteSummary } from '@redux/features/quote'
 import type { QuoteStatusValue } from '@redux/features/quote/quote.enums'
 import { type AppDispatch, useAppDispatch } from '@redux/store.tsx'
+import { ALLOWED_STATUS_TRANSITIONS } from '@redux/features/quote/quote.enums'
 
 const { TextArea } = Input
 
@@ -29,7 +25,7 @@ interface QuoteActionsProps {
   onEdit?: () => void
   onViewHistory?: () => void
   onSuccess?: () => void
-  compact?: boolean // For list view with minimal buttons
+  compact?: boolean
 }
 
 const QuoteActions: React.FC<QuoteActionsProps> = ({
@@ -146,101 +142,77 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
     }
   }
 
+  const getStatusActionLabel = (status: QuoteStatusValue): string => {
+    const labels: Record<QuoteStatusValue, string> = {
+      DRAFT: 'Brouillon',
+      SENT: 'Envoyer au client',
+      PENDING: 'Marquer en attente',
+      ACCEPTED: 'Accepter',
+      REJECTED: 'Rejeter',
+      EXPIRED: 'Expiré',
+      CANCELLED: 'Annuler',
+      INVOICED: 'Facturer',
+      ARCHIVED: 'Archiver',
+    }
+    return labels[status] || status
+  }
+
+  const getStatusActionIcon = (status: QuoteStatusValue) => {
+    const icons: Record<QuoteStatusValue, React.ReactNode> = {
+      DRAFT: <EditOutlined />,
+      SENT: <SendOutlined />,
+      PENDING: <HistoryOutlined />,
+      ACCEPTED: <CheckOutlined />,
+      REJECTED: <CloseOutlined />,
+      EXPIRED: <CloseOutlined />,
+      CANCELLED: <CloseOutlined />,
+      INVOICED: <FilePdfOutlined />,
+      ARCHIVED: <DeleteOutlined />,
+    }
+    return icons[status] ?? null
+  }
+
+  const isDangerStatus = (status: QuoteStatusValue): boolean => {
+    return ['REJECTED', 'CANCELLED', 'EXPIRED', 'ARCHIVED'].includes(status)
+  }
+
   const getAvailableStatusActions = () => {
     const actions: NonNullable<MenuProps['items']> = []
+    const allowedTransitions = ALLOWED_STATUS_TRANSITIONS[quote.status] || []
 
-    switch (quote.status) {
-      case 'DRAFT':
-        actions.push(
-          {
-            key: 'send',
-            label: 'Envoyer au client',
-            icon: <SendOutlined />,
-            onClick: () => openStatusModal('SENT'),
-          },
-          {
-            key: 'cancel',
-            label: 'Annuler',
-            icon: <CloseOutlined />,
-            danger: true,
-            onClick: () => openStatusModal('CANCELLED'),
-          }
-        )
-        break
+    allowedTransitions.forEach((targetStatus) => {
+      let label = getStatusActionLabel(targetStatus)
+      let onClick = () => openStatusModal(targetStatus)
 
-      case 'SENT':
-        actions.push(
-          {
-            key: 'pending',
-            label: 'Marquer en attente',
-            icon: <HistoryOutlined />,
-            onClick: () => openStatusModal('PENDING'),
-          },
-          {
-            key: 'accepted',
-            label: 'Accepter',
-            icon: <CheckOutlined />,
-            onClick: () => openStatusModal('ACCEPTED'),
-          },
-          {
-            key: 'rejected',
-            label: 'Rejeter',
-            icon: <CloseOutlined />,
-            danger: true,
-            onClick: () => openStatusModal('REJECTED'),
-          }
-        )
-        break
+      if (quote.status === 'REJECTED' && targetStatus === 'DRAFT') {
+        label = 'Réactiver pour révision'
+        onClick = () => {
+          void handleQuickStatusChange('DRAFT', 'Devis réactivé pour révision après rejet')
+        }
+      }
 
-      case 'PENDING':
-        actions.push(
-          {
-            key: 'accepted',
-            label: 'Accepter',
-            icon: <CheckOutlined />,
-            onClick: () => openStatusModal('ACCEPTED'),
-          },
-          {
-            key: 'rejected',
-            label: 'Rejeter',
-            icon: <CloseOutlined />,
-            danger: true,
-            onClick: () => openStatusModal('REJECTED'),
-          }
-        )
-        break
+      if (quote.status === 'EXPIRED' && targetStatus === 'DRAFT') {
+        label = 'Réactiver'
+        onClick = () => {
+          void handleQuickStatusChange('DRAFT', 'Devis réactivé après expiration')
+        }
+      }
 
-      case 'ACCEPTED':
-        actions.push({
-          key: 'invoiced',
-          label: 'Facturer',
-          icon: <FilePdfOutlined />,
-          onClick: () => openStatusModal('INVOICED'),
-        })
-        break
+      if (quote.status === 'CANCELLED' && targetStatus === 'DRAFT') {
+        label = 'Réactiver'
+        onClick = () => {
+          void handleQuickStatusChange('DRAFT', 'Devis réactivé après annulation')
+        }
+      }
 
-      case 'REJECTED':
-        actions.push(
-          {
-            key: 'reactivate',
-            label: 'Réactiver pour révision',
-            icon: <EditOutlined />,
-            onClick: () => {
-              void handleQuickStatusChange('DRAFT', 'Devis réactivé pour révision après rejet')
-            },
-          },
-          {
-            key: 'resend',
-            label: 'Réviser et renvoyer',
-            icon: <SendOutlined />,
-            onClick: onEdit,
-          }
-        )
-        break
-
-      default:
-        break
-    }
+      actions.push({
+        key: targetStatus,
+        label,
+        icon: getStatusActionIcon(targetStatus),
+        onClick,
+        danger: isDangerStatus(targetStatus),
+      })
+    })
 
     return actions
   }
@@ -329,93 +301,81 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       </Button>,
     ]
 
-    switch (quote.status) {
-      case 'DRAFT':
-        buttons.push(
-          <Button
-            key="send"
-            type="default"
-            icon={<SendOutlined />}
-            onClick={() => handleQuickStatusChange('SENT', 'Devis envoyé au client')}
-            loading={loading}
-          >
-            Envoyer
-          </Button>
-        )
-        break
+    const allowedTransitions = ALLOWED_STATUS_TRANSITIONS[quote.status] || []
+    const canSend = allowedTransitions.includes('SENT')
+    buttons.push(
+      <Button
+        key="send"
+        type="default"
+        icon={<SendOutlined />}
+        onClick={() => canSend ? handleQuickStatusChange('SENT', 'Devis envoyé au client') : null}
+        loading={loading}
+        disabled={!canSend}
+        title={!canSend ? `Cannot send from ${quote.status} status` : 'Send to client'}
+      >
+        Envoyer
+      </Button>
+    )
 
-      case 'SENT':
-      case 'PENDING':
-        buttons.push(
-          <Button
-            key="accept"
-            type="default"
-            icon={<CheckOutlined />}
-            onClick={() => openStatusModal('ACCEPTED')}
-            loading={loading}
-            style={{ color: '#52c41a', borderColor: '#52c41a' }}
-          >
-            Accepter
-          </Button>,
-          <Button
-            key="reject"
-            danger
-            icon={<CloseOutlined />}
-            onClick={() => openStatusModal('REJECTED')}
-            loading={loading}
-          >
-            Rejeter
-          </Button>
-        )
-        break
-
-      case 'ACCEPTED':
-        buttons.push(
-          <Button
-            key="invoice"
-            type="default"
-            icon={<FilePdfOutlined />}
-            onClick={() => handleQuickStatusChange('INVOICED', 'Devis facturé')}
-            loading={loading}
-          >
-            Facturer
-          </Button>
-        )
-        break
-
-      case 'REJECTED':
-        buttons.push(
-          <Button
-            key="revise"
-            type="default"
-            icon={<EditOutlined />}
-            onClick={onEdit}
-            loading={loading}
-          >
-            Réviser
-          </Button>,
-          <Button
-            key="reactivate"
-            icon={<SendOutlined />}
-            onClick={() => handleQuickStatusChange('DRAFT', 'Devis réactivé pour révision')}
-            loading={loading}
-          >
-            Réactiver
-          </Button>
-        )
-        break
-
-      default:
-        break
-    }
-
-    if (onEdit && ['DRAFT', 'SENT', 'REJECTED'].includes(quote.status)) {
+    if ((quote.status === 'SENT' || quote.status === 'PENDING') && allowedTransitions.includes('ACCEPTED')) {
       buttons.push(
         <Button
-          key="edit"
-          icon={<EditOutlined />}
-          onClick={onEdit}
+          key="accept"
+          type="default"
+          icon={<CheckOutlined />}
+          onClick={() => openStatusModal('ACCEPTED')}
+          loading={loading}
+          style={{ color: '#52c41a', borderColor: '#52c41a' }}
         >
+          Accepter
+        </Button>
+      )
+    }
+
+    if ((quote.status === 'SENT' || quote.status === 'PENDING') && allowedTransitions.includes('REJECTED')) {
+      buttons.push(
+        <Button
+          key="reject"
+          danger
+          icon={<CloseOutlined />}
+          onClick={() => openStatusModal('REJECTED')}
+          loading={loading}
+        >
+          Rejeter
+        </Button>
+      )
+    }
+
+    if (quote.status === 'ACCEPTED' && allowedTransitions.includes('INVOICED')) {
+      buttons.push(
+        <Button
+          key="invoice"
+          type="default"
+          icon={<FilePdfOutlined />}
+          onClick={() => handleQuickStatusChange('INVOICED', 'Devis facturé')}
+          loading={loading}
+        >
+          Facturer
+        </Button>
+      )
+    }
+
+    if ((quote.status === 'REJECTED' || quote.status === 'EXPIRED' || quote.status === 'CANCELLED') && allowedTransitions.includes('DRAFT')) {
+      buttons.push(
+        <Button
+          key="reactivate"
+          icon={<SendOutlined />}
+          onClick={() => handleQuickStatusChange('DRAFT', 'Devis réactivé')}
+          loading={loading}
+        >
+          Réactiver
+        </Button>
+      )
+    }
+
+    if (onEdit && (allowedTransitions.includes('DRAFT') || ['DRAFT', 'SENT', 'REJECTED'].includes(quote.status))) {
+      buttons.push(
+        <Button key="edit" icon={<EditOutlined />} onClick={onEdit}>
           Modifier
         </Button>
       )
@@ -493,7 +453,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
         </Form>
       </Modal>
 
-      {/* Duplicate Modal */}
+      {}
       <Modal
         title="Dupliquer le devis"
         open={duplicateModalVisible}

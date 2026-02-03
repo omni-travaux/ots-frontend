@@ -32,7 +32,7 @@ interface ProductFormProps {
   open: boolean
   onClose: () => void
   editingProduct?: Product | null
-  asPage?: boolean // New prop to render as full page instead of drawer
+  asPage?: boolean
 }
 
 const ProductForm: React.FC<ProductFormProps> = ({
@@ -278,10 +278,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
     },
   ]
 
-  // Page mode rendering
   const formContent = (
     <Form form={form} layout="vertical" initialValues={{ tva_rate: 20, is_active: true }}>
-      {/* Type Selection - Redesigned for full page */}
+      {}
       <Card
         bordered={false}
         style={{ marginBottom: 20, boxShadow: '0 1px 2px 0 rgba(0,0,0,0.03)' }}
@@ -385,7 +384,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         </Radio.Group>
       </Card>
 
-      {/* Basic Info */}
+      {}
       <Card
         bordered={false}
         style={{ marginBottom: 20, boxShadow: '0 1px 2px 0 rgba(0,0,0,0.03)' }}
@@ -397,7 +396,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         <FormStep fields={basicFields} />
       </Card>
 
-      {/* Pricing */}
+      {}
       <Card
         bordered={false}
         style={{ marginBottom: 20, boxShadow: '0 1px 2px 0 rgba(0,0,0,0.03)' }}
@@ -409,7 +408,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         <FormStep fields={basicFields.slice(3, 6)} />
       </Card>
 
-      {/* Supplier (Product only) */}
+      {}
       {productType === 'PRODUCT' && (
         <Card
           bordered={false}
@@ -423,7 +422,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         </Card>
       )}
 
-      {/* Description */}
+      {}
       <Card
         bordered={false}
         style={{ marginBottom: 20, boxShadow: '0 1px 2px 0 rgba(0,0,0,0.03)' }}
@@ -435,7 +434,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         <FormStep fields={descriptionFields} />
       </Card>
 
-      {/* Stock (Product only) */}
+      {}
       {productType === 'PRODUCT' && (
         <Card
           bordered={false}
@@ -452,7 +451,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         </Card>
       )}
 
-      {/* Service Details (Service only) */}
+      {}
       {productType === 'SERVICE' && (
         <Card
           bordered={false}
@@ -469,7 +468,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         </Card>
       )}
 
-      {/* Active Status */}
+      {}
       <Card
         bordered={false}
         style={{ marginBottom: 20, boxShadow: '0 1px 2px 0 rgba(0,0,0,0.03)' }}
@@ -487,7 +486,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         </Form.Item>
       </Card>
 
-      {/* Submit Buttons (Page mode only) */}
+      {}
       <Card bordered={false} style={{ boxShadow: '0 1px 2px 0 rgba(0,0,0,0.03)' }}>
         <Space>
           <Button type="primary" size="large" onClick={handleSubmit}>
@@ -501,7 +500,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
     </Form>
   )
 
-  // Render based on mode
   if (asPage) {
     return (
       <>
@@ -511,7 +509,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
     )
   }
 
-  // Drawer mode
   return (
     <>
       {contextHolder}

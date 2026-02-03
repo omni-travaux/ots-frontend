@@ -2,12 +2,16 @@ import { message } from 'antd'
 import { useAppDispatch } from '@redux/store'
 import {
   type ProjectRequest,
+  type ProjectStatus,
+  type Project,
   createProject,
   deleteProject,
   fetchProjects,
   updateProject,
   searchProjects,
+  updateProjectStatus,
   type FetchProjectsParams,
+  validateProjectStatusTransition,
 } from '@redux/features/project'
 
 export function useProjectActions() {
@@ -75,11 +79,33 @@ export function useProjectActions() {
     }
   }
 
+  const handleUpdateStatus = async (currentProject: Project, newStatus: ProjectStatus) => {
+    try {
+      validateProjectStatusTransition(currentProject.status, newStatus)
+      await dispatch(
+        updateProjectStatus({
+          id: currentProject.id,
+          status: newStatus,
+        })
+      ).unwrap()
+
+      message.success(`Projet passé à ${newStatus}`)
+      return true
+    } catch (error) {
+      message.error(
+        error instanceof Error ? error.message : 'Erreur lors de la mise à jour du statut'
+      )
+      console.error('Update status error:', error)
+      return false
+    }
+  }
+
   return {
     handleCreate,
     handleUpdate,
     handleDelete,
     handleFetchProjects,
     handleSearchProjects,
+    handleUpdateStatus,
   }
 }

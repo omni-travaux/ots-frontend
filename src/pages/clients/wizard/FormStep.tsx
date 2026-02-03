@@ -1,7 +1,6 @@
 import { Col, Form, Input, Row, Select } from 'antd'
 import type { FormItemProps, Rule } from 'antd/es/form'
 
-// Field configuration types
 export type FieldType = 'text' | 'email' | 'tel' | 'select' | 'file' | 'number' | 'textarea'
 
 export interface SelectOption {
@@ -15,11 +14,11 @@ export interface FormFieldConfig {
   type: FieldType
   placeholder?: string
   required?: boolean
-  colSize?: number // 12 = full width, 6 = half width, etc.
+  colSize?: number
   maxLength?: number
   helpText?: string
-  options?: SelectOption[] // For select fields
-  accept?: string // For file inputs
+  options?: SelectOption[]
+  accept?: string
   rules?: Rule[]
   componentProps?: Record<string, unknown>
 }
@@ -32,21 +31,6 @@ interface FormStepProps {
   borderColor?: string
 }
 
-/**
- * Reusable form step component that renders fields based on configuration
- *
- * @example
- * ```tsx
- * <FormStep
- *   title="Company Information"
- *   fields={[
- *     { name: 'companyName', label: 'Company Name', type: 'text', required: true, colSize: 6 },
- *     { name: 'city', label: 'City', type: 'text', required: true, colSize: 6 }
- *   ]}
- *   backgroundColor="#f0f7ff"
- * />
- * ```
- */
 function FormStep({ title, description, fields }: FormStepProps) {
   const sharedItemProps = {
     labelCol: { span: 24 },

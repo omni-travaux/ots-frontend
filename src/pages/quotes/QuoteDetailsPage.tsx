@@ -44,12 +44,12 @@ import { QuoteActions } from './components'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/fr'
+import { clearQuoteHistory } from '@redux/features/quote/quote.slice.ts'
 
 dayjs.extend(relativeTime)
 dayjs.locale('fr')
 
 const { Title, Text } = Typography
-
 
 const toQuoteSummary = (quote: Quote): QuoteSummary => ({
   id: quote.id,
@@ -74,7 +74,6 @@ const DevisDetailsPage: React.FC = () => {
   const quoteHistory = quotesState.quoteHistory || []
   const loading = quotesState.loading
 
-  
   const currency = settings?.tax?.currency ?? 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
   const defaultVat = settings?.tax?.defaultVat ?? 20
@@ -86,6 +85,10 @@ const DevisDetailsPage: React.FC = () => {
         void navigate('/devis')
       })
       void dispatch(fetchQuoteHistory(Number(id)))
+    }
+
+    return () => {
+      dispatch(clearQuoteHistory())
     }
   }, [id, dispatch, navigate])
 
@@ -166,7 +169,8 @@ const DevisDetailsPage: React.FC = () => {
       key: 'unitPrice',
       width: 110,
       align: 'right',
-      render: (_, record) => formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
+      render: (_, record) =>
+        formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
     },
     {
       title: 'Remise',

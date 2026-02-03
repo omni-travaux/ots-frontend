@@ -56,7 +56,6 @@ export const setDirection = (direction: 'ltr' | 'rtl') => {
 
   setState(newState)
 
-  // Manage localStorage based on the direction
   if (direction === 'rtl') {
     localStorage.setItem('vyzorrtl', 'rtl')
     localStorage.removeItem('vyzorltr')
@@ -121,8 +120,6 @@ export const updateNavStyle = (actionType: string, toggledState: string) => {
       Sidebar.style.marginInline = '0px'
     }
   }
-
-  //closeMenu()
 }
 
 export const DefaultMenu = () => {
@@ -277,7 +274,6 @@ export const DoubletFn = () => {
       setState(newState)
     }
   }, 100)
-  // closeMenu1();
 }
 
 export const setPageStyle = (style: 'regular' | 'classic' | 'modern' | 'flat') => {
@@ -320,7 +316,6 @@ export const setMenuPosition = (position: 'fixed' | 'scrollable') => {
 
   setState(newState)
 
-  // Set the corresponding menu position in localStorage and remove the other
   localStorage.setItem(
     `vyzormenu${position}`,
     `Menu${position.charAt(0).toUpperCase() + position.slice(1)}`
@@ -444,7 +439,6 @@ export const ThemePrimaryColor = () => {
       updateColor(color)
     }
 
-    // Only update RGB state if the value has changed
     if (rgb.colorPrimaryRgb !== `${r}  ${g} ${b}`) {
       const newState = {
         colorPrimaryRgb: `${r} , ${g} , ${b}`,
@@ -460,8 +454,6 @@ export const ThemePrimaryColor = () => {
     </div>
   )
 }
-
-// color picker for background colors
 
 export const ThemeBackgroundColor = () => {
   const [state, updateState] = useState('#FFFFFF')
@@ -518,7 +510,6 @@ export const setBgImage = (bgImageNumber: number) => {
 
   setState(newState)
 
-  // Loop through bgimage keys to remove the ones that aren't selected
   for (let i = 1; i <= 5; i++) {
     if (i === bgImageNumber) {
       localStorage.setItem(`bgimage${i}`, bgImgKey)
@@ -629,33 +620,32 @@ export const Reset1 = () => {
 }
 
 export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) => {
-  // toggling the theme
   if (localStorage.vyzordarkTheme) updateTheme('dark', true)
   if (localStorage.vyzorlightTheme) updateTheme('light', true)
-  //  toggling the direction
+
   if (localStorage.vyzorrtl) setDirection('rtl')
-  // Page Styles:
+
   if (localStorage.vyzorregular) setPageStyle('regular')
   if (localStorage.vyzorclassic) setPageStyle('classic')
   if (localStorage.vyzormodern) setPageStyle('modern')
   if (localStorage.vyzorflat) setPageStyle('flat')
-  // Layout Width Styles:
+
   if (localStorage.vyzorfullwidth) setLayout('fullwidth')
   if (localStorage.vyzordefault) setLayout('default')
   if (localStorage.vyzorboxed) setLayout('boxed')
-  // Menu Positions:
+
   if (localStorage.vyzormenufixed) setMenuPosition('fixed')
   if (localStorage.vyzormenuscrollable) setMenuPosition('scrollable')
-  // Header Positions:
+
   if (localStorage.vyzorheaderfixed) setHeaderPosition('fixed')
   if (localStorage.vyzorheaderscrollable) setHeaderPosition('scrollable')
-  // Menu With Background Image
+
   if (localStorage.bgimage1) setBgImage(1)
   if (localStorage.bgimage2) setBgImage(2)
   if (localStorage.bgimage3) setBgImage(3)
   if (localStorage.bgimage4) setBgImage(4)
   if (localStorage.bgimage5) setBgImage(5)
-  // Vertical & Horizontal Menu Styles
+
   if (localStorage.vyzornavstyles === 'menu-click')
     updateNavStyle('menu-click', 'menu-click-closed')
   if (localStorage.vyzornavstyles === 'menu-hover')
@@ -664,10 +654,9 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
     updateNavStyle('icon-click', 'icon-click-closed')
   if (localStorage.vyzornavstyles === 'icon-hover')
     updateNavStyle('icon-hover', 'icon-hover-closed')
-  // toggling the layOut
+
   if (localStorage.vyzorLayout == 'horizontal') updateLayout('horizontal')
 
-  // Menu Colors:
   switch (localStorage.vyzormenu) {
     case 'light':
       setMenuStyle('light')
@@ -687,8 +676,6 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
     default:
       break
   }
-
-  // Header Colors:
 
   switch (localStorage.vyzorheader) {
     case 'light':
@@ -710,7 +697,6 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
       break
   }
 
-  // Theme Primary Colors
   switch (localStorage.primaryRGB) {
     case ' 42 ,16, 164':
       setPrimaryColor(' 42 ,16, 164')
@@ -730,8 +716,6 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
     default:
       break
   }
-
-  // Theme background colors
 
   switch (localStorage.bodyBg) {
     case '0,8,52':
@@ -760,7 +744,7 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
     }
     setState(newState)
   }
-  //Theme BAckground:
+
   if (localStorage.bodyBg) {
     const newState = {
       bodyBg: localStorage.bodyBg as string,
@@ -777,8 +761,6 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
     }
     setState(newState)
   }
-
-  // Sidemenu Layout Styles:
 
   if (localStorage.vyzorverticalstyles) {
     const verticalstyles = localStorage.getItem('vyzorverticalstyles')

@@ -165,17 +165,11 @@ export interface QuoteStatistics {
   averageAmount: Money
 }
 
-// ============================================
-// Redux State Types
-// ============================================
-
-// Main Quote type used in Redux state (same as QuoteDto)
 export type Quote = QuoteDto
 export type QuoteLine = QuoteLineDto
 export type QuoteSummary = QuoteSummaryDto
 export type QuoteHistory = QuoteHistoryDto
 
-// Filters for quote search/filtering
 export interface QuoteFilters {
   status?: QuoteStatusValue
   clientId?: number
@@ -189,7 +183,6 @@ export interface QuoteFilters {
   size?: number
 }
 
-// Pagination metadata
 export interface Pagination {
   page: number
   limit: number
@@ -197,7 +190,6 @@ export interface Pagination {
   pages: number
 }
 
-// Redux Quote State
 export interface QuoteState {
   items: QuoteSummary[]
   currentQuote: Quote | null

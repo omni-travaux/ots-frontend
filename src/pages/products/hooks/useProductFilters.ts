@@ -1,7 +1,3 @@
-/**
- * Custom hook for product filtering
- */
-
 import { useState, useCallback } from 'react'
 import type { ProductKind } from '@redux/features/product'
 

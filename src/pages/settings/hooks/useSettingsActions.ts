@@ -3,6 +3,7 @@ import { message } from 'antd'
 import { type AppDispatch, useAppDispatch } from '@redux/store'
 import { fetchSettings, updateSettings, createSettings } from '@redux/features/settings'
 import type { CompanySettings } from '@redux/features/settings'
+import { settingsApi } from '@/services/api/settingsApi.ts'
 
 export function useSettingsActions() {
   const dispatch: AppDispatch = useAppDispatch()
@@ -10,11 +11,16 @@ export function useSettingsActions() {
 
   const handleFetch = async () => {
     try {
+      const exists = await settingsApi.checkSettingsExist()
+      if (!exists) {
+        message.warning('Il y a aucun paramètre défini pour cette entreprise')
+        return false
+      }
       await dispatch(fetchSettings()).unwrap()
       return true
     } catch (error) {
-      message.error('Erreur lors du chargement des paramètres')
-      console.error('Fetch settings error:', error)
+      message.warning('Erreur lors de la vérification des paramètres')
+      console.error('Error while fetching settings', error)
       return false
     }
   }

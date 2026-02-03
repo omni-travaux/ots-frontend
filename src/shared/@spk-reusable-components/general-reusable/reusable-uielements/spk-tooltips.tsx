@@ -8,7 +8,7 @@ interface SpkTooltipsProps {
   children: React.ReactElement | ((props: OverlayTriggerRenderProps) => React.ReactNode)
   tooltipClass?: string
   trigger?: OverlayTriggerType | OverlayTriggerType[]
-  placement?: 'top' | 'bottom' | 'left' | 'right' | 'auto' //make placement optional
+  placement?: 'top' | 'bottom' | 'left' | 'right' | 'auto'
 }
 
 const SpkTooltips: React.FC<SpkTooltipsProps> = ({

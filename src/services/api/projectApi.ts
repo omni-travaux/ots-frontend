@@ -54,6 +54,13 @@ export const projectApi = {
     return response.data
   },
 
+  async updateProjectStatus(id: number, status: string): Promise<Project> {
+    const response = await apiClient.put<Project>(`/projects/${id}/status`, null, {
+      params: { status },
+    })
+    return response.data
+  },
+
   async deleteProject(id: number): Promise<void> {
     await apiClient.delete(`/projects/${id}`)
   },

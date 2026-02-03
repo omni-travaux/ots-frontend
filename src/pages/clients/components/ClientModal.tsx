@@ -89,7 +89,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
   const _handleContactImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e?.target?.files?.[0]
     if (file) {
-      const maxSize = 5 * 1024 * 1024 // 5MB
+      const maxSize = 5 * 1024 * 1024
       if (!file.type.startsWith('image/')) {
         messageApi.error('Please upload an image file')
         return
@@ -111,7 +111,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
   const handleCompanyLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e?.target?.files?.[0]
     if (file) {
-      const maxSize = 5 * 1024 * 1024 // 5MB
+      const maxSize = 5 * 1024 * 1024
       if (!file.type.startsWith('image/')) {
         messageApi.error('Please upload an image file')
         return
@@ -326,7 +326,6 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
   }, [show, form, isEditMode, editClient])
 
   useEffect(() => {
-    // Don't save drafts in edit mode
     if (isEditMode) return
 
     const formData = form.getFieldsValue(true) as ClientFormData

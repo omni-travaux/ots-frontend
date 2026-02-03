@@ -132,7 +132,6 @@ export const Overviewoptions = {
     },
     type: 'line',
     height: 365,
-    // stacked: true,
   },
   grid: {
     show: true,
@@ -199,9 +198,6 @@ export const Overviewoptions = {
     },
     labels: {
       show: false,
-      // formatter: function (y) {
-      //     return y.toFixed(0) + "";
-      // }
     },
   },
   xaxis: {
@@ -285,7 +281,6 @@ export const Visitorsoptions = {
   },
   plotOptions: {
     radar: {
-      //size: 100,
       polygons: {
         fill: {
           colors: ['var(--primary005)', 'var(--primary005)'],
@@ -309,7 +304,6 @@ export const Visitorsoptions = {
   },
 } as ApexOptions
 
-//Top Selling Products
 interface Product {
   image: string
   name: string
@@ -361,7 +355,6 @@ export const Products: Product[] = [
   },
 ]
 
-//Recent Activity
 interface Activity {
   date: string
   time: string
@@ -424,7 +417,6 @@ export const Activities: Activity[] = [
   },
 ]
 
-//Top Customers
 interface Customer {
   initials: string
   name: string
@@ -469,8 +461,6 @@ export const Customers: Customer[] = [
     colorClass: 'success',
   },
 ]
-
-// Top User Channels
 
 interface Company {
   name: string
@@ -545,7 +535,6 @@ export const Channels: Company[] = [
   },
 ]
 
-//Recent Invoices
 interface Order {
   id: string
   initials: string
@@ -627,7 +616,6 @@ export const Orders: Order[] = [
   },
 ]
 
-// Recent Transactions
 interface Avatar {
   src: string
   alt?: string

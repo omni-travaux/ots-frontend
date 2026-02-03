@@ -1,33 +1,37 @@
 import React, { Fragment } from 'react'
-import { Link } from 'react-router-dom'
 
 interface FooterProps {
   id?: number
 }
 
 const Footer: React.FC<FooterProps> = () => {
+  const currentYear = new Date().getFullYear()
+
   return (
     <Fragment>
-      {/* <!-- Footer Start --> */}
-
-      <footer className="footer mt-auto py-3 text-center">
-        <div className="container">
-          <span className="text-muted">
-            {' '}
-            Copyright © <span id="year"> 2025 </span>{' '}
-            <Link to="#!" className="text-dark fw-medium">
-              Vyzor
-            </Link>
-            . Designed with <span className="bi bi-heart-fill text-danger"></span> by{' '}
-            <Link target="_blank" to="https://spruko.com/">
-              <span className="fw-medium text-primary">Spruko</span>
-            </Link>{' '}
-            All rights reserved
-          </span>
+      <footer className="footer mt-auto py-4 border-top bg-light">
+        <div className="container-fluid">
+          <div className="row align-items-center">
+            <div className="col-md-6 text-center text-md-start">
+              <p className="text-muted mb-0">
+                <strong>OTS ERP</strong> - Enterprise Resource Planning Solution
+              </p>
+            </div>
+            <div className="col-md-6 text-center text-md-end">
+              <p className="text-muted mb-0">
+                Copyright © {currentYear} OTS ERP. All rights reserved.
+              </p>
+            </div>
+          </div>
+          <div className="row mt-3">
+            <div className="col-12 text-center">
+              <small className="text-muted">
+                Built with <span className="bi bi-heart-fill text-danger" style={{ fontSize: '0.8rem' }}></span> for better business management
+              </small>
+            </div>
+          </div>
         </div>
       </footer>
-
-      {/* <!-- Footer End --> */}
     </Fragment>
   )
 }

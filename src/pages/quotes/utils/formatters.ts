@@ -1,9 +1,8 @@
 export function formatMoney(amount: number, currency = 'MAD', currencySymbol = 'DH'): string {
-  // Use custom symbol instead of Intl for MAD
   if (currency === 'MAD') {
     return `${amount.toFixed(2)} ${currencySymbol}`
   }
-  
+
   return new Intl.NumberFormat('fr-FR', {
     style: 'currency',
     currency: currency,

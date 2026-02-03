@@ -74,7 +74,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
 
       {addCompany && (
         <Space direction="vertical" size="large" style={{ width: '100%' }}>
-          {/* Company Logo Section */}
+          {}
           {onLogoChange && (
             <Card size="small" style={{ background: '#fafafa' }}>
               <Space direction="vertical" size="small" style={{ width: '100%' }}>
@@ -114,7 +114,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             </Card>
           )}
 
-          {/* Basic Company Information */}
+          {}
           <div>
             <Divider orientation="left">
               <Space>
@@ -131,7 +131,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             </Row>
           </div>
 
-          {/* Tax & Legal Information */}
+          {}
           <div>
             <Divider orientation="left">
               <Space>
@@ -154,7 +154,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             </Row>
           </div>
 
-          {/* Banking Information */}
+          {}
           <div>
             <Divider orientation="left">
               <Space>

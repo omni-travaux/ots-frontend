@@ -14,9 +14,7 @@ const ParticleCard = () => {
     })
   }, [])
 
-  const particlesLoaded = async (_container?: Container) => {
-    /* empty */
-  }
+  const particlesLoaded = async (_container?: Container) => {}
 
   const options = useMemo<Record<string, unknown>>(
     () => ({

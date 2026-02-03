@@ -2,7 +2,6 @@ import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/tool
 import type { Quote, QuoteFilters, QuoteState, QuoteSummary } from './quote.types'
 import quoteApi from '@/services/api/quoteApi'
 
-// Helper function to convert Quote to QuoteSummary for list view
 const toQuoteSummary = (quote: Quote): QuoteSummary => ({
   id: quote.id,
   number: quote.number,
@@ -55,7 +54,6 @@ export const fetchQuoteHistory = createAsyncThunk('quotes/fetchHistory', async (
 })
 
 export const createQuote = createAsyncThunk('quotes/create', async (quoteData: Partial<Quote>) => {
-  // Transform lines from QuoteLineDto to CreateQuoteLineRequest format
   const lines = (quoteData.lines ?? []).map(line => ({
     lineOrder: line.lineOrder,
     lineType: line.lineType,
@@ -83,7 +81,6 @@ export const createQuote = createAsyncThunk('quotes/create', async (quoteData: P
 export const updateQuote = createAsyncThunk(
   'quotes/update',
   async ({ id, updates }: { id: number; updates: Partial<Quote> }) => {
-    // Transform lines if present
     const lines = updates.lines?.map(line => ({
       lineOrder: line.lineOrder,
       lineType: line.lineType,
@@ -153,7 +150,7 @@ const quoteSlice = createSlice({
       validityDate.setDate(validityDate.getDate() + 30)
 
       state.currentQuote = {
-        id: 0, // Temporary ID, will be assigned by backend
+        id: 0,
         number: 'AUTO',
         version: 1,
         clientId: action.payload.clientId ?? 0,
@@ -161,7 +158,7 @@ const quoteSlice = createSlice({
         projectId: action.payload.projectId,
         projectName: undefined,
         status: 'DRAFT',
-        validityDate: validityDate.toISOString().split('T')[0], // YYYY-MM-DD format
+        validityDate: validityDate.toISOString().split('T')[0],
         subject: '',
         lines: [],
         totals: {
@@ -192,12 +189,21 @@ const quoteSlice = createSlice({
       state.currentQuote.lines.splice(toIndex, 0, movedLine)
 
       state.currentQuote.lines.forEach((line, index) => {
-        line.lineOrder = index + 1 // lineOrder should start from 1
+        line.lineOrder = index + 1
       })
     },
 
     clearError: state => {
       state.error = null
+    },
+
+    clearQuoteHistory: state => {
+      state.quoteHistory = []
+    },
+
+    clearCurrentQuote: state => {
+      state.currentQuote = null
+      state.quoteHistory = []
     },
   },
 
@@ -219,6 +225,7 @@ const quoteSlice = createSlice({
     builder.addCase(fetchQuoteById.pending, state => {
       state.loading = true
       state.error = null
+      state.quoteHistory = []
     })
     builder.addCase(fetchQuoteById.fulfilled, (state: QuoteState, action) => {
       state.loading = false
@@ -304,6 +311,8 @@ export const {
   updateCurrentQuoteField,
   reorderLines,
   clearError,
+  clearQuoteHistory,
+  clearCurrentQuote,
 } = quoteSlice.actions
 
 export const quoteReducer = quoteSlice.reducer

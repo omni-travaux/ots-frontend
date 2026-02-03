@@ -38,7 +38,6 @@ const DevisHistoryDrawer: React.FC<DevisHistoryDrawerProps> = ({
   history,
   devisNumber,
 }) => {
-  // Determine action type from status change
   const getActionFromEntry = (entry: QuoteHistory): HistoryActionValue => {
     if (!entry.oldStatus && entry.newStatus === 'DRAFT') return 'creation'
     if (entry.newStatus === 'ACCEPTED') return 'acceptance'

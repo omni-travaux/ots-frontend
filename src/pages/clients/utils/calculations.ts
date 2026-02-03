@@ -1,13 +1,6 @@
-/**
- * Calculation utilities for Client module
- */
-
 import type { Client } from '@redux/features/client'
 import { isCompleteClient } from './validators'
 
-/**
- * Calculate total number of clients by type (based on whether they have a company)
- */
 export function calculateClientsByType(clients: Client[]): {
   withCompany: number
   individual: number
@@ -30,16 +23,10 @@ export function calculateClientsByType(clients: Client[]): {
   return stats
 }
 
-/**
- * Calculate clients with complete information
- */
 export function calculateCompleteClients(clients: Client[]): number {
   return clients.filter(client => isCompleteClient(client)).length
 }
 
-/**
- * Calculate clients created in period
- */
 export function calculateClientsInPeriod(
   clients: Client[],
   startDate: Date,

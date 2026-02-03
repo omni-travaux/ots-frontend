@@ -69,7 +69,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
 
   return (
     <Fragment>
-      {/* <!-- Start Switcher --> */}
+      {}
       <TabContainer defaultActiveKey={0}>
         <Offcanvas
           className="offcanvas-end"
@@ -1284,7 +1284,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
           </OffcanvasBody>
         </Offcanvas>
       </TabContainer>
-      {/* <!-- End Switcher --> */}
+      {}
     </Fragment>
   )
 }

@@ -51,10 +51,6 @@ const StateProperty: React.FC<{
   </Card>
 )
 
-/**
- * Visual demonstration showing which InitialState properties
- * are actively connected to Ant Design theme
- */
 export const StateIntegrationDemo: React.FC = () => {
   const [stateValues, setStateValues] = useState({
     colorPrimaryRgb: '',

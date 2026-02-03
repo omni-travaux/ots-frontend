@@ -50,10 +50,34 @@ export interface UpdateProject extends Partial<ProjectRequest> {
   id: number
 }
 
+export interface UpdateProjectStatusParams {
+  id: number
+  status: ProjectStatus
+}
+
 export interface FetchProjectsParams {
   page?: number
   size?: number
   clientId?: number
   status?: ProjectStatus
   search?: string
+}
+
+export function validateProjectStatusTransition(
+  currentStatus: ProjectStatus,
+  newStatus: ProjectStatus
+): void {
+  const validTransitions: Record<ProjectStatus, Set<ProjectStatus>> = {
+    DRAFT: new Set([ProjectStatus.IN_PROGRESS, ProjectStatus.CANCELLED]),
+    IN_PROGRESS: new Set([ProjectStatus.COMPLETED, ProjectStatus.ON_HOLD, ProjectStatus.CANCELLED]),
+    ON_HOLD: new Set([ProjectStatus.IN_PROGRESS, ProjectStatus.CANCELLED]),
+    COMPLETED: new Set(),
+    CANCELLED: new Set(),
+  }
+
+  const allowedStatuses = validTransitions[currentStatus] ?? new Set()
+
+  if (!allowedStatuses.has(newStatus)) {
+    throw new Error(`Invalid status transition from ${currentStatus} to ${newStatus}`)
+  }
 }

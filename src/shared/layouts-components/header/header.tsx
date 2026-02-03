@@ -36,8 +36,6 @@ import Switcher from '../switcher/switcher'
 const Header = () => {
   const [variable, _setVariable] = useState(getState())
 
-  // MenuClose Function
-
   function menuClose() {
     const theme = getState()
 
@@ -70,14 +68,12 @@ const Header = () => {
         const navStyle = theme.dataNavStyle
         switch (verticalStyle) {
           case 'closed':
-            // Toggle between open/close state for "closed" vertical style
             setState({
               dataNavStyle: '',
               toggled: theme.toggled === 'close-menu-close' ? '' : 'close-menu-close',
             })
             break
           case 'overlay':
-            // Handle icon-overlay state with window width check
             setState({
               dataNavStyle: '',
               toggled: theme.toggled === 'icon-overlay-close' ? '' : 'icon-overlay-close',
@@ -92,19 +88,16 @@ const Header = () => {
             }
             break
           case 'icontext':
-            // Handle icon-text state
             setState({
               dataNavStyle: '',
               toggled: theme.toggled === 'icon-text-close' ? '' : 'icon-text-close',
             })
             break
           case 'doublemenu':
-            // Handle double menu state
             setState({ dataNavStyle: '' })
             if (theme.toggled === 'double-menu-open') {
               setState({ toggled: 'double-menu-close' })
             } else {
-              // Toggle the active double menu item
               const sidemenu = Query('.side-menu__item.active')
               if (sidemenu) {
                 setState({ toggled: 'double-menu-open' })
@@ -117,7 +110,6 @@ const Header = () => {
             }
             break
           case 'detached':
-            // Handle detached menu state
             setState({
               toggled: theme.toggled === 'detached-close' ? '' : 'detached-close',
               iconOverlay: '',
@@ -153,7 +145,6 @@ const Header = () => {
         }
       }
     } else {
-      // For mobile view (screen width < 992px)
       if (theme.toggled === 'close') {
         setState({ toggled: 'open' })
 
@@ -185,7 +176,6 @@ const Header = () => {
       }
     }
   }
-  //  Switcher Offcanvas
 
   const [show, setShow] = useState(false)
   const handleClose = () => {
@@ -194,8 +184,6 @@ const Header = () => {
   const handleShow = () => {
     setShow(true)
   }
-
-  // Fullscreen Function
 
   const [isFullscreen, setIsFullscreen] = useState(false)
 
@@ -215,8 +203,6 @@ const Header = () => {
       document.removeEventListener('fullscreenchange', fullscreenChangeHandler)
     }
   }, [])
-
-  // Theme Toggle Function
 
   const toggleTheme = () => {
     const currentTheme = getState()
@@ -256,7 +242,6 @@ const Header = () => {
       localStorage.removeItem('gray')
     }
   }
-  //*** Notifications ***//
 
   interface Notification {
     id: number
@@ -340,8 +325,6 @@ const Header = () => {
     input.value = String(unit + 1)
   }
 
-  //Search Functionality
-
   const searchRef = useRef<HTMLInputElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
 
@@ -386,7 +369,6 @@ const Header = () => {
       const target = event.target
       if (!searchResultRef.current) return
 
-      // Ensure target is a DOM Node before calling .contains
       if (!(target instanceof Node) || !searchResultRef.current.contains(target)) {
         searchResultRef.current.classList.add('d-none')
       }
@@ -453,7 +435,6 @@ const Header = () => {
     setNavData(allElement2)
   }
 
-  //Responsive Search
   const [show1, setShow1] = useState(false)
   const handleClose1 = () => {
     setShow1(false)
@@ -461,8 +442,6 @@ const Header = () => {
   const handleShow1 = () => {
     setShow1(true)
   }
-
-  //Languages
 
   interface Language {
     name: string
@@ -483,7 +462,6 @@ const Header = () => {
     const navbar = document?.querySelector('.app-header')
     const navbar1 = document?.querySelector('.app-sidebar')
     const sticky = navbar?.clientHeight ?? 0
-    // const sticky1 = navbar1.clientHeight;
 
     function stickyFn() {
       if (window.pageYOffset >= sticky) {
@@ -498,7 +476,6 @@ const Header = () => {
     window.addEventListener('scroll', stickyFn)
     window.addEventListener('DOMContentLoaded', stickyFn)
 
-    // Cleanup event listeners when the component unmounts
     return () => {
       window.removeEventListener('scroll', stickyFn)
       window.removeEventListener('DOMContentLoaded', stickyFn)
@@ -508,15 +485,15 @@ const Header = () => {
   return (
     <div>
       <header className="app-header sticky" id="header">
-        {/* <!-- Start::main-header-container --> */}
+        {}
 
         <div className="main-header-container container-fluid">
           {variable.toggled === 'open' && <div ref={overlayRef} id="responsive-overlay"></div>}
 
-          {/* <!-- Start::header-content-left --> */}
+          {}
 
           <div className="header-content-left">
-            {/* <!-- Start::header-element --> */}
+            {}
 
             <div className="header-element">
               <div className="horizontal-logo">
@@ -529,9 +506,9 @@ const Header = () => {
               </div>
             </div>
 
-            {/* <!-- End::header-element --> */}
+            {}
 
-            {/* <!-- Start::header-element --> */}
+            {}
 
             <div className="header-element mx-lg-0 mx-2">
               <Link
@@ -545,19 +522,18 @@ const Header = () => {
               </Link>
             </div>
 
-            {/* <!-- End::header-element --> */}
+            {}
 
             <div
               ref={containerRef}
               className="header-element header-search d-md-block d-none my-auto auto-complete-search"
             >
-              {/* <!-- Start::header-link --> */}
+              {}
 
               <div className="autoComplete_wrapper">
                 <input
                   type="text"
                   className="header-search-bar form-control"
-                  // onClick={() => {}}
                   ref={searchRef}
                   defaultValue={InputValue}
                   onChange={ele => {
@@ -905,7 +881,7 @@ const Header = () => {
               align={'end'}
               autoClose="outside"
             >
-              {/* <!-- Start::header-link|dropdown-toggle --> */}
+              {}
 
               <DropdownToggle
                 as="a"
@@ -971,9 +947,9 @@ const Header = () => {
                 </span>
               </DropdownToggle>
 
-              {/* <!-- End::header-link|dropdown-toggle --> */}
+              {}
 
-              {/* <!-- Start::main-header-dropdown --> */}
+              {}
 
               <DropdownMenu
                 className="main-header-dropdown dropdown-menu-end"
@@ -1090,18 +1066,18 @@ const Header = () => {
                 )}
               </DropdownMenu>
 
-              {/* <!-- End::main-header-dropdown --> */}
+              {}
             </Dropdown>
 
-            {/* <!-- End::header-element --> */}
+            {}
 
-            {/* <!-- Start::header-element --> */}
+            {}
 
             <Dropdown
               className="header-element notifications-dropdown d-xl-block d-none dropdown"
               autoClose="outside"
             >
-              {/* <!-- Start::header-link|dropdown-toggle --> */}
+              {}
 
               <Dropdown.Toggle
                 as="a"
@@ -1142,9 +1118,9 @@ const Header = () => {
                 <span className="header-icon-pulse bg-secondary rounded pulse pulse-secondary"></span>
               </Dropdown.Toggle>
 
-              {/* <!-- End::header-link|dropdown-toggle --> */}
+              {}
 
-              {/* <!-- Start::main-header-dropdown --> */}
+              {}
 
               <Dropdown.Menu
                 className="main-header-dropdown dropdown-menu dropdown-menu-end"
@@ -1281,15 +1257,15 @@ const Header = () => {
                 </div>
               </Dropdown.Menu>
 
-              {/* <!-- End::main-header-dropdown --> */}
+              {}
             </Dropdown>
 
-            {/* <!-- End::header-element --> */}
+            {}
 
-            {/* <!-- Start::header-element --> */}
+            {}
 
             <li className="header-element header-fullscreen">
-              {/* <!-- Start::header-link --> */}
+              {}
 
               <Link to="#!" className="header-link" onClick={toggleFullscreen}>
                 {isFullscreen ? (
@@ -1383,15 +1359,15 @@ const Header = () => {
                 )}
               </Link>
 
-              {/* <!-- End::header-link --> */}
+              {}
             </li>
 
-            {/* <!-- End::header-element --> */}
+            {}
 
-            {/* <!-- Start::header-element --> */}
+            {}
 
             <Dropdown className="header-element dropdown">
-              {/* <!-- Start::header-link|dropdown-toggle --> */}
+              {}
 
               <Dropdown.Toggle
                 as="a"
@@ -1407,7 +1383,7 @@ const Header = () => {
                 </div>
               </Dropdown.Toggle>
 
-              {/* <!-- End::header-link|dropdown-toggle --> */}
+              {}
 
               <Dropdown.Menu
                 className="main-header-dropdown dropdown-menu pt-0 overflow-hidden header-profile-dropdown dropdown-menu-end"
@@ -1482,12 +1458,12 @@ const Header = () => {
               </Dropdown.Menu>
             </Dropdown>
 
-            {/* <!-- End::header-element --> */}
+            {}
 
-            {/* <!-- Start::header-element --> */}
+            {}
 
             <li className="header-element">
-              {/* <!-- Start::header-link|switcher-icon --> */}
+              {}
 
               <Link
                 to="#!"
@@ -1528,16 +1504,16 @@ const Header = () => {
               </Link>
               <Switcher show={show} handleClose={handleClose} />
 
-              {/* <!-- End::header-link|switcher-icon --> */}
+              {}
             </li>
 
-            {/* <!-- End::header-element --> */}
+            {}
           </ul>
 
-          {/* <!-- End::header-content-right --> */}
+          {}
         </div>
 
-        {/* <!-- End::main-header-container --> */}
+        {}
       </header>
       <Modal
         show={show1}
@@ -1547,7 +1523,7 @@ const Header = () => {
         tabIndex={-1}
         aria-labelledby="header-responsive-search"
       >
-        {/* <div className="modal-content"> */}
+        {}
         <Modal.Body>
           <div className="input-group">
             <Form.Control
@@ -1562,7 +1538,7 @@ const Header = () => {
             </SpkButton>
           </div>
         </Modal.Body>
-        {/* </div> */}
+        {}
       </Modal>
     </div>
   )

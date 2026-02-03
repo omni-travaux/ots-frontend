@@ -2,7 +2,6 @@ import React from 'react'
 import DatePicker from 'react-datepicker'
 import type { Locale } from 'date-fns'
 
-// Base props without onChange and selectsRange (we'll handle them separately due to discriminated union)
 interface SpkDatepickrBaseProps {
   selected?: Date | null
   dateFormat?: string | string[]
@@ -28,7 +27,6 @@ interface SpkDatepickrBaseProps {
   showWeekNumbers?: boolean
 }
 
-// Discriminated union for selectsRange scenarios
 type SpkDatepickrProps = SpkDatepickrBaseProps &
   (
     | {
@@ -102,7 +100,6 @@ const SpkDatepickr: React.FC<SpkDatepickrProps> = props => {
     ...restProps,
   }
 
-  // Conditionally render based on selectsRange
   if (selectsRange === true) {
     return (
       <DatePicker

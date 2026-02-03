@@ -35,7 +35,6 @@ const DevisEditPage: React.FC = () => {
     try {
       if (!id) return
 
-      
       await dispatch(updateQuote({ id: Number(id), updates: values })).unwrap()
       message.success('Devis modifié avec succès')
       void navigate('/devis')

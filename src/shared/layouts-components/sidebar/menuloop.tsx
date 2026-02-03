@@ -26,7 +26,7 @@ const Menuloop: React.FC<Props> = ({
   HoverToggleInnerMenuFn,
 }) => {
   const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault() // Prevents the default anchor behavior navigation;
+    event.preventDefault()
   }
 
   const [switcherState, setSwitcherState] = useState<SwitcherState>(getState())
@@ -37,7 +37,7 @@ const Menuloop: React.FC<Props> = ({
 
     return () => {
       subscription.unsubscribe()
-    } // Clean up the subscription
+    }
   }, [])
 
   const children = MenuItems?.children ?? []

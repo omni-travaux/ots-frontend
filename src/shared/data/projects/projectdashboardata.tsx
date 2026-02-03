@@ -118,7 +118,6 @@ export const dashboardCards: DashboardCard[] = [
   },
 ]
 
-//Projects Overview
 export const ProjectSeries = [
   {
     type: 'bar',
@@ -449,7 +448,6 @@ export const ProjectOptions = {
   },
 }
 
-// Task Activity
 export const TaskSeries = [44, 55, 67, 83]
 
 export const TaskOptions = {
@@ -531,7 +529,6 @@ export const TaskList: TaskItem[] = [
   },
 ]
 
-// Recent Activity
 interface UpdateItem {
   avatar: string
   name: string
@@ -595,7 +592,6 @@ export const Recentupdates: UpdateItem[] = [
   },
 ]
 
-//Urgent Tasks
 interface UrgentTask {
   id: string
   title: string
@@ -662,7 +658,6 @@ export const UrgentTasks: UrgentTask[] = [
   },
 ]
 
-//Recent Transactions
 interface Transaction {
   name: string
   avatarColor: string
@@ -722,7 +717,6 @@ export const Transactions: Transaction[] = [
   },
 ]
 
-//Projects Summary
 interface Project {
   id: string
   name: string

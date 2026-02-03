@@ -1,5 +1,5 @@
 {
-  "name": "vyzor",
+  "name": "ots",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -47,6 +47,7 @@
     "rxjs": "^7.8.2",
     "sass": "^1.94.2",
     "simplebar-react": "^3.3.1",
+    "strip-comments": "^2.0.1",
     "sweetalert2": "^11.26.3",
     "tsparticles": "^3.8.1"
   },

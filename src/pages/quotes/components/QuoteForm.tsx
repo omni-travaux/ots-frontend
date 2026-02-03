@@ -49,7 +49,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Quote, QuoteLine } from '@redux/features/quote'
-import type { LineTypeValue } from '@redux/features/quote/quote.enums'
+import type { LineTypeValue, ComplexityLevel } from '@redux/features/quote/quote.enums'
 import { getLineTypeLabel, getLineTypeColor } from '@redux/features/quote'
 import { formatMoney, calculateQuoteTotals } from '../utils'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
@@ -65,10 +65,8 @@ interface QuoteFormProps {
   loading?: boolean
 }
 
-// Context to pass drag listeners to the drag handle cell
 const DragHandleContext = React.createContext<SyntheticListenerMap | null>(null)
 
-// Drag handle component that uses the context listeners
 const DragHandle: React.FC = () => {
   const listeners = React.use(DragHandleContext)
   return (
@@ -86,14 +84,12 @@ const DragHandle: React.FC = () => {
   )
 }
 
-// SortableRow component for drag-and-drop table rows
-const SortableRow: React.FC<{
+interface SortableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
   id: string
   children: React.ReactNode
-  style?: React.CSSProperties
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any
-}> = ({ id, children, style: externalStyle, ...props }) => {
+}
+
+const SortableRow: React.FC<SortableRowProps> = ({ id, children, style: externalStyle, ...props }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   })
@@ -125,12 +121,10 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
     devis?.projectId ? 'project' : 'client'
   )
 
-  // Get clients and projects from Redux
   const clients = useSelector((state: RootState) => state.clients?.data ?? [])
   const projects = useSelector((state: RootState) => state.projects?.data ?? [])
   const settings = useSelector((state: RootState) => state.settings.data)
 
-  // Get currency and symbol from settings
   const currency = settings?.tax?.currency ?? 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
   const defaultVat = settings?.tax?.defaultVat ?? 20
@@ -138,7 +132,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8, // Require 8px of movement before activating
+        distance: 8,
       },
     }),
     useSensor(KeyboardSensor, {
@@ -156,15 +150,18 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         validityDate: devis.validityDate ? dayjs(devis.validityDate) : null,
         workLocation: devis.workLocation?.address,
         executionDelay: devis.execution?.delayDays,
+        estimatedHours: devis.execution?.estimatedHours,
+        complexity: devis.execution?.complexity,
         specificConditions: devis.specificConditions,
         internalNotes: devis.internalNotes,
       })
-      // Set quote type based on whether projectId exists
+
       setQuoteType(devis.projectId ? 'project' : 'client')
-      // Ensure all lines have IDs for drag-and-drop
+
       const linesWithIds = devis.lines.map((line, idx) => ({
         ...line,
         id: line.id ?? Date.now() + idx,
+        lineOrder: line.lineOrder ?? idx,
       }))
       setLines(linesWithIds)
     }
@@ -180,10 +177,9 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       if (oldIndex !== -1 && newIndex !== -1) {
         const newLines = arrayMove([...lines], oldIndex, newIndex)
 
-        // Update ordre for all lines with immutable approach
         const updatedLines = newLines.map((line, idx) => ({
           ...line,
-          order: idx,
+          lineOrder: idx,
         }))
 
         setLines(updatedLines)
@@ -207,13 +203,23 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       quantite: parseFloat(line.product.quantity),
       unite: line.product.unitLabel,
       prix_unitaire: parseFloat(line.product.unitPrice),
-      remise: parseFloat(line.product.discountRate || '0'),
+      remise: parseFloat(line.product.discountRate ?? '0'),
+      section: line.metadata?.section ?? undefined,
+      uniteOeuvre: line.metadata?.uniteOeuvre ?? undefined,
+      tempsEstime: line.metadata?.tempsEstime ?? undefined,
+      coefficient: line.metadata?.coefficient ? parseFloat(line.metadata.coefficient) : undefined,
     })
     setShowLineDrawer(true)
   }
 
   const handleDeleteLine = (id?: number) => {
-    setLines(lines.filter(line => line.id !== id))
+    const filteredLines = lines.filter(line => line.id !== id)
+
+    const reorderedLines = filteredLines.map((line, idx) => ({
+      ...line,
+      lineOrder: idx,
+    }))
+    setLines(reorderedLines)
     message.success('Ligne supprimée')
   }
 
@@ -227,19 +233,32 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         unite: string
         prix_unitaire: number
         remise: number
+        section?: string
+        uniteOeuvre?: string
+        tempsEstime?: number
+        coefficient?: number
       }
       const unitPrice = values.prix_unitaire ?? 0
       const quantity = values.quantite ?? 1
       const discountRate = values.remise ?? 0
 
-      // Calculate line total
       const subtotal = unitPrice * quantity
       const discountAmount = (subtotal * discountRate) / 100
       const lineTotal = subtotal - discountAmount
 
+      const metadata =
+        values.section || values.uniteOeuvre || values.tempsEstime || values.coefficient
+          ? {
+              section: values.section ?? null,
+              uniteOeuvre: values.uniteOeuvre ?? null,
+              tempsEstime: values.tempsEstime ?? null,
+              coefficient: values.coefficient?.toString() ?? null,
+            }
+          : null
+
       const newLine: QuoteLine = {
         id: editingLine?.id ?? Date.now(),
-        lineOrder: editingLine?.lineOrder ?? lines.length + 1,
+        lineOrder: editingLine?.lineOrder ?? lines.length,
         lineType: (values.lineType?.toUpperCase() || 'PRODUCT') as LineTypeValue,
         product: {
           designation: values.designation ?? '',
@@ -251,13 +270,20 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           discountAmount: discountAmount > 0 ? discountAmount.toString() : null,
         },
         lineTotal: lineTotal.toFixed(2),
+        metadata,
       }
 
       if (editingLine) {
         setLines(lines.map(line => (line.id === editingLine.id ? newLine : line)))
         message.success('Ligne modifiée')
       } else {
-        setLines([...lines, newLine])
+        const updatedLines = [...lines, newLine]
+
+        const finalLines = updatedLines.map((line, idx) => ({
+          ...line,
+          lineOrder: idx,
+        }))
+        setLines(finalLines)
         message.success('Ligne ajoutée')
       }
 
@@ -286,7 +312,6 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         internalNotes?: string
       }
 
-      // Transform form data to match API format
       const quoteData: Partial<Quote> = {
         clientId: quoteType === 'client' ? values.clientId : undefined,
         projectId: quoteType === 'project' ? values.projectId : undefined,
@@ -294,11 +319,14 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         description: values.description,
         validityDate: values.validityDate?.format('YYYY-MM-DD') ?? '',
         lines: lines,
-        execution: values.executionDelay
-          ? {
-              delayDays: values.executionDelay,
-            }
-          : undefined,
+        execution:
+          values.executionDelay || values.estimatedHours || values.complexity
+            ? {
+                delayDays: values.executionDelay,
+                estimatedHours: values.estimatedHours as number | null | undefined,
+                complexity: values.complexity as ComplexityLevel | null | undefined,
+              }
+            : undefined,
         workLocation: values.workLocation
           ? {
               address: values.workLocation,
@@ -350,7 +378,8 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       key: 'unit_price',
       width: 120,
       align: 'right' as const,
-      render: (_: unknown, record: QuoteLine) => formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
+      render: (_: unknown, record: QuoteLine) =>
+        formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
     },
     {
       title: 'Remise',
@@ -405,8 +434,8 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 <Radio.Group
                   value={quoteType}
                   onChange={e => {
-                    setQuoteType(e.target.value)
-                    // Clear the opposite field when switching
+                    setQuoteType(e.target.value as 'client' | 'project')
+
                     if (e.target.value === 'client') {
                       form.setFieldValue('projectId', undefined)
                     } else {
@@ -436,9 +465,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                     placeholder="Sélectionnez un client"
                     showSearch
                     filterOption={(input, option) =>
-                      (option?.label?.toString().toLowerCase() ?? '').includes(
-                        input.toLowerCase()
-                      )
+                      (option?.label?.toString().toLowerCase() ?? '').includes(input.toLowerCase())
                     }
                     options={clients.map(client => ({
                       value: client.id,
@@ -464,9 +491,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                       }
                     }}
                     filterOption={(input, option) =>
-                      (option?.label?.toString().toLowerCase() ?? '').includes(
-                        input.toLowerCase()
-                      )
+                      (option?.label?.toString().toLowerCase() ?? '').includes(input.toLowerCase())
                     }
                     options={projects.map(project => ({
                       value: project.id,
@@ -500,12 +525,26 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 <TextArea rows={3} placeholder="Description détaillée du devis" />
               </Form.Item>
             </Col>
-            <Col xs={24} md={12}>
+            <Col xs={24} md={8}>
               <Form.Item name="executionDelay" label="Délai d'Exécution (jours)">
                 <InputNumber min={1} style={{ width: '100%' }} placeholder="15" />
               </Form.Item>
             </Col>
-            <Col xs={24} md={12}>
+            <Col xs={24} md={8}>
+              <Form.Item name="estimatedHours" label="Heures Estimées">
+                <InputNumber min={0} style={{ width: '100%' }} placeholder="40" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={8}>
+              <Form.Item name="complexity" label="Complexité">
+                <Select placeholder="Sélectionner" allowClear>
+                  <Select.Option value="SIMPLE">Simple</Select.Option>
+                  <Select.Option value="MEDIUM">Moyen</Select.Option>
+                  <Select.Option value="COMPLEX">Complexe</Select.Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col xs={24}>
               <Form.Item name="workLocation" label="Lieu des Travaux">
                 <Input placeholder="Adresse du chantier" />
               </Form.Item>
@@ -540,11 +579,9 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 locale={{ emptyText: 'Aucune ligne ajoutée' }}
                 components={{
                   body: {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    row: (props: any) => {
-                      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-                      const rowKey = props['data-row-key'] as string
-                      return <SortableRow id={rowKey} {...props} />
+                    row: (props: SortableRowProps & { 'data-row-key': string }) => {
+                      const rowKey = props['data-row-key']
+                      return <SortableRow {...props} id={rowKey} />
                     },
                   },
                 }}
@@ -558,7 +595,9 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
               <Space direction="vertical" style={{ width: '100%' }} size="small">
                 <Row justify="space-between">
                   <Text>Total HT:</Text>
-                  <Text strong>{formatMoney(parseFloat(totals.totalHt), currency, currencySymbol)}</Text>
+                  <Text strong>
+                    {formatMoney(parseFloat(totals.totalHt), currency, currencySymbol)}
+                  </Text>
                 </Row>
                 <Row justify="space-between">
                   <Text>TVA ({defaultVat}%):</Text>
@@ -615,7 +654,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         </Card>
       </Form>
 
-      {/* Line Editor Drawer */}
+      {}
       <Drawer
         title={editingLine ? 'Modifier la Ligne' : 'Ajouter une Ligne'}
         width={600}
@@ -719,6 +758,29 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
               <Select.Option value={14}>14%</Select.Option>
               <Select.Option value={20}>20%</Select.Option>
             </Select>
+          </Form.Item>
+
+          <Divider orientation="left">Métadonnées (Optionnel)</Divider>
+
+          <Form.Item name="section" label="Section">
+            <Input placeholder="Section ou catégorie" />
+          </Form.Item>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="uniteOeuvre" label="Unité d'Oeuvre">
+                <Input placeholder="ex: ml, m2, forfait" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="coefficient" label="Coefficient">
+                <InputNumber min={0} step={0.01} style={{ width: '100%' }} placeholder="1.00" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item name="tempsEstime" label="Temps Estimé (heures)">
+            <InputNumber min={0} step={0.5} style={{ width: '100%' }} placeholder="0" />
           </Form.Item>
         </Form>
       </Drawer>

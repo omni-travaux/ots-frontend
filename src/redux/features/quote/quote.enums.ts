@@ -224,6 +224,7 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<QuoteStatusValue, QuoteStatusVal
     QuoteStatus.PENDING,
     QuoteStatus.ACCEPTED,
     QuoteStatus.REJECTED,
+    QuoteStatus.EXPIRED,
     QuoteStatus.CANCELLED,
   ],
   [QuoteStatus.PENDING]: [
@@ -232,11 +233,11 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<QuoteStatusValue, QuoteStatusVal
     QuoteStatus.EXPIRED,
     QuoteStatus.CANCELLED,
   ],
-  [QuoteStatus.ACCEPTED]: [QuoteStatus.CANCELLED],
-  [QuoteStatus.REJECTED]: [],
-  [QuoteStatus.EXPIRED]: [QuoteStatus.SENT],
-  [QuoteStatus.CANCELLED]: [],
-  [QuoteStatus.INVOICED]: [],
+  [QuoteStatus.ACCEPTED]: [QuoteStatus.INVOICED, QuoteStatus.CANCELLED],
+  [QuoteStatus.REJECTED]: [QuoteStatus.DRAFT, QuoteStatus.ARCHIVED],
+  [QuoteStatus.EXPIRED]: [QuoteStatus.DRAFT, QuoteStatus.ARCHIVED],
+  [QuoteStatus.CANCELLED]: [QuoteStatus.DRAFT, QuoteStatus.ARCHIVED],
+  [QuoteStatus.INVOICED]: [QuoteStatus.ARCHIVED],
   [QuoteStatus.ARCHIVED]: [],
 }
 

@@ -64,7 +64,6 @@ export const clientBasicFields: FormFieldConfig[] = [
   },
 ]
 
-// Step 2: Company Information (Optional - required fields when enabled)
 export const companyInfoFields: FormFieldConfig[] = [
   {
     name: 'companyName',

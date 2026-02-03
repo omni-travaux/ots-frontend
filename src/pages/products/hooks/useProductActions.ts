@@ -1,7 +1,3 @@
-/**
- * Custom hook for product actions
- */
-
 import { useNavigate } from 'react-router-dom'
 import { message } from 'antd'
 import { useAppDispatch } from '@redux/store'

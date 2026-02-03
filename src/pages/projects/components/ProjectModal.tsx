@@ -293,7 +293,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
           </Row>
         </Card>
 
-        {/* 2. FINANCIALS & TIME CARD */}
+        {}
         <Card
           type="inner"
           title={

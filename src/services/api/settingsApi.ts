@@ -37,9 +37,9 @@ export const settingsApi = {
     return response.data
   },
 
-  async getLogoUrl(logoPath: string): Promise<string | null> {
+  async getLogoUrl(): Promise<string | null> {
     try {
-      const response = await apiClient.get<{ url: string }>(`/settings/logo/${logoPath}`)
+      const response = await apiClient.get<{ url: string }>('/settings/logo')
       return response.data.url
     } catch {
       return null

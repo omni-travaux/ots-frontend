@@ -7,37 +7,6 @@ interface ResizableTableTitleProps extends React.HTMLAttributes<HTMLElement> {
   width?: number
 }
 
-/**
- * Reusable component for resizable table column headers.
- * Works with Ant Design Table component.
- *
- * @example
- * ```tsx
- * // In your table columns definition:
- * const columns = [
- *   {
- *     title: 'Name',
- *     dataIndex: 'name',
- *     width: columnWidths.name,
- *     onHeaderCell: () => ({
- *       width: columnWidths.name,
- *       onResize: handleResize('name'),
- *     }),
- *   },
- * ]
- *
- * // In your Table component:
- * <Table
- *   columns={columns}
- *   dataSource={data}
- *   components={{
- *     header: {
- *       cell: ResizableTableTitle,
- *     },
- *   }}
- * />
- * ```
- */
 const ResizableTableTitle: React.FC<ResizableTableTitleProps> = props => {
   const { onResize, width, ...restProps } = props
 

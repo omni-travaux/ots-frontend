@@ -26,10 +26,6 @@ export interface Address {
   city: string
   postalCode?: string
   country: string
-  coordinates?: {
-    lat: number
-    lng: number
-  }
 }
 
 export interface BankingInfo {
@@ -40,6 +36,8 @@ export interface BankingInfo {
 }
 
 export interface LegalIdentifiers {
+  ice: string
+  rc: string
   taxId?: string
   patent?: string
   socialSecurity?: string

@@ -34,6 +34,7 @@ import { ResizableTableTitle } from '@shared/@spk-reusable-components/general-re
 import { QuoteHistoryDrawer, QuoteActions } from './components'
 import {
   fetchQuotes,
+  fetchQuoteHistory,
   getQuoteStatusLabel,
   getQuoteStatusColor,
   type QuoteSummary,
@@ -61,7 +62,6 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
   const totalElements = quotesState.items?.length || 0
   const currentPage = 0
 
-  
   const currency = settings?.tax?.currency ?? 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
 
@@ -102,19 +102,26 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
 
   const handleShowHistory = (devis: QuoteSummary) => {
     setSelectedQuote(devis)
+    void dispatch(fetchQuoteHistory(devis.id))
     setShowHistoryDrawer(true)
   }
 
   const handleApplyFilters = () => {
-    // Clean up empty filter values
-    const cleanFilters = Object.entries(localFilters).reduce((acc, [key, value]) => {
-      if (value !== undefined && value !== null && value !== '' && 
-          !(Array.isArray(value) && value.length === 0)) {
-        acc[key] = value
-      }
-      return acc
-    }, {} as Record<string, any>)
-    
+    const cleanFilters = Object.entries(localFilters).reduce(
+      (acc, [key, value]) => {
+        if (
+          value !== undefined &&
+          value !== null &&
+          value !== '' &&
+          !(Array.isArray(value) && value.length === 0)
+        ) {
+          acc[key] = value
+        }
+        return acc
+      },
+      {} as Record<string, string | number | boolean | string[]>
+    )
+
     void dispatch(fetchQuotes({ filters: cleanFilters, page: 0, limit: 20 }))
     message.success('Filtres appliqués')
     setShowFilters(false)
@@ -258,10 +265,12 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
               size="small"
             />
           </Tooltip>
-          <QuoteActions 
-            quote={record} 
-            compact 
-            onSuccess={() => void dispatch(fetchQuotes({ filters: {}, page: currentPage, limit: 20 }))}
+          <QuoteActions
+            quote={record}
+            compact
+            onSuccess={() =>
+              void dispatch(fetchQuotes({ filters: {}, page: currentPage, limit: 20 }))
+            }
           />
         </Space>
       ),
@@ -396,7 +405,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
             },
           }}
           pagination={{
-            current: currentPage + 1, 
+            current: currentPage + 1,
             pageSize: 20,
             total: totalElements,
             showSizeChanger: true,

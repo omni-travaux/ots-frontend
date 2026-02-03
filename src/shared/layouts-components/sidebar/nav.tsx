@@ -23,7 +23,7 @@ export const MENUITEMS: MenuItem[] = [
   },
   {
     title: 'Dashboard',
-    icon: Svgicons.Dashboardicon, // Main overview
+    icon: Svgicons.Dashboardicon,
     type: 'link',
     path: `${import.meta.env.BASE_URL}dashboard`,
     active: true,
@@ -32,7 +32,7 @@ export const MENUITEMS: MenuItem[] = [
   },
 
   {
-    menutitle: 'CŒUR DE MÉTIER', // "Core Business" - where the daily work happens
+    menutitle: 'CŒUR DE MÉTIER',
   },
   {
     title: 'General',
@@ -44,16 +44,16 @@ export const MENUITEMS: MenuItem[] = [
     children: [
       {
         title: 'Projects',
-        icon: Svgicons.Projectsicon, // A folder or hard-hat icon
+        icon: Svgicons.Projectsicon,
         type: 'link',
-        path: `${import.meta.env.BASE_URL}projects`, // Direct link to the project list
+        path: `${import.meta.env.BASE_URL}projects`,
         active: false,
         selected: false,
         dirchange: false,
       },
       {
         title: 'Facturation',
-        icon: Svgicons.Invoiceicon, // An invoice or document icon
+        icon: Svgicons.Invoiceicon,
         type: 'sub',
         active: false,
         selected: false,
@@ -87,7 +87,7 @@ export const MENUITEMS: MenuItem[] = [
       },
       {
         title: 'Répertoire',
-        icon: Svgicons.Hrmicon, // An address book icon
+        icon: Svgicons.Hrmicon,
         type: 'sub',
         active: false,
         selected: false,
@@ -113,7 +113,7 @@ export const MENUITEMS: MenuItem[] = [
       },
       {
         title: 'Catalogue',
-        icon: Svgicons.Ecommerceicon, // A wrench or toolbox icon
+        icon: Svgicons.Ecommerceicon,
         type: 'link',
         path: `${import.meta.env.BASE_URL}produits`,
         active: false,
@@ -127,7 +127,7 @@ export const MENUITEMS: MenuItem[] = [
   },
   {
     title: 'Dépenses',
-    icon: Svgicons.Pricingicon, // A receipt or money-out icon
+    icon: Svgicons.Pricingicon,
     type: 'link',
     path: `${import.meta.env.BASE_URL}depenses`,
     active: false,
@@ -136,7 +136,7 @@ export const MENUITEMS: MenuItem[] = [
   },
   {
     title: 'Rapports',
-    icon: Svgicons.Chartsicon, // A chart icon
+    icon: Svgicons.Chartsicon,
     type: 'link',
     path: `${import.meta.env.BASE_URL}rapports`,
     active: false,
@@ -149,7 +149,7 @@ export const MENUITEMS: MenuItem[] = [
   },
   {
     title: 'Paramètres',
-    icon: Svgicons.Settingsicon, // A gear icon
+    icon: Svgicons.Settingsicon,
     type: 'link',
     path: `${import.meta.env.BASE_URL}parametres`,
     active: false,
