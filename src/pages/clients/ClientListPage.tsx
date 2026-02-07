@@ -34,6 +34,7 @@ import {
 import { formatDate } from './utils/formatters'
 import { useClientFilters } from '@pages/clients/hooks'
 import type { SortKey } from '@pages/clients/hooks'
+import { Can } from '@services/auth'
 
 const ClientComponent: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>()
@@ -41,7 +42,7 @@ const ClientComponent: React.FC = () => {
   const [messageApi, contextHolder] = message.useMessage()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingClient, setEditingClient] = useState<Client | null>(null)
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>()
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
 
@@ -150,17 +151,21 @@ const ClientComponent: React.FC = () => {
         key: 'actions',
         render: (_: string, record: Client) => (
           <Space>
-            <Button type="text" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-            <Popconfirm
-              title="Delete client"
-              description="Are you sure you want to delete this client?"
-              onConfirm={() => handleDelete(record.id)}
-              okText="Yes"
-              cancelText="No"
-              okButtonProps={{ danger: true }}
-            >
-              <Button type="text" danger icon={<DeleteOutlined />} loading={isSaving} />
-            </Popconfirm>
+            <Can do="edit" on="clients">
+              <Button type="text" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+            </Can>
+            <Can do="delete" on="clients">
+              <Popconfirm
+                title="Delete client"
+                description="Are you sure you want to delete this client?"
+                onConfirm={() => handleDelete(record.id)}
+                okText="Yes"
+                cancelText="No"
+                okButtonProps={{ danger: true }}
+              >
+                <Button type="text" danger icon={<DeleteOutlined />} loading={isSaving} />
+              </Popconfirm>
+            </Can>
           </Space>
         ),
       },
@@ -290,9 +295,11 @@ const ClientComponent: React.FC = () => {
       <Card variant="borderless" style={{ marginBottom: 16 }}>
         <Space style={{ width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <Space size="middle" wrap>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
-              Create Client
-            </Button>
+            <Can do="create" on="clients">
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
+                Create Client
+              </Button>
+            </Can>
             <Button icon={<ReloadOutlined />} onClick={handleRefresh} loading={isLoading}>
               Refresh
             </Button>

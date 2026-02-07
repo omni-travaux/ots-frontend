@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Dropdown,
   DropdownMenu,
@@ -8,7 +8,6 @@ import {
   ListGroup,
   Modal,
 } from 'react-bootstrap'
-import SimpleBar from 'simplebar-react'
 import { type MenuItem, MENUITEMS } from '../sidebar/nav'
 import { getState, setState } from '../services/switcherServices'
 import { Link } from 'react-router-dom'
@@ -16,7 +15,6 @@ import logo1 from '../../../assets/images/brand-logos/desktop-logo.png'
 import logo2 from '../../../assets/images/brand-logos/toggle-dark.png'
 import logo3 from '../../../assets/images/brand-logos/desktop-dark.png'
 import logo4 from '../../../assets/images/brand-logos/toggle-logo.png'
-import face1 from '../../../assets/images/faces/1.jpg'
 import face12 from '../../../assets/images/faces/12.jpg'
 import png11 from '../../../assets/images/ecommerce/png/11.png'
 import png13 from '../../../assets/images/ecommerce/png/13.png'
@@ -33,8 +31,18 @@ import germany_flag from '../../../assets/images/flags/germany_flag.jpg'
 import china_flag from '../../../assets/images/flags/china_flag.jpg'
 import SpkButton from '../../@spk-reusable-components/general-reusable/reusable-uielements/spk-buttons'
 import Switcher from '../switcher/switcher'
+import { useAuth } from '../../../services/auth'
 const Header = () => {
   const [variable, _setVariable] = useState(getState())
+  const { user, logout } = useAuth()
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+    } catch (error) {
+      console.error('Logout failed:', error)
+    }
+  }
 
   function menuClose() {
     const theme = getState()
@@ -301,29 +309,8 @@ const Header = () => {
     },
   ]
 
-  const [note, setNote] = useState(notificationNotes)
-
-  const handleNoteRemove = (id: number, e: React.MouseEvent) => {
-    e.stopPropagation()
-    const deleteNoti = note.filter(item => item.id !== id)
-    setNote(deleteNoti)
-  }
-
-  const dec = (el: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
-    const input = el.currentTarget.parentElement?.querySelector<HTMLInputElement>('input')
-    if (!input) return
-    const unit = Number(input.value) || 0
-    if (unit === 0) return
-    input.value = String(unit - 1)
-  }
-
-  const inc = (el: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
-    const input = el.currentTarget.parentElement?.querySelector<HTMLInputElement>('input')
-    if (!input) return
-    const unit = Number(input.value) || 0
-    if (unit >= 30) return
-    input.value = String(unit + 1)
-  }
+  // notificationNotes kept for future notifications feature
+  const [_note, _setNote] = useState(notificationNotes)
 
   const searchRef = useRef<HTMLInputElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -874,395 +861,16 @@ const Header = () => {
 
             {/* <!-- End::header-element --> */}
 
+            {/* 
+              TODO: Notifications dropdown - À implémenter plus tard
+              Fonctionnalités prévues:
+              - Quote status changed
+              - New quote assigned  
+              - Quote expiring soon
+              - Backend: Notification entity + REST API + optionally WebSocket
+            */}
+
             {/* <!-- Start::header-element --> */}
-
-            <Dropdown
-              className="header-element notifications-dropdown d-xl-inline-flex dropdown"
-              align={'end'}
-              autoClose="outside"
-            >
-              {}
-
-              <DropdownToggle
-                as="a"
-                variant=""
-                className="header-link dropdown-toggle"
-                data-bs-toggle="dropdown"
-                data-bs-auto-close="outside"
-                id="messageDropdown"
-                aria-expanded="false"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="header-link-icon"
-                  viewBox="0 0 256 256"
-                >
-                  <rect width="256" height="256" fill="none"></rect>
-                  <path
-                    d="M70.55,144H196.1a16,16,0,0,0,15.74-13.14L224,64H56Z"
-                    opacity="0.2"
-                  ></path>
-                  <path
-                    d="M188,184H91.17a16,16,0,0,1-15.74-13.14L48.73,24H24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="16"
-                  ></path>
-                  <circle
-                    cx="92"
-                    cy="204"
-                    r="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="16"
-                  ></circle>
-                  <circle
-                    cx="188"
-                    cy="204"
-                    r="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="16"
-                  ></circle>
-                  <path
-                    d="M70.55,144H196.1a16,16,0,0,0,15.74-13.14L224,64H56"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="16"
-                  ></path>
-                </svg>
-                <span
-                  className="badge bg-primary rounded-pill header-icon-badge"
-                  id="cart-icon-badge"
-                >
-                  {note.length}
-                </span>
-              </DropdownToggle>
-
-              {}
-
-              {}
-
-              <DropdownMenu
-                className="main-header-dropdown dropdown-menu-end"
-                data-popper-placement="none"
-              >
-                <div className="p-3 bg-primary text-fixed-white">
-                  <div className="d-flex align-items-center justify-content-between">
-                    <p className="mb-0 fs-16">
-                      Cart Items
-                      <span
-                        className="badge bg-warning ms-1 fs-12 rounded-circle"
-                        id="notifiation-data"
-                      >
-                        {note.length}
-                      </span>
-                    </p>
-                    <Link to="#!" className="text-fixed-white text-decoration-underline fs-12">
-                      Continue Shopping <i className="ti ti-arrow-narrow-right"></i>
-                    </Link>
-                  </div>
-                </div>
-                <div className="dropdown-divider"></div>
-                <SimpleBar className="list-unstyled mb-0" id="header-notification-scroll">
-                  {note.map((item: Notification, index: number) => (
-                    <Dropdown.Item as="li" className="dropdown-item" key={index}>
-                      <div className="d-flex align-items-start cart-dropdown-item gap-3">
-                        <div className="lh-1">
-                          <span className="avatar avatar-xl bg-gray-300">
-                            <Image src={`${item.image}`} alt="img" />
-                          </span>
-                        </div>
-                        <div className="flex-fill w-75">
-                          <div className="d-flex align-items-start justify-content-between mb-3">
-                            <div className="fs-14 fw-medium w-75">
-                              <div className="text-truncate">
-                                <Link to="#!">{item.name}</Link>
-                              </div>
-                              <div className="fs-11 text-muted text-truncate">
-                                <span>{item.description}</span>
-                              </div>
-                            </div>
-                            <div className="text-end">
-                              <Link
-                                to="#!;"
-                                onClick={e => {
-                                  handleNoteRemove(item.id, e)
-                                }}
-                                className="header-cart-remove dropdown-item-close"
-                              >
-                                <i className="ri-delete-bin-line"></i>
-                              </Link>
-                            </div>
-                          </div>
-                          <div className="d-flex align-items-center justify-content-between">
-                            <div className="flex-fill">
-                              <div className="lh-1 fs-12 mb-1">
-                                <span className="text-muted fw-normal d-inline-block text-decoration-line-through">
-                                  {item.oldprice}
-                                </span>
-                                <span className="text-success ms-1">{item.off} off</span>
-                              </div>
-                              <h6 className="fw-medium mb-0">{item.newprice}</h6>
-                            </div>
-                            <div className="d-flex rounded align-items-center flex-nowrap order-qnt gap-2">
-                              <Link
-                                to="#!"
-                                onClick={dec}
-                                className="badge bg-white p-1 border text-muted fs-13 product-quantity-minus"
-                              >
-                                <i className="ri-subtract-line"></i>
-                              </Link>
-                              <input
-                                type="text"
-                                className="form-control form-control-cart border-0 text-center w-100"
-                                aria-label="quantity"
-                                id="product-qty-1"
-                                defaultValue="1"
-                              />
-                              <Link
-                                to="#!"
-                                onClick={inc}
-                                className="badge bg-white p-1 border text-muted fs-13 product-quantity-plus"
-                              >
-                                <i className="ri-add-line"></i>
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </Dropdown.Item>
-                  ))}
-                </SimpleBar>
-                <div
-                  className={`p-3 empty-header-item1 border-top ${note.length === 0 && 'd-none'} `}
-                >
-                  <div className="d-grid">
-                    <Link to="#!" className="btn btn-primary">
-                      Proceed to checkout
-                    </Link>
-                  </div>
-                </div>
-                {note.length === 0 && (
-                  <div className="p-5 empty-item1">
-                    <div className="text-center">
-                      <span className="avatar avatar-xl avatar-rounded bg-success-transparent">
-                        <i className="ti ti-shopping-cart fs-2"></i>
-                      </span>
-                      <h6 className="fw-medium mt-3 mb-1 ">No items in your cart yet</h6>
-                      <span className="mb-3 fw-normal fs-13 d-block">
-                        Add some to enjoy a seamless checkout experience! :)
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </DropdownMenu>
-
-              {}
-            </Dropdown>
-
-            {}
-
-            {}
-
-            <Dropdown
-              className="header-element notifications-dropdown d-xl-block d-none dropdown"
-              autoClose="outside"
-            >
-              {}
-
-              <Dropdown.Toggle
-                as="a"
-                variant=""
-                className="header-link dropdown-toggle"
-                data-bs-toggle="dropdown"
-                data-bs-auto-close="outside"
-                id="messageDropdown"
-                aria-expanded="false"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="header-link-icon"
-                  viewBox="0 0 256 256"
-                >
-                  <rect width="256" height="256" fill="none" />
-                  <path
-                    d="M56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104Z"
-                    opacity="0.2"
-                  />
-                  <path
-                    d="M96,192a32,32,0,0,0,64,0"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="16"
-                  />
-                  <path
-                    d="M56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104Z"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="16"
-                  />
-                </svg>
-                <span className="header-icon-pulse bg-secondary rounded pulse pulse-secondary"></span>
-              </Dropdown.Toggle>
-
-              {}
-
-              {}
-
-              <Dropdown.Menu
-                className="main-header-dropdown dropdown-menu dropdown-menu-end"
-                data-popper-placement="none"
-              >
-                <div className="p-3 bg-primary text-fixed-white">
-                  <div className="d-flex align-items-center justify-content-between">
-                    <p className="mb-0 fs-16">Notifications</p>
-                    <Link to="#!" className="badge bg-light text-default border">
-                      Clear All
-                    </Link>
-                  </div>
-                </div>
-                <div className="dropdown-divider"></div>
-                <SimpleBar className="list-unstyled mb-0" id="header-notification-scroll">
-                  <li className="dropdown-item position-relative">
-                    <Link to="#!" className="stretched-link"></Link>
-                    <div className="d-flex align-items-start gap-3">
-                      <div className="lh-1">
-                        <span className="avatar avatar-sm avatar-rounded bg-primary-transparent">
-                          <Image src={face1} alt="" />
-                        </span>
-                      </div>
-                      <div className="flex-fill">
-                        <span className="d-block fw-semibold">New Message</span>
-                        <span className="d-block text-muted fs-12">
-                          You have received a new message from John Doe
-                        </span>
-                      </div>
-                      <div className="text-end">
-                        <span className="d-block mb-1 fs-12 text-muted">11:45am</span>
-                        <span className="d-block text-primary d-none">
-                          <i className="ri-circle-fill fs-9"></i>
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                  <li className="dropdown-item position-relative">
-                    <Link to="#!" className="stretched-link"></Link>
-                    <div className="d-flex align-items-start gap-3">
-                      <div className="lh-1">
-                        <span className="avatar avatar-sm avatar-rounded bg-primary-transparent">
-                          <i className="ri-notification-line fs-16"></i>
-                        </span>
-                      </div>
-                      <div className="flex-fill">
-                        <span className="d-block fw-semibold">Task Reminder</span>
-                        <span className="d-block text-muted fs-12">
-                          Don't forget to submit your report by 3 PM today
-                        </span>
-                      </div>
-                      <div className="text-end">
-                        <span className="d-block mb-1 fs-12 text-muted">02:16pm</span>
-                        <span className="d-block text-primary d-none">
-                          <i className="ri-circle-fill fs-9"></i>
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                  <li className="dropdown-item position-relative">
-                    <Link to="#!" className="stretched-link"></Link>
-                    <div className="d-flex align-items-start gap-3">
-                      <div className="lh-1">
-                        <span className="avatar avatar-sm avatar-rounded bg-primary-transparent fs-5">
-                          <Image src={face12} alt="" />
-                        </span>
-                      </div>
-                      <div className="flex-fill">
-                        <span className="d-block fw-semibold">Friend Request</span>
-                        <span className="d-block text-muted fs-12">
-                          Jane Smith sent you a friend request
-                        </span>
-                      </div>
-                      <div className="text-end">
-                        <span className="d-block mb-1 fs-12 text-muted">10:04am</span>
-                        <span className="d-block text-primary">
-                          <i className="ri-circle-fill fs-9"></i>
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                  <li className="dropdown-item position-relative">
-                    <Link to="#!" className="stretched-link"></Link>
-                    <div className="d-flex align-items-start gap-3">
-                      <div className="lh-1">
-                        <span className="avatar avatar-sm avatar-rounded bg-primary-transparent fs-5">
-                          <i className="ri-notification-line fs-16"></i>
-                        </span>
-                      </div>
-                      <div className="flex-fill">
-                        <span className="d-block fw-semibold">Event Reminder</span>
-                        <span className="d-block text-muted fs-12">
-                          You have an upcoming event: Team Meeting on October 25 at 10 AM.
-                        </span>
-                      </div>
-                      <div className="text-end">
-                        <span className="d-block mb-1 fs-12 text-muted">12:58pm</span>
-                        <span className="d-block text-primary">
-                          <i className="ri-circle-fill fs-9"></i>
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                  <li className="dropdown-item position-relative">
-                    <Link to="#!" className="stretched-link"></Link>
-                    <div className="d-flex align-items-start gap-3">
-                      <div className="lh-1">
-                        <span className="avatar avatar-sm avatar-rounded bg-primary-transparent fs-5">
-                          <i className="ri-notification-line fs-16"></i>
-                        </span>
-                      </div>
-                      <div className="flex-fill">
-                        <span className="d-block fw-semibold">File Uploaded</span>
-                        <span className="d-block text-muted fs-12">
-                          The file "Project_Proposal.pdf" has been uploaded successfully
-                        </span>
-                      </div>
-                      <div className="text-end">
-                        <span className="d-block mb-1 fs-12 text-muted">05:13pm</span>
-                        <span className="d-block text-primary">
-                          <i className="ri-circle-fill fs-9"></i>
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                </SimpleBar>
-                <div className="p-5 empty-item1 d-none">
-                  <div className="text-center">
-                    <span className="avatar avatar-xl avatar-rounded bg-secondary-transparent">
-                      <i className="ri-notification-off-line fs-2"></i>
-                    </span>
-                    <h6 className="fw-semibold mt-3">No New Notifications</h6>
-                  </div>
-                </div>
-              </Dropdown.Menu>
-
-              {}
-            </Dropdown>
-
-            {}
-
-            {}
 
             <li className="header-element header-fullscreen">
               {}
@@ -1379,7 +987,24 @@ const Header = () => {
                 aria-expanded="false"
               >
                 <div>
-                  <Image src={face12} alt="img" className="header-link-icon" />
+                  {user?.picture ? (
+                    <Image
+                      src={user.picture}
+                      alt="Profile"
+                      className="header-link-icon rounded-circle"
+                      onError={(e) => {
+                        ;(e.target as HTMLImageElement).src = face12
+                      }}
+                    />
+                  ) : user?.name ? (
+                    <span className="avatar avatar-sm bg-primary-transparent avatar-rounded header-link-icon d-flex align-items-center justify-content-center">
+                      <span className="avatar-initials fs-12">
+                        {user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                      </span>
+                    </span>
+                  ) : (
+                    <Image src={face12} alt="img" className="header-link-icon" />
+                  )}
                 </div>
               </Dropdown.Toggle>
 
@@ -1401,58 +1026,51 @@ const Header = () => {
                 <div className="p-3">
                   <div className="d-flex align-items-start gap-2">
                     <div className="lh-1">
-                      <span className="avatar avatar-sm bg-primary-transparent avatar-rounded">
-                        <Image src={face12} alt="" />
+                      <span className="avatar avatar-sm avatar-rounded">
+                        {user?.picture ? (
+                          <Image
+                            src={user.picture}
+                            alt="Profile"
+                            className="rounded-circle"
+                            onError={(e) => {
+                              ;(e.target as HTMLImageElement).src = face12
+                            }}
+                          />
+                        ) : user?.name ? (
+                          <span className="avatar-initials bg-primary-transparent w-100 h-100 d-flex align-items-center justify-content-center">
+                            {user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                          </span>
+                        ) : (
+                          <Image src={face12} alt="" />
+                        )}
                       </span>
                     </div>
                     <div>
-                      <span className="d-block fw-semibold lh-1">Tom Phillip</span>
-                      <span className="text-muted fs-12">tomphillip32@gmail.com</span>
+                      <span className="d-block fw-semibold lh-1">{user?.name ?? 'User'}</span>
+                      <span className="text-muted fs-12">{user?.email ?? ''}</span>
+                      {user?.roles && user.roles.length > 0 && (
+                        <span className="badge bg-primary-transparent text-primary fs-10 mt-1">
+                          {user.roles[0]}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
                 <div className="dropdown-divider"></div>
                 <ul className="list-unstyled mb-0">
                   <li>
-                    <ul className="list-unstyled mb-0 sub-list">
-                      <li>
-                        <Link className="dropdown-item d-flex align-items-center" to="#!">
-                          <i className="ti ti-user-circle me-2 fs-18"></i>View Profile
-                        </Link>
-                      </li>
-                      <li>
-                        <Link className="dropdown-item d-flex align-items-center" to="#!">
-                          <i className="ti ti-settings-cog me-2 fs-18"></i>Account Settings
-                        </Link>
-                      </li>
-                    </ul>
-                  </li>
-                  <li>
-                    <ul className="list-unstyled mb-0 sub-list">
-                      <li>
-                        <Link className="dropdown-item d-flex align-items-center" to="#!">
-                          <i className="ti ti-lifebuoy me-2 fs-18"></i>Support
-                        </Link>
-                      </li>
-                      <li>
-                        <Link className="dropdown-item d-flex align-items-center" to="#!">
-                          <i className="ti ti-bolt me-2 fs-18"></i>Activity Log
-                        </Link>
-                      </li>
-                      <li>
-                        <Link className="dropdown-item d-flex align-items-center" to="#!">
-                          <i className="ti ti-calendar me-2 fs-18"></i>Events
-                        </Link>
-                      </li>
-                    </ul>
-                  </li>
-                  <li>
-                    <Link
-                      className="dropdown-item d-flex align-items-center"
-                      to={`${import.meta.env.BASE_URL}/`}
-                    >
-                      <i className="ti ti-logout me-2 fs-18"></i>Log Out
+                    <Link className="dropdown-item d-flex align-items-center" to="/profile">
+                      <i className="ti ti-user-circle me-2 fs-18"></i>Mon Profil
                     </Link>
+                  </li>
+                  <li>
+                    <button
+                      className="dropdown-item d-flex align-items-center"
+                      onClick={handleLogout}
+                      type="button"
+                    >
+                      <i className="ti ti-logout me-2 fs-18"></i>Déconnexion
+                    </button>
                   </li>
                 </ul>
               </Dropdown.Menu>

@@ -24,7 +24,7 @@ export function useSettingsForm(settings: CompanySettings | null) {
             }
           })
           .catch(err => {
-            console.error('Failed to fetch logo URL:', err)
+            console.error('[useSettingsForm] Failed to fetch logo URL:', err)
           })
       } else if (!settings.info?.logoUrl) {
         setLogoPreviewUrl(undefined)

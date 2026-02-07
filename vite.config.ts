@@ -14,6 +14,7 @@ export default defineConfig({
       '@redux': path.resolve(__dirname, 'src/redux'),
       '@shared': path.resolve(__dirname, 'src/shared'),
       '@api': path.resolve(__dirname, 'src/api'),
+      '@services': path.resolve(__dirname, 'src/services'),
     },
   },
   //base: '',

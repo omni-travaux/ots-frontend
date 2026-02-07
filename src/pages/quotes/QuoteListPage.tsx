@@ -42,6 +42,7 @@ import {
 import type { QuoteStatusValue } from '@redux/features/quote/quote.enums'
 import { formatMoney } from './utils'
 import { useQuoteFilters } from './hooks'
+import { Can } from '@services/auth'
 
 const { RangePicker } = DatePicker
 const { Search } = Input
@@ -249,14 +250,16 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
               size="small"
             />
           </Tooltip>
-          <Tooltip title="Modifier">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              onClick={() => handleEdit(record)}
-              size="small"
-            />
-          </Tooltip>
+          <Can do="edit" on="quotes">
+            <Tooltip title="Modifier">
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                onClick={() => handleEdit(record)}
+                size="small"
+              />
+            </Tooltip>
+          </Can>
           <Tooltip title="Historique">
             <Button
               type="text"
@@ -265,13 +268,15 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
               size="small"
             />
           </Tooltip>
-          <QuoteActions
-            quote={record}
-            compact
-            onSuccess={() =>
-              void dispatch(fetchQuotes({ filters: {}, page: currentPage, limit: 20 }))
-            }
-          />
+          <Can do="edit" on="quotes">
+            <QuoteActions
+              quote={record}
+              compact
+              onSuccess={() =>
+                void dispatch(fetchQuotes({ filters: {}, page: currentPage, limit: 20 }))
+              }
+            />
+          </Can>
         </Space>
       ),
     },
@@ -330,9 +335,11 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
             >
               Actualiser
             </Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
-              Nouveau Quote
-            </Button>
+            <Can do="create" on="quotes">
+              <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
+                Nouveau Quote
+              </Button>
+            </Can>
           </Space>
         }
       >

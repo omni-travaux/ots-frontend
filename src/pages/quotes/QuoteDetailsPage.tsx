@@ -45,6 +45,7 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/fr'
 import { clearQuoteHistory } from '@redux/features/quote/quote.slice.ts'
+import { Can } from '@services/auth'
 
 dayjs.extend(relativeTime)
 dayjs.locale('fr')
@@ -215,12 +216,14 @@ const DevisDetailsPage: React.FC = () => {
               >
                 {getQuoteStatusLabel(devis.status)}
               </Tag>
-              <QuoteActions
-                quote={toQuoteSummary(devis)}
-                onEdit={handleEdit}
-                onViewHistory={() => setActiveTab('history')}
-                onSuccess={handleRefresh}
-              />
+              <Can do="edit" on="quotes">
+                <QuoteActions
+                  quote={toQuoteSummary(devis)}
+                  onEdit={handleEdit}
+                  onViewHistory={() => setActiveTab('history')}
+                  onSuccess={handleRefresh}
+                />
+              </Can>
             </Space>
           </Col>
         </Row>

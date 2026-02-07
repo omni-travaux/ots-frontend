@@ -58,7 +58,7 @@ axiosInstance.interceptors.response.use(
           break
         case 403:
           console.error('[API Error] Forbidden - insufficient permissions')
-          break
+          return Promise.reject(new Error('Accès refusé - vous n\'avez pas les permissions nécessaires'))
         case 404:
           console.error('[API Error] Resource not found')
           break

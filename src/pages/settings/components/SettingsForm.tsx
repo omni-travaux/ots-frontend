@@ -31,11 +31,13 @@ import {
   PictureOutlined,
   FilePdfOutlined,
   FileProtectOutlined,
+  LockOutlined,
 } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { useSettingsActions, useSettingsForm } from '../hooks'
 import PdfTemplateEditor from './PdfTemplateEditor'
+import { usePermission, useRoles } from '@services/auth'
 
 const CompanySettingsForm: React.FC = () => {
   const {
@@ -47,12 +49,21 @@ const CompanySettingsForm: React.FC = () => {
 
   const { handleFetch, handleCreate, handleUpdate } = useSettingsActions()
   const { form, logoFile, logoPreviewUrl, handleLogoUpload } = useSettingsForm(settings)
+  
+  // Check permission to edit settings
+  const canEdit = usePermission('edit', 'settings')
+  
+  // DEBUG: Log user roles
+  const { roles, isAdmin } = useRoles()
+  console.log('[SettingsForm] User roles:', roles, 'isAdmin:', isAdmin, 'canEdit:', canEdit)
 
   React.useEffect(() => {
     void handleFetch()
   }, [])
 
   const handleSubmit = async (values: typeof settings) => {
+    if (!canEdit) return // Extra safety check
+    
     if (values) {
       if (!logoFile && settings?.info?.logoUrl) {
         values.info = {
@@ -88,18 +99,36 @@ const CompanySettingsForm: React.FC = () => {
             </Space>
           }
           extra={
-            <Button
-              type="primary"
-              size="large"
-              onClick={() => form.submit()}
-              loading={saving}
-              icon={<SettingOutlined />}
-            >
-              Enregistrer
-            </Button>
+            canEdit ? (
+              <Button
+                type="primary"
+                size="large"
+                onClick={() => form.submit()}
+                loading={saving}
+                icon={<SettingOutlined />}
+              >
+                Enregistrer
+              </Button>
+            ) : (
+              <Space>
+                <LockOutlined style={{ color: '#999' }} />
+                <span style={{ color: '#999' }}>Lecture seule</span>
+              </Space>
+            )
           }
           style={{ borderRadius: '8px' }}
         >
+          {!canEdit && (
+            <Alert
+              message="Accès en lecture seule"
+              description="Vous n'avez pas les permissions nécessaires pour modifier les paramètres. Seuls les administrateurs peuvent effectuer des modifications."
+              type="info"
+              showIcon
+              icon={<LockOutlined />}
+              style={{ marginBottom: 16 }}
+            />
+          )}
+
           {error && !/404|not found|aucun param/i.test(error) && (
             <Alert
               message="Erreur"
@@ -116,6 +145,7 @@ const CompanySettingsForm: React.FC = () => {
             layout="vertical"
             onFinish={handleSubmit}
             initialValues={settings ?? undefined}
+            disabled={!canEdit}
           >
             <Tabs
               defaultActiveKey="company"
@@ -394,6 +424,11 @@ const CompanySettingsForm: React.FC = () => {
                                     src={logoPreviewUrl}
                                     alt="Logo"
                                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                                    onError={(e) => {
+                                      // Hide broken image and show upload prompt
+                                      e.currentTarget.style.display = 'none'
+                                      console.warn('Logo failed to load, file may not exist')
+                                    }}
                                   />
                                 </div>
                               ) : (
