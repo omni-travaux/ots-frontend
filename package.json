@@ -53,7 +53,7 @@
     "tsparticles": "^3.8.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.37.0",
+    "@eslint/js": "^9.39.2",
     "@prasadrajandran/strip-comments-cli": "^1.0.0-beta.1",
     "@types/isotope-layout": "^3.0.15",
     "@types/node": "^24.10.1",
