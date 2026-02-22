@@ -60,8 +60,8 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
   const settings = useSelector((state: RootState) => state.settings.data)
   const devisList = quotesState.items || []
   const loading = quotesState.loading
-  const totalElements = quotesState.items?.length || 0
-  const currentPage = 0
+  const totalElements = quotesState.pagination?.total || 0
+  const currentPage = quotesState.pagination?.page ?? 0
 
   const currency = settings?.tax?.currency ?? 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'

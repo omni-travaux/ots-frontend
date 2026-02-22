@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import type { FormInstance } from 'antd'
+import QuillEditor from './QuillEditor'
 import {
   Card,
   Tabs,
@@ -30,7 +31,6 @@ import {
 } from '@ant-design/icons'
 
 const { Text, Paragraph } = Typography
-const { TextArea } = Input
 
 /**
  * Flat structure from backend - matches PdfTemplateSettings in Kotlin
@@ -103,7 +103,9 @@ const settingsToConfig = (settings: PdfTemplateSettings): PdfTemplateConfig => {
       showClientPhone: settings.showClientPhone ?? true,
       detailsFields: settings.detailsFields ?? [
         { key: 'documentDate', label: 'Date' },
-        { key: 'subject', label: 'Objet' },
+        { key: 'clientAddress', label: 'Adresse' },
+        { key: 'clientEmail', label: 'Email' },
+        { key: 'clientName', label: 'Client' },
       ],
       showItemsTable: settings.showItemsTable ?? true,
       showSummarySection: settings.showSummarySection ?? true,
@@ -315,7 +317,9 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
             showClientPhone: data.sections?.showClientPhone ?? true,
             detailsFields: data.sections?.detailsFields ?? [
               { key: 'documentDate', label: 'Date' },
-              { key: 'subject', label: 'Objet' },
+              { key: 'clientAddress', label: 'Adresse' },
+              { key: 'clientEmail', label: 'Email' },
+              { key: 'clientName', label: 'Client' },
             ],
             showItemsTable: data.sections?.showItemsTable ?? true,
             showSummarySection: data.sections?.showSummarySection ?? true,
@@ -373,7 +377,9 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
         showClientPhone: true,
         detailsFields: [
           { key: 'documentDate', label: 'Date' },
-          { key: 'subject', label: 'Objet' },
+          { key: 'clientAddress', label: 'Adresse' },
+          { key: 'clientEmail', label: 'Email' },
+          { key: 'clientName', label: 'Client' },
         ],
         showItemsTable: true,
         showSummarySection: true,
@@ -401,15 +407,28 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
   }
 
   const [config, setConfig] = useState<PdfTemplateConfig>(getDefaultConfig())
-
   const [detailFields, setDetailFields] = useState<DetailField[]>(config.sections.detailsFields)
 
+  // Track whether we have synced from a real server value yet
+  const initializedFromServer = useRef(false)
+
+  // Sync internal config when the parent form passes a real (loaded) value
   useEffect(() => {
-    const flatSettings = configToSettings(config)
-    if (onChange) {
-      onChange(flatSettings)
-    }
-  }, [])
+    if (initializedFromServer.current) return
+    const data = value ?? initialValues
+    if (!data || Object.keys(data).length === 0) return
+
+    initializedFromServer.current = true
+    const newConfig = isFlatSettings(data)
+      ? settingsToConfig(data)
+      : isNestedConfig(data)
+        ? (data as PdfTemplateConfig)
+        : null
+    if (!newConfig) return
+
+    setConfig(newConfig)
+    setDetailFields(newConfig.sections.detailsFields)
+  }, [value, initialValues])
 
   const updateConfig = (section: keyof PdfTemplateConfig, key: string, value: unknown) => {
     const updated = {
@@ -584,43 +603,63 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
 
       const sampleData = {
         company: {
-          name: 'Ma Société',
-          tagline: 'Solutions de travaux professionnels',
-          address: '123 Rue Example, 75001 Paris',
-          currency: 'EUR',
+          name: 'Omni Travaux & Solutions',
+          tagline: 'Entreprise des travaux divers',
+          address: 'Douar Elhatra III Askajour - Marrakech',
+          phone: '+212 7-08-26-29-66',
+          email: 'contact@omnitravaux.ma',
+          currency: 'DH',
+          legalInfo:
+            'Douar Elhatra III Askajour - Marrakech - Tél/fax : 212 7-08-26-29-66\nEmail : contact@omnitravaux.ma - RC : 154493 - IP : 64603140 - IF : 66072335 - I.C.E : 003580167000065 - CNSS : 6040744\nCOMPTE BANCAIRE : 36645001504691003926153',
         },
         client: {
-          name: 'Client Example SARL',
-          address: '456 Avenue Test, 69001 Lyon',
-          phone: '+33 1 23 45 67 89',
+          name: 'SMC AFRIQUIA',
+          address: 'Zone Industrielle',
+          city: 'CASABLANCA-MAROC',
+          phone: '+212 6 00 00 00 00',
+          email: 'contact@smcafriqua.ma',
         },
         document: {
-          number: '2024-001',
-          date: '08/12/2024',
-          subject: 'Travaux de rénovation',
+          number: '00010114',
+          date: '28/10/2025',
+          subject: 'Travaux de rénovation des baies techniques de la station de service',
         },
         items: [
           {
-            description: 'Peinture intérieure',
+            description: 'Décapage complet du sol dégradé et application d\'une résine époxy RAL 7005',
             unit: 'm²',
-            quantity: 50,
-            unitPrice: 25.0,
+            quantity: 60,
+            unitPrice: 100.0,
             discount: 0,
           },
           {
-            description: "Main d'œuvre",
-            unit: 'h',
-            quantity: 20,
-            unitPrice: 45.0,
+            description: 'Remplacement du carrelage mural blanc 16×16 cm (zones dégradées)',
+            unit: 'm²',
+            quantity: 120,
+            unitPrice: 250.0,
+            discount: 0,
+          },
+          {
+            description: 'Réfection complète de la douche et du placard du local BT (sanitaire complet)',
+            unit: 'Forfait',
+            quantity: 1,
+            unitPrice: 12000.0,
+            discount: 0,
+          },
+          {
+            description: 'Application de peinture acrylique blanche satinée RAL 9016 sur murs et plafonds',
+            unit: 'm²',
+            quantity: 80,
+            unitPrice: 60.0,
             discount: 0,
           },
         ],
         totals: {
-          totalHt: 2150.0,
+          totalHt: 91400.0,
           taxRate: 20,
-          taxTotal: 430.0,
-          totalTtc: 2580.0,
-          totalInWords: 'Deux mille cinq cent quatre-vingts euros',
+          taxTotal: 18280.0,
+          totalTtc: 109680.0,
+          totalInWords: 'Cent neuf mille six cent quatre-vingts DH TTC',
         },
       }
 
@@ -928,12 +967,16 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
           <div>
             <div style={{ marginBottom: 8 }}>
               <Text strong>Mention légale</Text>
+              <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
+                Affiché dans le pied de page. Si vide, les informations légales de la société seront
+                utilisées automatiquement.
+              </div>
             </div>
-            <TextArea
+            <QuillEditor
               value={config.footer.legalNotice || ''}
-              onChange={e => updateConfig('footer', 'legalNotice', e.target.value)}
-              rows={4}
-              placeholder="Votre mention légale..."
+              onChange={val => updateConfig('footer', 'legalNotice', val)}
+              placeholder="Votre mention légale personnalisée (optionnel)..."
+              minHeight={120}
             />
           </div>
         </Space>

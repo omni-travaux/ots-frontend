@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
   Form,
   Input,
@@ -203,7 +203,6 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       quantite: parseFloat(line.product.quantity),
       unite: line.product.unitLabel,
       prix_unitaire: parseFloat(line.product.unitPrice),
-      remise: parseFloat(line.product.discountRate ?? '0'),
       section: line.metadata?.section ?? undefined,
       uniteOeuvre: line.metadata?.uniteOeuvre ?? undefined,
       tempsEstime: line.metadata?.tempsEstime ?? undefined,
@@ -232,7 +231,6 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         quantite: number
         unite: string
         prix_unitaire: number
-        remise: number
         section?: string
         uniteOeuvre?: string
         tempsEstime?: number
@@ -240,11 +238,8 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       }
       const unitPrice = values.prix_unitaire ?? 0
       const quantity = values.quantite ?? 1
-      const discountRate = values.remise ?? 0
 
-      const subtotal = unitPrice * quantity
-      const discountAmount = (subtotal * discountRate) / 100
-      const lineTotal = subtotal - discountAmount
+      const lineTotal = unitPrice * quantity
 
       const metadata =
         values.section || values.uniteOeuvre || values.tempsEstime || values.coefficient
@@ -266,8 +261,8 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           quantity: quantity.toString(),
           unitLabel: values.unite ?? 'piece',
           unitPrice: unitPrice.toString(),
-          discountRate: discountRate > 0 ? discountRate.toString() : null,
-          discountAmount: discountAmount > 0 ? discountAmount.toString() : null,
+          discountRate: null,
+          discountAmount: null,
         },
         lineTotal: lineTotal.toFixed(2),
         metadata,
@@ -294,7 +289,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
     }
   }
 
-  const totals = calculateQuoteTotals(lines, defaultVat)
+  const totals = useMemo(() => calculateQuoteTotals(lines, defaultVat), [lines, defaultVat])
 
   const handleSubmit = async () => {
     try {
@@ -312,8 +307,11 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         internalNotes?: string
       }
 
+      const selectedProject =
+        quoteType === 'project' ? projects.find(p => p.id === values.projectId) : undefined
+
       const quoteData: Partial<Quote> = {
-        clientId: quoteType === 'client' ? values.clientId : undefined,
+        clientId: quoteType === 'client' ? values.clientId : selectedProject?.client?.id,
         projectId: quoteType === 'project' ? values.projectId : undefined,
         subject: values.subject ?? '',
         description: values.description,
@@ -380,14 +378,6 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       align: 'right' as const,
       render: (_: unknown, record: QuoteLine) =>
         formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
-    },
-    {
-      title: 'Remise',
-      key: 'discount',
-      width: 80,
-      align: 'right' as const,
-      render: (_: unknown, record: QuoteLine) =>
-        `${record.product.discountRate ? parseFloat(record.product.discountRate) : 0}%`,
     },
     {
       title: 'Total HT',
@@ -701,7 +691,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 label="Quantité"
                 rules={[{ required: true, message: 'La quantité est requise' }]}
               >
-                <InputNumber min={0} step={1} style={{ width: '100%' }} placeholder="1" />
+                <InputNumber min={0.01} step={1} precision={2} style={{ width: '100%' }} placeholder="1" />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -720,44 +710,19 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
             </Col>
           </Row>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item
-                name="prix_unitaire"
-                label="Prix Unitaire HT"
-                rules={[{ required: true, message: 'Le prix est requis' }]}
-              >
-                <InputNumber
-                  min={0}
-                  step={0.01}
-                  style={{ width: '100%' }}
-                  placeholder="0.00"
-                  addonAfter="DH"
-                />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="remise" label="Remise (%)">
-                <InputNumber
-                  min={0}
-                  max={100}
-                  step={0.1}
-                  style={{ width: '100%' }}
-                  placeholder="0"
-                  addonAfter="%"
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item name="tva_taux" label="Taux TVA (%)">
-            <Select placeholder="Taux de TVA">
-              <Select.Option value={0}>0%</Select.Option>
-              <Select.Option value={7}>7%</Select.Option>
-              <Select.Option value={10}>10%</Select.Option>
-              <Select.Option value={14}>14%</Select.Option>
-              <Select.Option value={20}>20%</Select.Option>
-            </Select>
+          <Form.Item
+            name="prix_unitaire"
+            label="Prix Unitaire HT"
+            rules={[{ required: true, message: 'Le prix est requis' }]}
+          >
+            <InputNumber
+              min={0}
+              step={0.01}
+              precision={2}
+              style={{ width: '100%' }}
+              placeholder="0.00"
+              addonAfter="DH"
+            />
           </Form.Item>
 
           <Divider orientation="left">Métadonnées (Optionnel)</Divider>

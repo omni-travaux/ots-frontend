@@ -85,13 +85,20 @@ const DevisDetailsPage: React.FC = () => {
         message.error('Erreur lors du chargement du devis')
         void navigate('/devis')
       })
-      void dispatch(fetchQuoteHistory(Number(id)))
     }
 
     return () => {
       dispatch(clearQuoteHistory())
     }
   }, [id, dispatch, navigate])
+
+  // Lazy-load history only when the history tab is first opened
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab)
+    if (tab === 'history' && id && quoteHistory.length === 0) {
+      void dispatch(fetchQuoteHistory(Number(id)))
+    }
+  }
 
   const handleEdit = () => {
     void navigate(`/devis/edit/${id}`)
@@ -100,7 +107,9 @@ const DevisDetailsPage: React.FC = () => {
   const handleRefresh = () => {
     if (id) {
       void dispatch(fetchQuoteById(Number(id)))
-      void dispatch(fetchQuoteHistory(Number(id)))
+      if (activeTab === 'history') {
+        void dispatch(fetchQuoteHistory(Number(id)))
+      }
     }
   }
 
@@ -219,9 +228,11 @@ const DevisDetailsPage: React.FC = () => {
               <Can do="edit" on="quotes">
                 <QuoteActions
                   quote={toQuoteSummary(devis)}
+                  pdfUrl={devis.pdfUrl}
                   onEdit={handleEdit}
-                  onViewHistory={() => setActiveTab('history')}
+                  onViewHistory={() => handleTabChange('history')}
                   onSuccess={handleRefresh}
+                  onDelete={() => navigate('/devis')}
                 />
               </Can>
             </Space>
@@ -233,7 +244,7 @@ const DevisDetailsPage: React.FC = () => {
       <Card>
         <Tabs
           activeKey={activeTab}
-          onChange={setActiveTab}
+          onChange={handleTabChange}
           items={[
             {
               key: 'details',

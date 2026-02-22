@@ -10,9 +10,10 @@ import {
   EditOutlined,
   MoreOutlined,
   HistoryOutlined,
+  SyncOutlined,
 } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
-import { generatePdf, updateQuoteStatus, duplicateQuote, deleteQuote } from '@redux/features/quote'
+import { generatePdf, regeneratePdf, updateQuoteStatus, duplicateQuote, deleteQuote } from '@redux/features/quote'
 import type { QuoteSummary } from '@redux/features/quote'
 import type { QuoteStatusValue } from '@redux/features/quote/quote.enums'
 import { type AppDispatch, useAppDispatch } from '@redux/store.tsx'
@@ -22,17 +23,21 @@ const { TextArea } = Input
 
 interface QuoteActionsProps {
   quote: QuoteSummary
+  pdfUrl?: string | null
   onEdit?: () => void
   onViewHistory?: () => void
   onSuccess?: () => void
+  onDelete?: () => void
   compact?: boolean
 }
 
 const QuoteActions: React.FC<QuoteActionsProps> = ({
   quote,
+  pdfUrl,
   onEdit,
   onViewHistory,
   onSuccess,
+  onDelete,
   compact = false,
 }) => {
   const dispatch: AppDispatch = useAppDispatch()
@@ -43,15 +48,31 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
   const [form] = Form.useForm()
   const [duplicateForm] = Form.useForm()
 
-  const handleGeneratePdf = async () => {
+  const handleOpenOrGeneratePdf = async () => {
+    if (pdfUrl) {
+      window.open(pdfUrl, '_blank')
+      return
+    }
     try {
       setLoading(true)
-      const pdfUrl = await dispatch(generatePdf(quote.id)).unwrap()
-      // Open PDF in new tab
-      window.open(pdfUrl, '_blank')
+      const result = await dispatch(generatePdf(quote.id)).unwrap()
+      window.open(result.url, '_blank')
       message.success('PDF généré avec succès')
     } catch (_error) {
       message.error('Erreur lors de la génération du PDF')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRegeneratePdf = async () => {
+    try {
+      setLoading(true)
+      const result = await dispatch(regeneratePdf(quote.id)).unwrap()
+      window.open(result.url, '_blank')
+      message.success('PDF regénéré avec succès')
+    } catch (_error) {
+      message.error('Erreur lors de la regénération du PDF')
     } finally {
       setLoading(false)
     }
@@ -110,7 +131,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       setLoading(true)
       await dispatch(deleteQuote(quote.id)).unwrap()
       message.success('Devis supprimé avec succès')
-      onSuccess?.()
+      onDelete ? onDelete() : onSuccess?.()
     } catch (_error) {
       message.error('Erreur lors de la suppression du devis')
     } finally {
@@ -222,12 +243,24 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
   const menuItems: MenuProps['items'] = [
     {
       key: 'pdf',
-      label: 'Générer PDF',
+      label: pdfUrl ? 'Ouvrir PDF' : 'Générer PDF',
       icon: <FilePdfOutlined />,
       onClick: () => {
-        void handleGeneratePdf()
+        void handleOpenOrGeneratePdf()
       },
     },
+    ...(pdfUrl
+      ? [
+          {
+            key: 'regenerate-pdf',
+            label: 'Regénérer PDF',
+            icon: <SyncOutlined />,
+            onClick: () => {
+              void handleRegeneratePdf()
+            },
+          },
+        ]
+      : []),
     {
       key: 'duplicate',
       label: 'Dupliquer',
@@ -279,7 +312,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
             type="text"
             size="small"
             icon={<FilePdfOutlined />}
-            onClick={handleGeneratePdf}
+            onClick={handleOpenOrGeneratePdf}
             loading={loading}
           />
           <Dropdown menu={{ items: menuItems }} trigger={['click']}>
@@ -294,10 +327,10 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
         key="pdf"
         type="primary"
         icon={<FilePdfOutlined />}
-        onClick={handleGeneratePdf}
+        onClick={handleOpenOrGeneratePdf}
         loading={loading}
       >
-        PDF
+        {pdfUrl ? 'Ouvrir PDF' : 'PDF'}
       </Button>,
     ]
 

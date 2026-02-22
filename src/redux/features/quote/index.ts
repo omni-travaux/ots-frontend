@@ -8,6 +8,7 @@ export {
   deleteQuote,
   duplicateQuote,
   generatePdf,
+  regeneratePdf,
   setFilters,
   clearFilters,
   setCurrentQuote,

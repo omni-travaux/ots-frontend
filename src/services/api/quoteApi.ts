@@ -62,6 +62,11 @@ const quoteApi = {
     return response.data.url
   },
 
+  regeneratePdf: async (id: number) => {
+    const response = await apiClient.post<{ url: string }>(`/quotes/${id}/pdf/regenerate`)
+    return response.data.url
+  },
+
   deleteQuote: async (id: number) => {
     await apiClient.delete(`/quotes/${id}`)
   },

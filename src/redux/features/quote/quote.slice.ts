@@ -122,7 +122,13 @@ export const deleteQuote = createAsyncThunk('quotes/delete', async (id: number) 
 })
 
 export const generatePdf = createAsyncThunk('quotes/generatePDF', async (id: number) => {
-  return await quoteApi.generatePdf(id)
+  const url = await quoteApi.generatePdf(id)
+  return { id, url }
+})
+
+export const regeneratePdf = createAsyncThunk('quotes/regeneratePDF', async (id: number) => {
+  const url = await quoteApi.regeneratePdf(id)
+  return { id, url }
 })
 
 const quoteSlice = createSlice({
@@ -299,6 +305,18 @@ const quoteSlice = createSlice({
     builder.addCase(duplicateQuote.fulfilled, (state: QuoteState, action) => {
       state.items.unshift(toQuoteSummary(action.payload))
       state.currentQuote = action.payload
+    })
+
+    builder.addCase(generatePdf.fulfilled, (state, action) => {
+      if (state.currentQuote?.id === action.payload.id) {
+        state.currentQuote.pdfUrl = action.payload.url
+      }
+    })
+
+    builder.addCase(regeneratePdf.fulfilled, (state, action) => {
+      if (state.currentQuote?.id === action.payload.id) {
+        state.currentQuote.pdfUrl = action.payload.url
+      }
     })
   },
 })
