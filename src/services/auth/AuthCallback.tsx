@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { authService } from './oidcService'
+import { useAuth } from './AuthContext'
 
 /**
  * OIDC Callback Handler Component
@@ -10,12 +11,18 @@ export const AuthCallback: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [error, setError] = useState<string | null>(null)
+  const { refreshUser } = useAuth()
 
   useEffect(() => {
     const handleCallback = async () => {
       try {
         // Handle the callback from OIDC provider
         await authService.handleCallback()
+
+        // Sync the new token into AuthProvider state before navigating,
+        // otherwise ProtectedRoute sees isAuthenticated=false and sends
+        // the user back to /login.
+        await refreshUser()
 
         // Get the return URL from state or default to dashboard
         const returnUrl = authService.getReturnUrl()
@@ -38,7 +45,7 @@ export const AuthCallback: React.FC = () => {
       // No code or error, redirect to login
       navigate('/login', { replace: true })
     }
-  }, [navigate, location])
+  }, [navigate, location, refreshUser])
 
   if (error) {
     return (
