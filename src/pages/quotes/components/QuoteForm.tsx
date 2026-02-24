@@ -697,6 +697,8 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
             <Col span={12}>
               <Form.Item name="unite" label="Unité">
                 <Select placeholder="Unité">
+                  <Select.Option value="forfait">Forfait</Select.Option>
+                  <Select.Option value="unite">Unité</Select.Option>
                   <Select.Option value="piece">Pièce</Select.Option>
                   <Select.Option value="hour">Heure</Select.Option>
                   <Select.Option value="day">Jour</Select.Option>
