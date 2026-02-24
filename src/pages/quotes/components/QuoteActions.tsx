@@ -173,6 +173,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       EXPIRED: 'Expiré',
       CANCELLED: 'Annuler',
       INVOICED: 'Facturer',
+      PARTIALLY_INVOICED: 'Partiellement facturé',
       ARCHIVED: 'Archiver',
     }
     return labels[status] || status
@@ -188,6 +189,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       EXPIRED: <CloseOutlined />,
       CANCELLED: <CloseOutlined />,
       INVOICED: <FilePdfOutlined />,
+      PARTIALLY_INVOICED: <FilePdfOutlined />,
       ARCHIVED: <DeleteOutlined />,
     }
     return icons[status] ?? null
@@ -375,20 +377,6 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
           loading={loading}
         >
           Rejeter
-        </Button>
-      )
-    }
-
-    if (quote.status === 'ACCEPTED' && allowedTransitions.includes('INVOICED')) {
-      buttons.push(
-        <Button
-          key="invoice"
-          type="default"
-          icon={<FilePdfOutlined />}
-          onClick={() => handleQuickStatusChange('INVOICED', 'Devis facturé')}
-          loading={loading}
-        >
-          Facturer
         </Button>
       )
     }

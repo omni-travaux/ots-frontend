@@ -6,6 +6,7 @@ export const QuoteStatus = {
   REJECTED: 'REJECTED',
   EXPIRED: 'EXPIRED',
   CANCELLED: 'CANCELLED',
+  PARTIALLY_INVOICED: 'PARTIALLY_INVOICED',
   INVOICED: 'INVOICED',
   ARCHIVED: 'ARCHIVED',
 } as const
@@ -78,6 +79,11 @@ export const QUOTE_STATUS_CONFIG: Record<QuoteStatusValue, StatusConfig> = {
     label: 'Annulé',
     color: 'default',
     description: 'Devis annulé',
+  },
+  [QuoteStatus.PARTIALLY_INVOICED]: {
+    label: 'Partiellement facturé',
+    color: 'processing',
+    description: 'Devis partiellement facturé',
   },
   [QuoteStatus.INVOICED]: {
     label: 'Facturé',
@@ -233,7 +239,8 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<QuoteStatusValue, QuoteStatusVal
     QuoteStatus.EXPIRED,
     QuoteStatus.CANCELLED,
   ],
-  [QuoteStatus.ACCEPTED]: [QuoteStatus.INVOICED, QuoteStatus.CANCELLED],
+  [QuoteStatus.ACCEPTED]: [QuoteStatus.CANCELLED],
+  [QuoteStatus.PARTIALLY_INVOICED]: [QuoteStatus.CANCELLED],
   [QuoteStatus.REJECTED]: [QuoteStatus.DRAFT, QuoteStatus.ARCHIVED],
   [QuoteStatus.EXPIRED]: [QuoteStatus.DRAFT, QuoteStatus.ARCHIVED],
   [QuoteStatus.CANCELLED]: [QuoteStatus.DRAFT, QuoteStatus.ARCHIVED],

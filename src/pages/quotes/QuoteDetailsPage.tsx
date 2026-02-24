@@ -16,6 +16,8 @@ import {
   Empty,
   message,
 } from 'antd'
+import { FileAddOutlined } from '@ant-design/icons'
+import ConvertToInvoiceModal from './components/ConvertToInvoiceModal'
 import type { ColumnsType } from 'antd/es/table'
 import {
   ArrowLeftOutlined,
@@ -68,6 +70,7 @@ const DevisDetailsPage: React.FC = () => {
   const navigate = useNavigate()
   const dispatch: AppDispatch = useAppDispatch()
   const [activeTab, setActiveTab] = useState<string>('details')
+  const [showConvertModal, setShowConvertModal] = useState(false)
 
   const quotesState = useSelector((state: RootState) => state.quotes)
   const settings = useSelector((state: RootState) => state.settings.data)
@@ -225,6 +228,17 @@ const DevisDetailsPage: React.FC = () => {
               >
                 {getQuoteStatusLabel(devis.status)}
               </Tag>
+              {(devis.status === 'ACCEPTED' || devis.status === 'PARTIALLY_INVOICED') && (
+                <Can do="edit" on="quotes">
+                  <Button
+                    type="primary"
+                    icon={<FileAddOutlined />}
+                    onClick={() => setShowConvertModal(true)}
+                  >
+                    Convertir en facture
+                  </Button>
+                </Can>
+              )}
               <Can do="edit" on="quotes">
                 <QuoteActions
                   quote={toQuoteSummary(devis)}
@@ -488,6 +502,15 @@ const DevisDetailsPage: React.FC = () => {
           ]}
         />
       </Card>
+
+      {devis && (
+        <ConvertToInvoiceModal
+          open={showConvertModal}
+          quote={devis}
+          currencySymbol={currencySymbol}
+          onClose={() => setShowConvertModal(false)}
+        />
+      )}
     </div>
   )
 }
