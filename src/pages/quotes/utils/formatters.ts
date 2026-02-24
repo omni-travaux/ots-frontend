@@ -38,3 +38,13 @@ export function formatNumber(value: number, decimals = 0): string {
 export function formatPercentage(value: number): string {
   return `${value.toFixed(1)}%`
 }
+
+export function formatMoneyCompact(amount: number, currencySymbol = 'DH'): string {
+  if (Math.abs(amount) >= 1_000_000) {
+    return `${(amount / 1_000_000).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} M ${currencySymbol}`
+  }
+  if (Math.abs(amount) >= 1_000) {
+    return `${(amount / 1_000).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} k ${currencySymbol}`
+  }
+  return `${amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currencySymbol}`
+}

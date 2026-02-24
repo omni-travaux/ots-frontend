@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import Seo from '@shared/layouts-components/seo/seo.tsx'
 import Pageheader from '@shared/layouts-components/pageheader/pageheader.tsx'
 import { ClientModal } from './components'
@@ -38,6 +39,7 @@ import { Can } from '@services/auth'
 
 const ClientComponent: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>()
+  const navigate = useNavigate()
   const { data, isLoading, error, isSaving } = useSelector((state: RootState) => state.clients)
   const [messageApi, contextHolder] = message.useMessage()
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -96,6 +98,9 @@ const ClientComponent: React.FC = () => {
             <Avatar src={record.contact?.imageUrl} alt={record.name}>
               {record.name?.[0]?.toUpperCase()}
             </Avatar>
+            <Typography.Link onClick={() => navigate(`/clients/${record.id}`)}>
+              {record.name}
+            </Typography.Link>
           </Space>
         ),
       },
@@ -170,7 +175,7 @@ const ClientComponent: React.FC = () => {
         ),
       },
     ]
-  }, [handleDelete, handleEdit, isSaving])
+  }, [handleDelete, handleEdit, isSaving, navigate])
 
   const expandedRowRender = (record: Client) => {
     const company = record.company

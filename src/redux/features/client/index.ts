@@ -1,4 +1,4 @@
-export { fetchClients, createClient, updateClient, deleteClient } from './client.slice'
+export { fetchClients, createClient, updateClient, deleteClient, fetchClientById, clearCurrentClient } from './client.slice'
 export { clientReducer as clientReducer } from './client.slice'
 
 export type {

@@ -50,14 +50,14 @@ const ClientBasicInfoStep: React.FC<ClientBasicInfoStepProps> = ({
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
       <Paragraph type="secondary">
-        Create a client with basic contact information. You can optionally add company details in
-        the next step.
+        Créez un client avec ses coordonnées de base. Vous pourrez ajouter les informations
+        d'entreprise à l'étape suivante (optionnel).
       </Paragraph>
 
       {onImageChange && (
         <Card size="small" style={{ background: '#fafafa' }}>
           <Space direction="vertical" size="small" style={{ width: '100%' }}>
-            <Text strong>Contact Photo (Optional)</Text>
+            <Text strong>Photo du contact (optionnel)</Text>
             <Space size="large" align="center">
               <Avatar
                 size={80}
@@ -70,7 +70,7 @@ const ClientBasicInfoStep: React.FC<ClientBasicInfoStepProps> = ({
                   <Space>
                     <CameraOutlined />
                     <Text type="secondary" style={{ cursor: 'pointer' }}>
-                      {imagePreview ? 'Change Photo' : 'Upload Photo'}
+                      {imagePreview ? 'Changer la photo' : 'Télécharger une photo'}
                     </Text>
                   </Space>
                 </Upload>
@@ -80,13 +80,13 @@ const ClientBasicInfoStep: React.FC<ClientBasicInfoStepProps> = ({
                     style={{ cursor: 'pointer', fontSize: '12px' }}
                     onClick={onRemoveImage}
                   >
-                    Remove
+                    Supprimer
                   </Text>
                 )}
               </Space>
             </Space>
             <Text type="secondary" style={{ fontSize: '12px' }}>
-              Maximum file size: 5MB. Supported formats: JPG, PNG, GIF
+              Taille maximale : 5 Mo. Formats acceptés : JPG, PNG, GIF
             </Text>
           </Space>
         </Card>

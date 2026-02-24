@@ -64,9 +64,9 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
         <Space direction="horizontal" style={{ width: '100%', justifyContent: 'space-between' }}>
           <Space direction="vertical" size={0}>
             <Title level={5} style={{ margin: 0 }}>
-              Add Company Information
+              Informations entreprise
             </Title>
-            <Text type="secondary">Link this contact to a company (optional)</Text>
+            <Text type="secondary">Associer ce contact à une entreprise (optionnel)</Text>
           </Space>
           <Switch checked={addCompany} onChange={onToggleCompany} />
         </Space>
@@ -78,7 +78,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
           {onLogoChange && (
             <Card size="small" style={{ background: '#fafafa' }}>
               <Space direction="vertical" size="small" style={{ width: '100%' }}>
-                <Text strong>Company Logo (Optional)</Text>
+                <Text strong>Logo de l'entreprise (optionnel)</Text>
                 <Space size="large" align="center">
                   <Avatar
                     size={80}
@@ -92,7 +92,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
                       <Space>
                         <CameraOutlined />
                         <Text type="secondary" style={{ cursor: 'pointer' }}>
-                          {logoPreview ? 'Change Logo' : 'Upload Logo'}
+                          {logoPreview ? 'Changer le logo' : 'Télécharger un logo'}
                         </Text>
                       </Space>
                     </Upload>
@@ -102,13 +102,13 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
                         style={{ cursor: 'pointer', fontSize: '12px' }}
                         onClick={onRemoveLogo}
                       >
-                        Remove
+                        Supprimer
                       </Text>
                     )}
                   </Space>
                 </Space>
                 <Text type="secondary" style={{ fontSize: '12px' }}>
-                  Maximum file size: 5MB. Supported formats: JPG, PNG, GIF
+                  Taille maximale : 5 Mo. Formats acceptés : JPG, PNG, GIF
                 </Text>
               </Space>
             </Card>
@@ -119,7 +119,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             <Divider orientation="left">
               <Space>
                 <BankOutlined />
-                <Text strong>Basic Company Information</Text>
+                <Text strong>Informations générales</Text>
               </Space>
             </Divider>
             <Row gutter={[16, 16]}>
@@ -136,11 +136,11 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             <Divider orientation="left">
               <Space>
                 <SafetyCertificateOutlined />
-                <Text strong>Tax & Legal Identifiers</Text>
+                <Text strong>Identifiants fiscaux & légaux</Text>
               </Space>
             </Divider>
             <Alert
-              message="Required: ICE (15 digits)"
+              message="Obligatoire : ICE (15 chiffres)"
               type="warning"
               showIcon
               style={{ marginBottom: 16 }}
@@ -159,7 +159,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             <Divider orientation="left">
               <Space>
                 <DollarOutlined />
-                <Text strong>Banking Information (Optional)</Text>
+                <Text strong>Informations bancaires (optionnel)</Text>
               </Space>
             </Divider>
             <Row gutter={[16, 16]}>
@@ -175,7 +175,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
 
       {!addCompany && (
         <Alert
-          message="Company information is optional. Toggle the switch above to add company details."
+          message="Les informations d'entreprise sont optionnelles. Activez le bouton ci-dessus pour les ajouter."
           type="info"
           showIcon
           icon={<InfoCircleOutlined />}

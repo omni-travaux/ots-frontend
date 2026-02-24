@@ -4,62 +4,59 @@ import { isValidPhone } from '../utils/validators'
 export const clientBasicFields: FormFieldConfig[] = [
   {
     name: 'name',
-    label: 'Full Name',
+    label: 'Nom complet',
     type: 'text',
-    placeholder: 'John Doe',
+    placeholder: 'Jean Dupont',
     required: true,
     colSize: 12,
+    rules: [{ required: true, message: 'Le nom complet est obligatoire' }],
   },
   {
     name: 'email',
     label: 'Email',
     type: 'email',
-    placeholder: 'john@example.com',
-    required: true,
+    placeholder: 'jean@exemple.com',
+    required: false,
     colSize: 6,
-    rules: [
-      { required: true, message: 'Please enter an email address' },
-      { type: 'email', message: 'Please enter a valid email address' },
-    ],
+    rules: [{ type: 'email', message: 'Veuillez saisir une adresse email valide' }],
   },
   {
     name: 'phone',
-    label: 'Phone',
+    label: 'Téléphone',
     type: 'tel',
     placeholder: '+212 600 000 000',
-    required: true,
+    required: false,
     colSize: 6,
     rules: [
-      { required: true, message: 'Please enter a phone number' },
       {
         validator: (_rule, value: string) => {
           if (!value || isValidPhone(value)) {
             return Promise.resolve()
           }
-          return Promise.reject(new Error('Please enter a valid phone number (10-11 digits)'))
+          return Promise.reject(new Error('Numéro de téléphone invalide (10-11 chiffres)'))
         },
       },
     ],
   },
   {
     name: 'personalAddress',
-    label: 'Address',
+    label: 'Adresse personnelle',
     type: 'text',
-    placeholder: 'Optional personal address',
+    placeholder: 'Adresse personnelle (optionnel)',
     colSize: 12,
   },
   {
     name: 'source',
-    label: 'How did you find them?',
+    label: 'Comment avez-vous connu ce client ?',
     type: 'select',
     required: true,
     colSize: 12,
     options: [
-      { value: 'website', label: 'Website' },
+      { value: 'website', label: 'Site web' },
       { value: 'linkedin', label: 'LinkedIn' },
-      { value: 'referral', label: 'Referral' },
-      { value: 'event', label: 'Event' },
-      { value: 'other', label: 'Other' },
+      { value: 'referral', label: 'Recommandation' },
+      { value: 'event', label: 'Événement' },
+      { value: 'other', label: 'Autre' },
     ],
   },
 ]
@@ -67,7 +64,7 @@ export const clientBasicFields: FormFieldConfig[] = [
 export const companyInfoFields: FormFieldConfig[] = [
   {
     name: 'companyName',
-    label: 'Commercial Name',
+    label: 'Nom commercial',
     type: 'text',
     placeholder: 'Acme Corporation',
     required: true,
@@ -75,14 +72,14 @@ export const companyInfoFields: FormFieldConfig[] = [
   },
   {
     name: 'companyLegalName',
-    label: 'Legal Name',
+    label: 'Raison sociale',
     type: 'text',
     placeholder: 'Acme Corporation SARL',
     colSize: 12,
   },
   {
     name: 'companyCity',
-    label: 'City',
+    label: 'Ville',
     type: 'text',
     placeholder: 'Casablanca',
     required: true,
@@ -90,7 +87,7 @@ export const companyInfoFields: FormFieldConfig[] = [
   },
   {
     name: 'companyAddress',
-    label: 'Complete Address',
+    label: 'Adresse complète',
     type: 'text',
     placeholder: '123 Bd Mohammed V',
     required: true,
@@ -103,11 +100,11 @@ export const companyInfoFields: FormFieldConfig[] = [
     placeholder: '000000000000000',
     required: true,
     maxLength: 15,
-    helpText: '15 digits',
+    helpText: '15 chiffres',
     colSize: 12,
     rules: [
-      { required: true, message: 'Please enter ICE' },
-      { pattern: /^\d{15}$/, message: 'ICE must be exactly 15 digits' },
+      { required: true, message: 'Veuillez saisir l\'ICE' },
+      { pattern: /^\d{15}$/, message: 'L\'ICE doit comporter exactement 15 chiffres' },
     ],
   },
   {
@@ -119,7 +116,7 @@ export const companyInfoFields: FormFieldConfig[] = [
   },
   {
     name: 'patente',
-    label: 'Patente (Tax License)',
+    label: 'Patente',
     type: 'text',
     placeholder: '12345678',
     colSize: 12,
@@ -140,7 +137,7 @@ export const companyInfoFields: FormFieldConfig[] = [
   },
   {
     name: 'bankName',
-    label: 'Bank Name',
+    label: 'Banque',
     type: 'text',
     placeholder: 'Attijariwafa Bank',
     colSize: 12,
@@ -154,7 +151,7 @@ export const companyInfoFields: FormFieldConfig[] = [
   },
   {
     name: 'bankSwift',
-    label: 'SWIFT/BIC Code',
+    label: 'Code SWIFT/BIC',
     type: 'text',
     placeholder: 'BCMAMAMC',
     colSize: 12,

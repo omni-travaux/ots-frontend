@@ -10,6 +10,7 @@ const QuoteDetailsPage = lazy(() => import('@pages/quotes/QuoteDetailsPage'))
 const InvoicesComponent = lazy(() => import('@pages/invoices/InvoiceListPage'))
 const InvoiceDetailsPage = lazy(() => import('@pages/invoices/InvoiceDetailsPage'))
 const ClientComponent = lazy(() => import('@pages/clients/ClientListPage'))
+const ClientDetailsPage = lazy(() => import('@pages/clients/ClientDetailsPage'))
 const SupplierComponent = lazy(() => import('@pages/suppliers/SupplierListPage'))
 const ProductListPage = lazy(() => import('@pages/products/ProductListPage'))
 const ProductCreatePage = lazy(() => import('@pages/products/ProductCreatePage'))
@@ -24,6 +25,7 @@ export const RouteData = [
   { id: 4, path: `${import.meta.env.BASE_URL}factures`, element: <InvoicesComponent /> },
   { id: 17, path: `${import.meta.env.BASE_URL}factures/:id`, element: <InvoiceDetailsPage /> },
   { id: 5, path: `${import.meta.env.BASE_URL}clients`, element: <ClientComponent /> },
+  { id: 19, path: `${import.meta.env.BASE_URL}clients/:id`, element: <ClientDetailsPage /> },
   { id: 7, path: `${import.meta.env.BASE_URL}fournisseurs`, element: <SupplierComponent /> },
   { id: 8, path: `${import.meta.env.BASE_URL}produits`, element: <ProductListPage /> },
   { id: 14, path: `${import.meta.env.BASE_URL}produits/create`, element: <ProductCreatePage /> },

@@ -34,6 +34,7 @@ export interface Client {
 
 export interface ClientState {
   data: Client[]
+  currentClient: Client | null
   isLoading: boolean
   isSaving: boolean
   error: string | null

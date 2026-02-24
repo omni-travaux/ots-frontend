@@ -44,6 +44,11 @@ export const clientApi = {
       .then(response => response.data)
   },
 
+  async getClientById(id: number): Promise<Client> {
+    const response = await apiClient.get<Client>(`/clients/${id}`)
+    return response.data
+  },
+
   async deleteClient(id: number): Promise<void> {
     await apiClient.delete(`/clients/${id}`)
   },

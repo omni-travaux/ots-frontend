@@ -91,7 +91,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
     if (file) {
       const maxSize = 5 * 1024 * 1024
       if (!file.type.startsWith('image/')) {
-        messageApi.error('Please upload an image file')
+        messageApi.error('Veuillez télécharger un fichier image')
         return
       }
       if (file.size > maxSize) {
@@ -113,7 +113,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
     if (file) {
       const maxSize = 5 * 1024 * 1024
       if (!file.type.startsWith('image/')) {
-        messageApi.error('Please upload an image file')
+        messageApi.error('Veuillez télécharger un fichier image')
         return
       }
       if (file.size > maxSize) {
@@ -186,7 +186,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
         typeof error === 'string'
           ? error
           : ((error as Error)?.message ?? 'Failed to save client information')
-      messageApi.error(description)
+      messageApi.error(description ?? 'Erreur lors de l\'enregistrement du client')
     }
   }
 
@@ -216,8 +216,8 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
 
   const steps = useMemo(() => {
     return [
-      { key: 'client-basic', title: 'Client Information' },
-      { key: 'company-info', title: 'Company (Optional)' },
+      { key: 'client-basic', title: 'Informations client' },
+      { key: 'company-info', title: 'Entreprise (optionnel)' },
     ]
   }, [])
 
@@ -343,14 +343,14 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
   const headerTitle = (
     <Flex justify="space-between" align="center" style={{ width: '100%' }}>
       <Typography.Text strong>
-        {isEditMode ? `Edit ${editClient?.name}` : activeTitle}
+        {isEditMode ? `Modifier — ${editClient?.name}` : activeTitle}
       </Typography.Text>
       <Button
         size="small"
         onClick={() => setUseDrawer(true)}
         icon={<i className="ri-expand-diagonal-line" />}
       >
-        Expand
+        Agrandir
       </Button>
     </Flex>
   )
@@ -371,7 +371,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
             {currentStep > 0 ? (
               <Button type="default" onClick={handleBack} disabled={isSaving}>
                 <i className="ri-arrow-left-line" style={{ marginRight: 4 }} />
-                Back
+                Retour
               </Button>
             ) : (
               <div />
@@ -379,7 +379,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
             <Space>
               {!isLastStep && (
                 <Button type="primary" onClick={handleNext} disabled={isSaving}>
-                  Next
+                  Suivant
                   <i className="ri-arrow-right-line" style={{ marginLeft: 4 }} />
                 </Button>
               )}
@@ -387,10 +387,10 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
                 <Button type="primary" onClick={handleSubmit} loading={isSaving}>
                   <i className="ri-check-line" style={{ marginRight: 4 }} />
                   {isEditMode
-                    ? 'Update Client'
+                    ? 'Mettre à jour'
                     : addCompany
-                      ? 'Create Client with Company'
-                      : 'Create Client'}
+                      ? 'Créer avec entreprise'
+                      : 'Créer le client'}
                 </Button>
               )}
             </Space>
@@ -415,17 +415,17 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
                 icon={<i className="ri-arrow-left-line" />}
                 disabled={isSaving}
               >
-                Back
+                Retour
               </Button>
             )}
             {!isLastStep && (
               <Button type="primary" onClick={handleNext} disabled={isSaving}>
-                Next
+                Suivant
               </Button>
             )}
             {isLastStep && (
               <Button type="primary" onClick={handleSubmit} loading={isSaving}>
-                {isEditMode ? 'Update' : 'Finish'}
+                {isEditMode ? 'Mettre à jour' : 'Terminer'}
               </Button>
             )}
           </Space>
