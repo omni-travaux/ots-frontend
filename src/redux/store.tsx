@@ -7,6 +7,7 @@ import { settingsReducer } from '@redux/features/settings'
 import { quoteReducer } from './features/quote'
 import { projectReducer } from './features/project'
 import { invoiceReducer } from './features/invoice'
+import { expenseReducer } from './features/expense'
 
 export const store = configureStore({
   reducer: {
@@ -17,6 +18,7 @@ export const store = configureStore({
     quotes: quoteReducer,
     projects: projectReducer,
     invoices: invoiceReducer,
+    expenses: expenseReducer,
   },
 })
 

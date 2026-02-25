@@ -11,6 +11,7 @@ import type {
 
 const projectInitialState: ProjectState = {
   data: [],
+  currentProject: null,
   isLoading: false,
   isSaving: false,
   error: null,
@@ -21,6 +22,18 @@ const projectInitialState: ProjectState = {
     totalPages: 0,
   },
 }
+
+export const fetchProjectById = createAsyncThunk<Project, number, { rejectValue: string }>(
+  'projects/fetchProjectById',
+  async (id, { rejectWithValue }) => {
+    try {
+      return await projectApi.getProjectById(id)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to fetch project'
+      return rejectWithValue(message)
+    }
+  }
+)
 
 export const createProject = createAsyncThunk<Project, ProjectRequest, { rejectValue: string }>(
   'projects/createProject',
@@ -124,9 +137,26 @@ export const updateProjectStatus = createAsyncThunk<
 const projectSlice = createSlice({
   name: 'projects',
   initialState: projectInitialState,
-  reducers: {},
+  reducers: {
+    clearCurrentProject: state => {
+      state.currentProject = null
+    },
+  },
   extraReducers: builder => {
     builder
+
+      .addCase(fetchProjectById.pending, state => {
+        state.isLoading = true
+        state.error = null
+      })
+      .addCase(fetchProjectById.fulfilled, (state, action) => {
+        state.isLoading = false
+        state.currentProject = action.payload
+      })
+      .addCase(fetchProjectById.rejected, (state, action) => {
+        state.isLoading = false
+        state.error = action.payload ?? action.error.message ?? 'Unable to fetch project'
+      })
 
       .addCase(createProject.pending, state => {
         state.isSaving = true
@@ -213,4 +243,5 @@ const projectSlice = createSlice({
   },
 })
 
+export const { clearCurrentProject } = projectSlice.actions
 export const projectReducer = projectSlice.reducer

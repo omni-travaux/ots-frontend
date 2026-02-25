@@ -20,10 +20,12 @@ import {
   ProjectOutlined,
   TeamOutlined,
   WalletOutlined,
+  MinusCircleOutlined,
 } from '@ant-design/icons'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@redux/store'
 import { fetchInvoiceMetrics, fetchInvoices } from '@redux/features/invoice/invoice.slice'
+import { fetchExpenseMetrics } from '@redux/features/expense/expense.slice'
 import { fetchQuotes } from '@redux/features/quote/quote.slice'
 import { fetchProjects } from '@redux/features/project/project.slice'
 import { fetchClients } from '@redux/features/client'
@@ -43,6 +45,7 @@ const DashboardPage: React.FC = () => {
   const { metrics, items: invoices, loading: invoicesLoading } = useSelector(
     (state: RootState) => state.invoices
   )
+  const expenseMetrics = useSelector((state: RootState) => state.expenses.metrics)
   const { items: quotes, loading: quotesLoading } = useSelector(
     (state: RootState) => state.quotes
   )
@@ -51,6 +54,7 @@ const DashboardPage: React.FC = () => {
 
   useEffect(() => {
     void dispatch(fetchInvoiceMetrics())
+    void dispatch(fetchExpenseMetrics())
     void dispatch(fetchInvoices({ filters: {}, page: 0, limit: 5 }))
     void dispatch(fetchQuotes({ filters: {}, page: 0, limit: 5 }))
     void dispatch(fetchProjects({ page: 0, size: 100 }))
@@ -230,6 +234,16 @@ const DashboardPage: React.FC = () => {
               value={formatMoneyCompact(parseFloat(metrics?.totalOutstanding ?? '0'))}
               valueStyle={parseFloat(metrics?.totalOutstanding ?? '0') > 0 ? { color: '#faad14' } : undefined}
               prefix={<WalletOutlined />}
+            />
+          </Card>
+        </Col>
+        <Col xs={12} sm={8} md={4}>
+          <Card size="small">
+            <Statistic
+              title="Total dépenses"
+              value={formatMoneyCompact(parseFloat(expenseMetrics?.totalAmount ?? '0'))}
+              valueStyle={{ color: '#cf1322' }}
+              prefix={<MinusCircleOutlined />}
             />
           </Card>
         </Col>

@@ -14,6 +14,7 @@ const quoteApi = {
   getQuotes: async (filters?: QuoteFilters) => {
     const params = new URLSearchParams()
     if (filters?.clientId) params.append('clientId', filters.clientId.toString())
+    if (filters?.projectId) params.append('projectId', filters.projectId.toString())
     if (filters?.status) params.append('status', filters.status)
     if (filters?.search) params.append('search', filters.search)
     if (filters?.page !== undefined) params.append('page', filters.page.toString())

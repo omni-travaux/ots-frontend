@@ -25,6 +25,7 @@ export interface Project {
 
 export interface ProjectState {
   data: Project[]
+  currentProject: Project | null
   isLoading: boolean
   isSaving: boolean
   error: string | null

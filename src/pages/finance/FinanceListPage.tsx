@@ -1,23 +1,442 @@
-import Seo from '@shared/layouts-components/seo/seo.tsx'
-import Pageheader from '@shared/layouts-components/pageheader/pageheader.tsx'
-import { Row } from 'react-bootstrap'
-import React, { Fragment } from 'react'
+import React, { useEffect, useState } from 'react'
+import {
+  Table,
+  Card,
+  Button,
+  Space,
+  Tag,
+  Input,
+  Select,
+  Row,
+  Col,
+  Statistic,
+  Badge,
+  Tooltip,
+  Popconfirm,
+  message,
+  DatePicker,
+} from 'antd'
+import type { ResizeCallbackData } from 'react-resizable'
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  ReloadOutlined,
+  FilterOutlined,
+  FileTextOutlined,
+  EuroOutlined,
+} from '@ant-design/icons'
+import { useSelector } from 'react-redux'
+import type { RootState } from '@redux/store.tsx'
+import { useAppDispatch } from '@redux/store.tsx'
+import type { ColumnsType } from 'antd/es/table'
+import dayjs from 'dayjs'
+import { ResizableTableTitle } from '@shared/@spk-reusable-components/general-reusable/reusable-table-components'
+import {
+  fetchExpenses,
+  fetchExpenseMetrics,
+  deleteExpense,
+  setFilters,
+  type ExpenseSummary,
+  type ExpenseFilters,
+  getExpenseCategoryLabel,
+  getExpenseCategoryColor,
+  getPaymentMethodExpenseLabel,
+  ExpenseCategory,
+} from '@redux/features/expense'
+import ExpenseModal from './ExpenseModal'
+import { formatMoney } from '@/pages/invoices/utils/formatters'
+
+const { Search } = Input
+const { RangePicker } = DatePicker
 
 const FinanceListPage: React.FC = () => {
-  return (
-    <Fragment>
-      <Seo title="Finance-List" />
+  const dispatch = useAppDispatch()
+  const expenseState = useSelector((state: RootState) => state.expenses)
+  const settings = useSelector((state: RootState) => state.settings.data)
+  const expenseList = expenseState.items || []
+  const loading = expenseState.loading
+  const totalElements = expenseState.pagination?.total || 0
+  const currentPage = expenseState.pagination?.page ?? 0
+  const metrics = expenseState.metrics
 
-      <Pageheader
-        title="Finance"
-        subtitle="Finance"
-        currentPage="Finance List"
-        activePage="Finance List"
+  const currency = settings?.tax?.currency ?? 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+
+  const [showFilters, setShowFilters] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editingId, setEditingId] = useState<number | null>(null)
+
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>({
+    number: 130,
+    date: 110,
+    description: 220,
+    category: 140,
+    vendor: 150,
+    amount: 130,
+    tva: 110,
+    payment: 140,
+    project: 150,
+    actions: 100,
+  })
+
+  useEffect(() => {
+    dispatch(fetchExpenses({ filters: expenseState.filters, page: currentPage, limit: 20 }))
+    dispatch(fetchExpenseMetrics())
+  }, [])
+
+  const handleSearch = (value: string) => {
+    const newFilters: ExpenseFilters = { ...expenseState.filters, search: value || undefined }
+    dispatch(setFilters(newFilters))
+    dispatch(fetchExpenses({ filters: newFilters, page: 0 }))
+  }
+
+  const handleCategoryFilter = (value: string | undefined) => {
+    const newFilters: ExpenseFilters = {
+      ...expenseState.filters,
+      category: value as ExpenseFilters['category'],
+    }
+    dispatch(setFilters(newFilters))
+    dispatch(fetchExpenses({ filters: newFilters, page: 0 }))
+  }
+
+  const handleDateRangeFilter = (dates: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => {
+    const newFilters: ExpenseFilters = {
+      ...expenseState.filters,
+      dateFrom: dates?.[0]?.format('YYYY-MM-DD'),
+      dateTo: dates?.[1]?.format('YYYY-MM-DD'),
+    }
+    dispatch(setFilters(newFilters))
+    dispatch(fetchExpenses({ filters: newFilters, page: 0 }))
+  }
+
+  const handleRefresh = () => {
+    dispatch(fetchExpenses({ filters: expenseState.filters, page: currentPage }))
+    dispatch(fetchExpenseMetrics())
+  }
+
+  const handlePageChange = (page: number) => {
+    dispatch(fetchExpenses({ filters: expenseState.filters, page: page - 1, limit: 20 }))
+  }
+
+  const handleDelete = async (id: number) => {
+    try {
+      await dispatch(deleteExpense(id)).unwrap()
+      message.success('Dépense supprimée')
+      dispatch(fetchExpenseMetrics())
+    } catch {
+      message.error('Erreur lors de la suppression')
+    }
+  }
+
+  const handleEdit = (id: number) => {
+    setEditingId(id)
+    setModalOpen(true)
+  }
+
+  const handleModalClose = () => {
+    setModalOpen(false)
+    setEditingId(null)
+  }
+
+  const handleSaved = () => {
+    dispatch(fetchExpenses({ filters: expenseState.filters, page: currentPage }))
+    dispatch(fetchExpenseMetrics())
+  }
+
+  const handleResize =
+    (key: string) =>
+    (_: React.SyntheticEvent, { size }: ResizeCallbackData) => {
+      setColumnWidths(prev => ({ ...prev, [key]: size.width }))
+    }
+
+  const columns: ColumnsType<ExpenseSummary> = [
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.number} onResize={handleResize('number')}>
+          N° Dépense
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'number',
+      key: 'number',
+      width: columnWidths.number,
+      render: (text: string) => <strong>{text}</strong>,
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.date} onResize={handleResize('date')}>
+          Date
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'date',
+      key: 'date',
+      width: columnWidths.date,
+      render: (date: string) => dayjs(date).format('DD/MM/YYYY'),
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.description} onResize={handleResize('description')}>
+          Description
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'description',
+      key: 'description',
+      width: columnWidths.description,
+      ellipsis: true,
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.category} onResize={handleResize('category')}>
+          Catégorie
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'category',
+      key: 'category',
+      width: columnWidths.category,
+      render: (cat: ExpenseSummary['category']) => (
+        <Tag color={getExpenseCategoryColor(cat)}>{getExpenseCategoryLabel(cat)}</Tag>
+      ),
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.vendor} onResize={handleResize('vendor')}>
+          Fournisseur
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'vendorName',
+      key: 'vendorName',
+      width: columnWidths.vendor,
+      render: (v: string | null) => v ?? '—',
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.amount} onResize={handleResize('amount')}>
+          Montant HT
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'amount',
+      key: 'amount',
+      width: columnWidths.amount,
+      align: 'right',
+      render: (v: string) => formatMoney(parseFloat(v), currency, currencySymbol),
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.tva} onResize={handleResize('tva')}>
+          TVA
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'taxAmount',
+      key: 'taxAmount',
+      width: columnWidths.tva,
+      align: 'right',
+      render: (v: string, record: ExpenseSummary) => (
+        <span style={{ color: record.isTaxRecoverable ? '#52c41a' : 'inherit' }}>
+          {formatMoney(parseFloat(v), currency, currencySymbol)}
+          {record.isTaxRecoverable && (
+            <Tooltip title="TVA déductible">
+              <span style={{ marginLeft: 4, fontSize: 10 }}>✓</span>
+            </Tooltip>
+          )}
+        </span>
+      ),
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.payment} onResize={handleResize('payment')}>
+          Mode paiement
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'paymentMethod',
+      key: 'paymentMethod',
+      width: columnWidths.payment,
+      render: (v: ExpenseSummary['paymentMethod']) => getPaymentMethodExpenseLabel(v),
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.project} onResize={handleResize('project')}>
+          Projet
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'projectName',
+      key: 'projectName',
+      width: columnWidths.project,
+      render: (v: string | null) => v ?? '—',
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      width: columnWidths.actions,
+      fixed: 'right',
+      render: (_: unknown, record: ExpenseSummary) => (
+        <Space>
+          <Tooltip title="Modifier">
+            <Button
+              type="text"
+              icon={<EditOutlined />}
+              onClick={e => {
+                e.stopPropagation()
+                handleEdit(record.id)
+              }}
+            />
+          </Tooltip>
+          <Popconfirm
+            title="Supprimer cette dépense ?"
+            onConfirm={() => handleDelete(record.id)}
+            okText="Oui"
+            cancelText="Non"
+          >
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={e => e.stopPropagation()}
+            />
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ]
+
+  const categoryOptions = Object.entries(ExpenseCategory).map(([, value]) => ({
+    value,
+    label: getExpenseCategoryLabel(value),
+  }))
+
+  return (
+    <div style={{ padding: '24px' }}>
+      {metrics && (
+        <Row gutter={16} style={{ marginBottom: 24 }}>
+          <Col span={6}>
+            <Card>
+              <Statistic
+                title="Total dépenses"
+                value={parseFloat(metrics.totalAmount)}
+                precision={2}
+                suffix={currencySymbol}
+                prefix={<FileTextOutlined />}
+                valueStyle={{ color: '#cf1322' }}
+              />
+            </Card>
+          </Col>
+          <Col span={6}>
+            <Card>
+              <Statistic
+                title="TVA totale"
+                value={parseFloat(metrics.totalTaxAmount)}
+                precision={2}
+                suffix={currencySymbol}
+                prefix={<EuroOutlined />}
+              />
+            </Card>
+          </Col>
+          <Col span={6}>
+            <Card>
+              <Statistic
+                title="TVA récupérable"
+                value={parseFloat(metrics.totalRecoverableTax)}
+                precision={2}
+                suffix={currencySymbol}
+                valueStyle={{ color: '#52c41a' }}
+              />
+            </Card>
+          </Col>
+          <Col span={6}>
+            <Card>
+              <Statistic
+                title="Nombre de dépenses"
+                value={metrics.expenseCount}
+              />
+            </Card>
+          </Col>
+        </Row>
+      )}
+
+      <Card
+        title={
+          <Space>
+            <span>Dépenses</span>
+            <Badge count={totalElements} showZero style={{ backgroundColor: '#1890ff' }} />
+          </Space>
+        }
+        extra={
+          <Space>
+            <Tooltip title={showFilters ? 'Masquer les filtres' : 'Afficher les filtres'}>
+              <Button
+                icon={<FilterOutlined />}
+                onClick={() => setShowFilters(v => !v)}
+                type={showFilters ? 'primary' : 'default'}
+              />
+            </Tooltip>
+            <Button icon={<ReloadOutlined />} onClick={handleRefresh} />
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                setEditingId(null)
+                setModalOpen(true)
+              }}
+            >
+              Nouvelle dépense
+            </Button>
+          </Space>
+        }
+      >
+        {showFilters && (
+          <Row gutter={12} style={{ marginBottom: 16 }}>
+            <Col span={6}>
+              <Search
+                placeholder="Description, fournisseur, N°..."
+                allowClear
+                onSearch={handleSearch}
+                defaultValue={expenseState.filters.search}
+              />
+            </Col>
+            <Col span={4}>
+              <Select
+                placeholder="Catégorie"
+                allowClear
+                style={{ width: '100%' }}
+                onChange={handleCategoryFilter}
+                value={expenseState.filters.category}
+                options={categoryOptions}
+              />
+            </Col>
+            <Col span={7}>
+              <RangePicker
+                style={{ width: '100%' }}
+                format="DD/MM/YYYY"
+                onChange={dates => handleDateRangeFilter(dates as [dayjs.Dayjs | null, dayjs.Dayjs | null] | null)}
+              />
+            </Col>
+          </Row>
+        )}
+
+        <Table<ExpenseSummary>
+          rowKey="id"
+          dataSource={expenseList}
+          columns={columns}
+          loading={loading}
+          scroll={{ x: 1400 }}
+          components={{ header: { cell: ResizableTableTitle } }}
+          pagination={{
+            current: currentPage + 1,
+            pageSize: 20,
+            total: totalElements,
+            showSizeChanger: false,
+            showTotal: total => `${total} dépense${total !== 1 ? 's' : ''}`,
+            onChange: handlePageChange,
+          }}
+        />
+      </Card>
+
+      <ExpenseModal
+        open={modalOpen}
+        editingId={editingId}
+        onClose={handleModalClose}
+        onSaved={handleSaved}
       />
-      <Row>
-        <div data-client-id={1}>John Doe</div>
-      </Row>
-    </Fragment>
+    </div>
   )
 }
 

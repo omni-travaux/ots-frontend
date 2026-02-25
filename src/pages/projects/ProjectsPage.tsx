@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Card,
   Space,
@@ -41,6 +42,7 @@ import Seo from '@/shared/layouts-components/seo/seo'
 import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
 
 const ProjectsPage: React.FC = () => {
+  const navigate = useNavigate()
   const dispatch: AppDispatch = useDispatch()
   const {
     data: projects,
@@ -183,7 +185,11 @@ const ProjectsPage: React.FC = () => {
       key: 'name',
       width: 250,
       ellipsis: true,
-      render: (text: string) => <strong>{text}</strong>,
+      render: (text: string, record: Project) => (
+        <a onClick={() => navigate(`/projects/${record.id}`)} style={{ fontWeight: 600 }}>
+          {text}
+        </a>
+      ),
     },
     {
       title: 'Client',

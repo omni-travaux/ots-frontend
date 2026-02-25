@@ -55,6 +55,12 @@ import {
   getAvailableInvoiceTransitions,
   type InvoiceStatusValue,
 } from '@redux/features/invoice'
+import {
+  fetchExpenses,
+  getExpenseCategoryLabel,
+  getExpenseCategoryColor,
+  getPaymentMethodExpenseLabel,
+} from '@redux/features/expense'
 import { formatMoney } from './utils/formatters'
 import AddPaymentModal from './components/AddPaymentModal'
 import CreatePartialInvoiceModal from './components/CreatePartialInvoiceModal'
@@ -71,6 +77,7 @@ const InvoiceDetailsPage: React.FC = () => {
   const invoice = invoiceState.currentInvoice
   const history = invoiceState.invoiceHistory
   const loading = invoiceState.loading
+  const linkedExpenses = useSelector((state: RootState) => state.expenses.items)
 
   const currency = settings?.tax?.currency ?? 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
@@ -95,6 +102,9 @@ const InvoiceDetailsPage: React.FC = () => {
     setActiveTab(key)
     if (key === 'history' && history.length === 0 && id) {
       dispatch(fetchInvoiceHistory(Number(id)))
+    }
+    if (key === 'costs' && linkedExpenses.length === 0 && id) {
+      dispatch(fetchExpenses({ filters: { invoiceId: Number(id) } }))
     }
   }
 
@@ -219,7 +229,7 @@ const InvoiceDetailsPage: React.FC = () => {
     <div style={{ padding: 24 }}>
       {/* Header */}
       <Space style={{ marginBottom: 16 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/factures')}>
+        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>
           Retour
         </Button>
       </Space>
@@ -405,6 +415,32 @@ const InvoiceDetailsPage: React.FC = () => {
               )
             ),
           }] : []),
+          {
+            key: 'costs',
+            label: 'Coûts liés',
+            children: (
+              linkedExpenses.length === 0 ? (
+                <Empty description="Aucune dépense liée à cette facture" />
+              ) : (
+                <Table
+                  rowKey="id"
+                  size="small"
+                  pagination={false}
+                  dataSource={linkedExpenses}
+                  columns={[
+                    { title: 'N°', dataIndex: 'number', key: 'number', render: (v: string) => <strong>{v}</strong> },
+                    { title: 'Date', dataIndex: 'date', key: 'date', render: (d: string) => dayjs(d).format('DD/MM/YYYY') },
+                    { title: 'Description', dataIndex: 'description', key: 'description', ellipsis: true },
+                    { title: 'Catégorie', dataIndex: 'category', key: 'category', render: (c: string) => <Tag color={getExpenseCategoryColor(c as Parameters<typeof getExpenseCategoryColor>[0])}>{getExpenseCategoryLabel(c as Parameters<typeof getExpenseCategoryLabel>[0])}</Tag> },
+                    { title: 'Fournisseur', dataIndex: 'vendorName', key: 'vendor', render: (v: string | null) => v ?? '—' },
+                    { title: 'Montant HT', dataIndex: 'amount', key: 'amount', align: 'right' as const, render: (v: string) => formatMoney(parseFloat(v), currency, currencySymbol) },
+                    { title: 'TVA', dataIndex: 'taxAmount', key: 'tva', align: 'right' as const, render: (v: string) => formatMoney(parseFloat(v), currency, currencySymbol) },
+                    { title: 'Paiement', dataIndex: 'paymentMethod', key: 'payment', render: (m: string) => getPaymentMethodExpenseLabel(m as Parameters<typeof getPaymentMethodExpenseLabel>[0]) },
+                  ]}
+                />
+              )
+            ),
+          },
           {
             key: 'history',
             label: <span><HistoryOutlined /> Historique</span>,

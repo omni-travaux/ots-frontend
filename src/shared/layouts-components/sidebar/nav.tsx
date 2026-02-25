@@ -75,14 +75,6 @@ export const MENUITEMS: MenuItem[] = [
             selected: false,
             dirchange: false,
           },
-          {
-            path: `${import.meta.env.BASE_URL}paiements`,
-            title: 'Paiements',
-            type: 'link',
-            active: false,
-            selected: false,
-            dirchange: false,
-          },
         ],
       },
       {
@@ -137,11 +129,11 @@ export const MENUITEMS: MenuItem[] = [
   {
     title: 'Rapports',
     icon: Svgicons.Chartsicon,
-    type: 'link',
-    path: `${import.meta.env.BASE_URL}rapports`,
+    type: 'empty',
     active: false,
     selected: false,
     dirchange: false,
+    badgetxt: <span style={{ fontSize: 10, padding: '1px 6px', background: '#faad14', color: '#fff', borderRadius: 4 }}>Bientôt</span>,
   },
 
   {

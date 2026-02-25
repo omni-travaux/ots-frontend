@@ -117,7 +117,7 @@ const DevisDetailsPage: React.FC = () => {
   }
 
   const handleBack = () => {
-    void navigate('/devis')
+    void navigate(-1)
   }
 
   if (loading && !devis) {
