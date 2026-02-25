@@ -164,41 +164,39 @@ const DevisDetailsPage: React.FC = () => {
     },
     {
       title: 'Désignation',
-      dataIndex: 'designation',
       key: 'designation',
       ellipsis: true,
+      render: (_: unknown, record: QuoteLine) => record.product.designation,
     },
     {
       title: 'Quantité',
       key: 'quantity',
       width: 120,
       align: 'right',
-      render: (_, record) => {
-        return `${record.product.quantity} ${record.product.unitLabel}`
-      },
+      render: (_: unknown, record: QuoteLine) =>
+        record.lineType === 'SECTION'
+          ? null
+          : `${record.product.quantity} ${record.product.unitLabel}`,
     },
     {
       title: 'Prix U. HT',
       key: 'unitPrice',
       width: 110,
       align: 'right',
-      render: (_, record) =>
-        formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
-    },
-    {
-      title: 'Remise',
-      key: 'discount',
-      width: 90,
-      align: 'right',
-      render: (_, record) =>
-        `${record.product.discountRate ? parseFloat(record.product.discountRate) : 0}%`,
+      render: (_: unknown, record: QuoteLine) =>
+        record.lineType === 'SECTION'
+          ? null
+          : formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
     },
     {
       title: 'Total HT',
       key: 'total',
       width: 120,
       align: 'right',
-      render: (_, record) => formatMoney(parseFloat(record.lineTotal), currency, currencySymbol),
+      render: (_: unknown, record: QuoteLine) =>
+        record.lineType === 'SECTION'
+          ? null
+          : formatMoney(parseFloat(record.lineTotal), currency, currencySymbol),
     },
   ]
 
@@ -405,6 +403,12 @@ const DevisDetailsPage: React.FC = () => {
                       pagination={false}
                       size="small"
                       scroll={{ x: 'max-content' }}
+                      onRow={(record: QuoteLine) => ({
+                        style:
+                          record.lineType === 'SECTION'
+                            ? { background: '#f0f5ff', fontWeight: 600 }
+                            : undefined,
+                      })}
                     />
                   </Card>
 

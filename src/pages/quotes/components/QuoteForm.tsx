@@ -18,6 +18,9 @@ import {
   Tag,
   Typography,
   Radio,
+  Modal,
+  Tooltip,
+  Alert,
 } from 'antd'
 import {
   PlusOutlined,
@@ -28,6 +31,8 @@ import {
   HolderOutlined,
   UserOutlined,
   ProjectOutlined,
+  AppstoreAddOutlined,
+  UploadOutlined,
 } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
@@ -49,6 +54,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Quote, QuoteLine } from '@redux/features/quote'
+import ExcelImportModal from './ExcelImportModal'
 import type { LineTypeValue, ComplexityLevel } from '@redux/features/quote/quote.enums'
 import { getLineTypeLabel, getLineTypeColor } from '@redux/features/quote'
 import { formatMoney, calculateQuoteTotals } from '../utils'
@@ -111,9 +117,13 @@ const SortableRow: React.FC<SortableRowProps> = ({ id, children, style: external
   )
 }
 
+const DRAFT_KEY = 'quote_draft'
+
 const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading }) => {
   const [form] = Form.useForm()
   const [lines, setLines] = useState<QuoteLine[]>(devis?.lines ?? [])
+  const [hasDraft, setHasDraft] = useState(false)
+  const [draftDate, setDraftDate] = useState<string | null>(null)
   const [showLineDrawer, setShowLineDrawer] = useState(false)
   const [editingLine, setEditingLine] = useState<QuoteLine | null>(null)
   const [lineForm] = Form.useForm()
@@ -167,6 +177,63 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
     }
   }, [devis, form])
 
+  // ─── Draft: check on mount (create mode only) ────────────────────────────
+  useEffect(() => {
+    if (devis) return
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY)
+      if (raw) {
+        const draft = JSON.parse(raw) as { savedAt: string }
+        setHasDraft(true)
+        setDraftDate(draft.savedAt)
+      }
+    } catch { /* ignore */ }
+  }, [devis])
+
+  // ─── Draft: auto-save on every lines change (create mode only) ───────────
+  useEffect(() => {
+    if (devis) return
+    try {
+      const formValues = form.getFieldsValue() as Record<string, unknown> & { validityDate?: { toISOString?: () => string } }
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({
+          savedAt: new Date().toISOString(),
+          formValues: {
+            ...formValues,
+            validityDate:
+              formValues.validityDate && typeof formValues.validityDate.toISOString === 'function'
+                ? formValues.validityDate.toISOString()
+                : null,
+          },
+          lines,
+        }),
+      )
+    } catch { /* ignore */ }
+  }, [lines, devis, form])
+
+  const handleRestoreDraft = () => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY)
+      if (!raw) return
+      const draft = JSON.parse(raw) as { formValues: Record<string, unknown> & { validityDate?: string }; lines: QuoteLine[] }
+      form.setFieldsValue({
+        ...draft.formValues,
+        validityDate: draft.formValues.validityDate ? dayjs(draft.formValues.validityDate) : undefined,
+      })
+      setLines(draft.lines)
+      setHasDraft(false)
+      void message.success('Brouillon restauré')
+    } catch {
+      void message.error('Impossible de restaurer le brouillon')
+    }
+  }
+
+  const handleDismissDraft = () => {
+    localStorage.removeItem(DRAFT_KEY)
+    setHasDraft(false)
+  }
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
 
@@ -188,10 +255,48 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
     }
   }
 
+  const [sectionModalOpen, setSectionModalOpen] = useState(false)
+  const [sectionName, setSectionName] = useState('')
+  const [importModalOpen, setImportModalOpen] = useState(false)
+
   const handleAddLine = () => {
     setEditingLine(null)
     lineForm.resetFields()
     setShowLineDrawer(true)
+  }
+
+  const handleAddSection = () => {
+    setSectionName('')
+    setSectionModalOpen(true)
+  }
+
+  const handleConfirmSection = () => {
+    const label = sectionName.trim()
+    if (!label) {
+      void message.warning('Veuillez saisir un nom de section')
+      return
+    }
+    const newSection: QuoteLine = {
+      id: Date.now(),
+      lineOrder: lines.length,
+      lineType: 'SECTION',
+      product: {
+        designation: label,
+        quantity: '1',
+        unitLabel: '',
+        unitPrice: '0',
+        discountRate: null,
+        discountAmount: null,
+      },
+      lineTotal: '0',
+      metadata: null,
+    }
+    setLines(prev =>
+      [...prev, newSection].map((l, idx) => ({ ...l, lineOrder: idx })),
+    )
+    setSectionModalOpen(false)
+    setSectionName('')
+    void message.success('Section ajoutée')
   }
 
   const handleEditLine = (line: QuoteLine) => {
@@ -336,6 +441,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       }
 
       await onSave(quoteData)
+      if (!devis) localStorage.removeItem(DRAFT_KEY)
     } catch (error) {
       console.error('Form validation failed:', error)
     }
@@ -360,16 +466,20 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       title: 'Désignation',
       key: 'designation',
       ellipsis: true,
-      render: (_: unknown, record: QuoteLine) => record.product.designation,
+      render: (_: unknown, record: QuoteLine) =>
+        record.lineType === 'SECTION' ? (
+          <Text strong style={{ color: '#1890ff' }}>{record.product.designation}</Text>
+        ) : (
+          record.product.designation
+        ),
     },
     {
       title: 'Quantité',
       key: 'quantity',
       width: 100,
       align: 'right' as const,
-      render: (_: unknown, record: QuoteLine) => {
-        return `${record.product.quantity} ${record.product.unitLabel}`
-      },
+      render: (_: unknown, record: QuoteLine) =>
+        record.lineType === 'SECTION' ? null : `${record.product.quantity} ${record.product.unitLabel}`,
     },
     {
       title: 'Prix Unit.',
@@ -377,16 +487,19 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       width: 120,
       align: 'right' as const,
       render: (_: unknown, record: QuoteLine) =>
-        formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
+        record.lineType === 'SECTION'
+          ? null
+          : formatMoney(parseFloat(record.product.unitPrice), currency, currencySymbol),
     },
     {
       title: 'Total HT',
       key: 'total',
       width: 120,
       align: 'right' as const,
-      render: (_: unknown, record: QuoteLine) => (
-        <Text strong>{formatMoney(parseFloat(record.lineTotal), currency, currencySymbol)}</Text>
-      ),
+      render: (_: unknown, record: QuoteLine) =>
+        record.lineType === 'SECTION' ? null : (
+          <Text strong>{formatMoney(parseFloat(record.lineTotal), currency, currencySymbol)}</Text>
+        ),
     },
     {
       title: 'Actions',
@@ -416,7 +529,47 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
 
   return (
     <>
-      <Form form={form} layout="vertical">
+      {hasDraft && !devis && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="Brouillon non sauvegardé"
+          description={`Un brouillon a été trouvé (${draftDate ? new Date(draftDate).toLocaleString('fr-MA') : ''}). Souhaitez-vous le restaurer ?`}
+          action={
+            <Space>
+              <Button size="small" type="primary" onClick={handleRestoreDraft}>Restaurer</Button>
+              <Button size="small" onClick={handleDismissDraft}>Ignorer</Button>
+            </Space>
+          }
+        />
+      )}
+
+      <Form
+        form={form}
+        layout="vertical"
+        onValuesChange={() => {
+          if (!devis) {
+            try {
+              const formValues = form.getFieldsValue() as Record<string, unknown> & { validityDate?: { toISOString?: () => string } }
+              localStorage.setItem(
+                DRAFT_KEY,
+                JSON.stringify({
+                  savedAt: new Date().toISOString(),
+                  formValues: {
+                    ...formValues,
+                    validityDate:
+                      formValues.validityDate && typeof formValues.validityDate.toISOString === 'function'
+                        ? formValues.validityDate.toISOString()
+                        : null,
+                  },
+                  lines,
+                }),
+              )
+            } catch { /* ignore */ }
+          }
+        }}
+      >
         <Card title="Informations Générales" style={{ marginBottom: 16 }}>
           <Row gutter={[16, 16]}>
             <Col xs={24}>
@@ -545,9 +698,19 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         <Card
           title="Lignes du Devis"
           extra={
-            <Button type="primary" icon={<PlusOutlined />} onClick={handleAddLine}>
-              Ajouter une Ligne
-            </Button>
+            <Space>
+              <Tooltip title="Importer depuis Excel">
+                <Button icon={<UploadOutlined />} onClick={() => setImportModalOpen(true)}>
+                  Importer
+                </Button>
+              </Tooltip>
+              <Button icon={<AppstoreAddOutlined />} onClick={handleAddSection}>
+                Ajouter une Section
+              </Button>
+              <Button type="primary" icon={<PlusOutlined />} onClick={handleAddLine}>
+                Ajouter une Ligne
+              </Button>
+            </Space>
           }
           style={{ marginBottom: 16 }}
         >
@@ -567,6 +730,11 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 pagination={false}
                 scroll={{ x: 1200 }}
                 locale={{ emptyText: 'Aucune ligne ajoutée' }}
+                onRow={record => ({
+                  style: record.lineType === 'SECTION'
+                    ? { background: '#f0f5ff', fontWeight: 600 }
+                    : undefined,
+                })}
                 components={{
                   body: {
                     row: (props: SortableRowProps & { 'data-row-key': string }) => {
@@ -751,6 +919,40 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           </Form.Item>
         </Form>
       </Drawer>
+
+      {/* Excel import modal */}
+      <ExcelImportModal
+        open={importModalOpen}
+        onCancel={() => setImportModalOpen(false)}
+        currentLineCount={lines.length}
+        onImport={newLines => {
+          setLines(prev =>
+            [...prev, ...newLines].map((l, idx) => ({ ...l, lineOrder: idx })),
+          )
+          setImportModalOpen(false)
+          void message.success(`${newLines.length} ligne(s) importée(s)`)
+        }}
+      />
+
+      {/* Section modal */}
+      <Modal
+        title="Ajouter une section"
+        open={sectionModalOpen}
+        onOk={handleConfirmSection}
+        onCancel={() => setSectionModalOpen(false)}
+        okText="Ajouter"
+        cancelText="Annuler"
+        destroyOnHidden
+      >
+        <Input
+          placeholder="Ex: ÉTANCHÉITÉ, CLIMATISATION, PLOMBERIE..."
+          value={sectionName}
+          onChange={e => setSectionName(e.target.value)}
+          onPressEnter={handleConfirmSection}
+          autoFocus
+          style={{ marginTop: 8 }}
+        />
+      </Modal>
     </>
   )
 }
