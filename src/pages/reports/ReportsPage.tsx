@@ -622,7 +622,7 @@ const ReportsPage: React.FC = () => {
         tabList={tabItems.map(t => ({ key: t.key, label: t.label }))}
         activeTabKey={activeTab}
         onTabChange={handleTabChange}
-        bodyStyle={{ padding: '24px 0 0 0' }}
+        styles={{ body: { padding: '24px 0 0 0' } }}
       >
         <div style={{ padding: '0 24px 24px' }}>
           {tabItems.find(t => t.key === activeTab)?.children}
