@@ -29,6 +29,7 @@ import {
   type ExpenseCategoryValue,
   type PaymentMethodExpenseValue,
 } from '@redux/features/expense'
+import { fetchInvoices, type InvoiceSummary } from '@redux/features/invoice'
 
 interface FormValues {
   date: Dayjs
@@ -65,6 +66,7 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
   const dispatch = useAppDispatch()
   const [form] = Form.useForm<FormValues>()
   const projects = useSelector((state: RootState) => state.projects.data)
+  const invoices = useSelector((state: RootState): InvoiceSummary[] => state.invoices.items)
   const { saving, currentExpense } = useSelector((state: RootState) => state.expenses)
   const [receiptFile, setReceiptFile] = useState<File | undefined>()
   const [fileList, setFileList] = useState<UploadFile[]>([])
@@ -72,10 +74,10 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
   const isEdit = !!editingId
 
   useEffect(() => {
-    if (open && editingId) {
-      void dispatch(fetchExpenseById(editingId))
-    }
-    if (!open) {
+    if (open) {
+      if (editingId) void dispatch(fetchExpenseById(editingId))
+      if (invoices.length === 0) void dispatch(fetchInvoices({ filters: {} }))
+    } else {
       form.resetFields()
       setReceiptFile(undefined)
       setFileList([])
@@ -215,6 +217,23 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
             <Select
               options={projectOptions}
               placeholder="Associer à un projet"
+              allowClear
+              showSearch
+              filterOption={(input, option) =>
+                (option?.label?.toString() ?? '').toLowerCase().includes(input.toLowerCase())
+              }
+            />
+          </Form.Item>
+        )}
+
+        {!defaultInvoiceId && (
+          <Form.Item name="invoiceId" label="Facture liée (optionnel)">
+            <Select
+              options={invoices.map((inv: InvoiceSummary) => ({
+                value: inv.id,
+                label: `${inv.number} — ${inv.clientName}`,
+              }))}
+              placeholder="Associer à une facture"
               allowClear
               showSearch
               filterOption={(input, option) =>

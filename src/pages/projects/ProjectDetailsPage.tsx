@@ -8,25 +8,31 @@ import {
   Descriptions,
   Dropdown,
   Empty,
+  Image,
   Modal,
+  Popconfirm,
   Progress,
   Row,
   Space,
+  Spin,
   Statistic,
   Table,
   Tag,
+  Tooltip,
   Typography,
   message,
 } from 'antd'
 import {
   ArrowLeftOutlined,
   CalendarOutlined,
+  CameraOutlined,
   CheckCircleOutlined,
   DeleteOutlined,
   DollarOutlined,
   EditOutlined,
   ExclamationCircleOutlined,
   FileTextOutlined,
+  MinusCircleOutlined,
   PlusOutlined,
   ProjectOutlined,
   SwapOutlined,
@@ -53,8 +59,23 @@ import {
 } from '@redux/features/invoice'
 import type { QuoteSummary } from '@redux/features/quote/quote.types'
 import type { InvoiceSummary } from '@redux/features/invoice/invoice.types'
+import {
+  fetchExpenses,
+  fetchExpenseMetrics,
+  fetchExpenseById,
+  deleteExpense,
+  clearCurrentExpense,
+  getExpenseCategoryLabel,
+  getExpenseCategoryColor,
+  type ExpenseCategoryValue,
+  getPaymentMethodExpenseLabel,
+  type PaymentMethodExpenseValue,
+  type ExpenseSummaryDto,
+  type ExpenseMetricsDto,
+} from '@redux/features/expense'
 import { formatMoney, formatDate } from '@pages/quotes/utils/formatters'
 import { ProjectModal, StatusTag } from './components'
+import ExpenseModal from '@pages/finance/ExpenseModal'
 import Seo from '@/shared/layouts-components/seo/seo'
 import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
 
@@ -82,6 +103,16 @@ const ProjectDetailsPage: React.FC = () => {
   const { items: invoices, loading: invoicesLoading } = useSelector(
     (state: RootState) => state.invoices
   )
+  const projectExpenses = useSelector(
+    (state: RootState): ExpenseSummaryDto[] => state.expenses.items
+  )
+  const expensesLoading = useSelector((state: RootState): boolean => state.expenses.loading)
+  const expenseMetrics = useSelector(
+    (state: RootState): ExpenseMetricsDto | null => state.expenses.metrics
+  )
+  const currentExpense = useSelector(
+    (state: RootState) => state.expenses.currentExpense
+  )
   const settings = useSelector((state: RootState) => state.settings.data)
 
   const currency = settings?.tax?.currency ?? 'MAD'
@@ -89,6 +120,11 @@ const ProjectDetailsPage: React.FC = () => {
 
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('quotes')
+  const [expenseModalOpen, setExpenseModalOpen] = useState(false)
+  const [editingExpenseId, setEditingExpenseId] = useState<number | null>(null)
+  const [expensesLoaded, setExpensesLoaded] = useState(false)
+  const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
+  const [receiptLoading, setReceiptLoading] = useState(false)
 
   const projectId = Number(id)
 
@@ -136,6 +172,50 @@ const ProjectDetailsPage: React.FC = () => {
     invoices.forEach(inv => { counts[inv.status] = (counts[inv.status] ?? 0) + 1 })
     return counts
   }, [invoices])
+
+  const totalExpenses = useMemo(
+    () => projectExpenses.reduce((sum: number, e: ExpenseSummaryDto) => sum + parseFloat(e.amount ?? '0'), 0),
+    [projectExpenses]
+  )
+
+  const handleTabChange = (key: string) => {
+    setActiveTab(key)
+    if (key === 'depenses' && !expensesLoaded) {
+      void dispatch(fetchExpenses({ filters: { projectId } }))
+      void dispatch(fetchExpenseMetrics({ projectId }))
+      setExpensesLoaded(true)
+    }
+  }
+
+  const handleReceiptPreview = async (id: number) => {
+    setReceiptLoading(true)
+    setReceiptPreviewOpen(true)
+    dispatch(clearCurrentExpense())
+    try {
+      await dispatch(fetchExpenseById(id)).unwrap()
+    } catch {
+      void message.error('Erreur lors du chargement du justificatif')
+      setReceiptPreviewOpen(false)
+    } finally {
+      setReceiptLoading(false)
+    }
+  }
+
+  const handleExpenseEdit = (id: number) => {
+    setEditingExpenseId(id)
+    setExpenseModalOpen(true)
+  }
+
+  const handleExpenseDelete = async (id: number) => {
+    try {
+      await dispatch(deleteExpense(id)).unwrap()
+      void message.success('Dépense supprimée')
+      void dispatch(fetchExpenses({ filters: { projectId } }))
+      void dispatch(fetchExpenseMetrics({ projectId }))
+    } catch {
+      void message.error('Erreur lors de la suppression')
+    }
+  }
 
   const getAvailableTransitions = (status: ProjectStatus): ProjectStatus[] => {
     const map: Record<ProjectStatus, ProjectStatus[]> = {
@@ -308,6 +388,104 @@ const ProjectDetailsPage: React.FC = () => {
     },
   ]
 
+  const expenseColumns = [
+    {
+      title: 'N°',
+      dataIndex: 'number',
+      key: 'number',
+      width: 110,
+      render: (n: string) => <span style={{ fontFamily: 'monospace', fontSize: 12 }}>{n}</span>,
+    },
+    {
+      title: 'Date',
+      dataIndex: 'date',
+      key: 'date',
+      width: 100,
+      render: (d: string) => (d ? formatDate(d) : '—'),
+    },
+    {
+      title: 'Description',
+      dataIndex: 'description',
+      key: 'description',
+      ellipsis: true,
+    },
+    {
+      title: 'Catégorie',
+      dataIndex: 'category',
+      key: 'category',
+      render: (c: ExpenseCategoryValue) => (
+        <Tag color={getExpenseCategoryColor(c)}>{getExpenseCategoryLabel(c)}</Tag>
+      ),
+    },
+    {
+      title: 'Fournisseur',
+      dataIndex: 'vendorName',
+      key: 'vendorName',
+      ellipsis: true,
+      render: (v: string | null) => v ?? '—',
+    },
+    {
+      title: 'Montant HT',
+      dataIndex: 'amount',
+      key: 'amount',
+      align: 'right' as const,
+      render: (v: string) => <strong>{formatMoney(parseFloat(v ?? '0'), currency, currencySymbol)}</strong>,
+    },
+    {
+      title: 'TVA',
+      dataIndex: 'taxAmount',
+      key: 'taxAmount',
+      align: 'right' as const,
+      render: (v: string) => formatMoney(parseFloat(v ?? '0'), currency, currencySymbol),
+    },
+    {
+      title: 'Paiement',
+      dataIndex: 'paymentMethod',
+      key: 'paymentMethod',
+      render: (m: PaymentMethodExpenseValue) => getPaymentMethodExpenseLabel(m),
+    },
+    {
+      title: '',
+      key: 'actions',
+      width: 110,
+      align: 'center' as const,
+      render: (_: unknown, record: ExpenseSummaryDto) => (
+        <Space size={4}>
+          <Tooltip title="Justificatif">
+            <Button
+              type="text"
+              size="small"
+              icon={<CameraOutlined />}
+              onClick={e => { e.stopPropagation(); void handleReceiptPreview(record.id) }}
+            />
+          </Tooltip>
+          <Tooltip title="Modifier">
+            <Button
+              type="text"
+              size="small"
+              icon={<EditOutlined />}
+              onClick={e => { e.stopPropagation(); handleExpenseEdit(record.id) }}
+            />
+          </Tooltip>
+          <Popconfirm
+            title="Supprimer cette dépense ?"
+            onConfirm={() => { void handleExpenseDelete(record.id) }}
+            okText="Oui"
+            cancelText="Non"
+          >
+            <Button
+              type="text"
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={e => e.stopPropagation()}
+            />
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ]
+
   // ─── Tabs ─────────────────────────────────────────────────────────────────
 
   const tabs = [
@@ -367,6 +545,134 @@ const ProjectDetailsPage: React.FC = () => {
             pagination={false}
             size="small"
             locale={{ emptyText: <Empty description="Aucune facture pour ce projet" /> }}
+          />
+        </>
+      ),
+    },
+    {
+      key: 'depenses',
+      tab: (
+        <span>
+          <MinusCircleOutlined /> Dépenses ({projectExpenses.length})
+        </span>
+      ),
+      content: (
+        <>
+          {/* Over-budget alert */}
+          {project.budget != null && project.budget > 0 && totalExpenses > project.budget && (
+            <Alert
+              type="error"
+              showIcon
+              style={{ marginBottom: 12 }}
+              message="Budget dépassé"
+              description={`Les dépenses dépassent le budget de ${formatMoney(totalExpenses - project.budget, currency, currencySymbol)}.`}
+            />
+          )}
+
+          {/* Budget progress bar */}
+          {project.budget != null && project.budget > 0 && (
+            <Card size="small" style={{ marginBottom: 12 }}>
+              <div style={{ fontSize: 12, color: 'rgba(0,0,0,.45)', marginBottom: 6 }}>
+                Budget vs Dépenses réelles
+              </div>
+              <Progress
+                percent={Math.min(100, Math.round((totalExpenses / project.budget) * 100))}
+                strokeColor={
+                  totalExpenses > project.budget
+                    ? '#ff4d4f'
+                    : totalExpenses > project.budget * 0.75
+                      ? '#faad14'
+                      : '#52c41a'
+                }
+              />
+              <Space style={{ marginTop: 6, fontSize: 13 }}>
+                <span>
+                  Dépenses :{' '}
+                  <strong style={{ color: totalExpenses > project.budget ? '#ff4d4f' : 'inherit' }}>
+                    {formatMoney(totalExpenses, currency, currencySymbol)}
+                  </strong>
+                </span>
+                <span style={{ color: 'rgba(0,0,0,.45)' }}>/</span>
+                <span>
+                  Budget : <strong>{formatMoney(project.budget, currency, currencySymbol)}</strong>
+                </span>
+              </Space>
+            </Card>
+          )}
+
+          {/* Profitability strip */}
+          {(metrics.totalPaid > 0 || totalExpenses > 0) && (
+            <Row gutter={[12, 12]} style={{ marginBottom: 12 }}>
+              <Col xs={24} sm={8}>
+                <Card size="small">
+                  <Statistic
+                    title="Encaissé"
+                    value={metrics.totalPaid}
+                    precision={2}
+                    suffix={currencySymbol}
+                    valueStyle={{ color: '#52c41a', fontSize: 16 }}
+                  />
+                </Card>
+              </Col>
+              <Col xs={24} sm={8}>
+                <Card size="small">
+                  <Statistic
+                    title="Total dépenses"
+                    value={totalExpenses}
+                    precision={2}
+                    suffix={currencySymbol}
+                    valueStyle={{ color: '#ff4d4f', fontSize: 16 }}
+                  />
+                </Card>
+              </Col>
+              <Col xs={24} sm={8}>
+                <Card size="small">
+                  <Statistic
+                    title="Marge brute"
+                    value={metrics.totalPaid - totalExpenses}
+                    precision={2}
+                    suffix={currencySymbol}
+                    valueStyle={{
+                      color: metrics.totalPaid - totalExpenses >= 0 ? '#52c41a' : '#ff4d4f',
+                      fontSize: 16,
+                    }}
+                  />
+                </Card>
+              </Col>
+            </Row>
+          )}
+
+          {/* Category breakdown */}
+          {expenseMetrics && Object.keys(expenseMetrics.byCategory).length > 0 && (
+            <Space wrap style={{ marginBottom: 12 }}>
+              {Object.entries(expenseMetrics.byCategory).map(([cat, total]) => (
+                <Tag key={cat} color={getExpenseCategoryColor(cat as ExpenseCategoryValue)}>
+                  {getExpenseCategoryLabel(cat as ExpenseCategoryValue)} :{' '}
+                  {formatMoney(parseFloat(total), currency, currencySymbol)}
+                </Tag>
+              ))}
+            </Space>
+          )}
+
+          {/* Add button */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setExpenseModalOpen(true)}
+            >
+              Ajouter une dépense
+            </Button>
+          </div>
+
+          <Table
+            rowKey="id"
+            dataSource={projectExpenses}
+            columns={expenseColumns}
+            loading={expensesLoading}
+            pagination={false}
+            size="small"
+            locale={{ emptyText: <Empty description="Aucune dépense pour ce projet" /> }}
           />
         </>
       ),
@@ -581,7 +887,7 @@ const ProjectDetailsPage: React.FC = () => {
         <Card
           tabList={tabs.map(t => ({ key: t.key, tab: t.tab }))}
           activeTabKey={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={handleTabChange}
         >
           {tabs.find(t => t.key === activeTab)?.content}
         </Card>
@@ -595,6 +901,50 @@ const ProjectDetailsPage: React.FC = () => {
         onSuccess={() => {
           dispatch(fetchProjectById(project.id))
           setEditModalOpen(false)
+        }}
+      />
+
+      {/* Receipt preview modal */}
+      <Modal
+        open={receiptPreviewOpen}
+        onCancel={() => { setReceiptPreviewOpen(false); dispatch(clearCurrentExpense()) }}
+        footer={null}
+        title="Justificatif de dépense"
+        width={700}
+        destroyOnHidden
+      >
+        {receiptLoading ? (
+          <div style={{ textAlign: 'center', padding: 40 }}>
+            <Spin size="large" />
+          </div>
+        ) : currentExpense?.receiptUrl ? (
+          currentExpense.receiptUrl.toLowerCase().endsWith('.pdf') ? (
+            <iframe
+              src={currentExpense.receiptUrl}
+              style={{ width: '100%', height: 500, border: 'none' }}
+              title="Justificatif PDF"
+            />
+          ) : (
+            <Image src={currentExpense.receiptUrl} alt="Justificatif" style={{ width: '100%' }} />
+          )
+        ) : (
+          <div style={{ textAlign: 'center', padding: 40, color: 'rgba(0,0,0,.45)' }}>
+            Aucun justificatif joint à cette dépense
+          </div>
+        )}
+      </Modal>
+
+      {/* Expense modal */}
+      <ExpenseModal
+        open={expenseModalOpen}
+        editingId={editingExpenseId}
+        defaultProjectId={editingExpenseId ? null : projectId}
+        onClose={() => { setExpenseModalOpen(false); setEditingExpenseId(null) }}
+        onSaved={() => {
+          setExpenseModalOpen(false)
+          setEditingExpenseId(null)
+          void dispatch(fetchExpenses({ filters: { projectId } }))
+          void dispatch(fetchExpenseMetrics({ projectId }))
         }}
       />
     </>

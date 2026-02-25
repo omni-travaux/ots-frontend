@@ -15,6 +15,9 @@ import {
   Popconfirm,
   message,
   DatePicker,
+  Modal,
+  Image,
+  Spin,
 } from 'antd'
 import type { ResizeCallbackData } from 'react-resizable'
 import {
@@ -25,6 +28,7 @@ import {
   FilterOutlined,
   FileTextOutlined,
   EuroOutlined,
+  CameraOutlined,
 } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
@@ -35,8 +39,10 @@ import { ResizableTableTitle } from '@shared/@spk-reusable-components/general-re
 import {
   fetchExpenses,
   fetchExpenseMetrics,
+  fetchExpenseById,
   deleteExpense,
   setFilters,
+  clearCurrentExpense,
   type ExpenseSummary,
   type ExpenseFilters,
   getExpenseCategoryLabel,
@@ -44,6 +50,7 @@ import {
   getPaymentMethodExpenseLabel,
   ExpenseCategory,
 } from '@redux/features/expense'
+import { fetchProjects, type Project } from '@redux/features/project'
 import ExpenseModal from './ExpenseModal'
 import { formatMoney } from '@/pages/invoices/utils/formatters'
 
@@ -53,12 +60,14 @@ const { RangePicker } = DatePicker
 const FinanceListPage: React.FC = () => {
   const dispatch = useAppDispatch()
   const expenseState = useSelector((state: RootState) => state.expenses)
+  const projects = useSelector((state: RootState): Project[] => state.projects.data)
   const settings = useSelector((state: RootState) => state.settings.data)
   const expenseList = expenseState.items || []
   const loading = expenseState.loading
   const totalElements = expenseState.pagination?.total || 0
   const currentPage = expenseState.pagination?.page ?? 0
   const metrics = expenseState.metrics
+  const currentExpense = expenseState.currentExpense
 
   const currency = settings?.tax?.currency ?? 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
@@ -66,6 +75,8 @@ const FinanceListPage: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
+  const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
+  const [receiptLoading, setReceiptLoading] = useState(false)
 
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>({
     number: 130,
@@ -83,6 +94,7 @@ const FinanceListPage: React.FC = () => {
   useEffect(() => {
     dispatch(fetchExpenses({ filters: expenseState.filters, page: currentPage, limit: 20 }))
     dispatch(fetchExpenseMetrics())
+    if (projects.length === 0) dispatch(fetchProjects({}))
   }, [])
 
   const handleSearch = (value: string) => {
@@ -100,6 +112,13 @@ const FinanceListPage: React.FC = () => {
     dispatch(fetchExpenses({ filters: newFilters, page: 0 }))
   }
 
+  const handleProjectFilter = (value: number | undefined) => {
+    const newFilters: ExpenseFilters = { ...expenseState.filters, projectId: value }
+    dispatch(setFilters(newFilters))
+    dispatch(fetchExpenses({ filters: newFilters, page: 0 }))
+    dispatch(fetchExpenseMetrics(value ? { projectId: value } : undefined))
+  }
+
   const handleDateRangeFilter = (dates: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => {
     const newFilters: ExpenseFilters = {
       ...expenseState.filters,
@@ -111,8 +130,9 @@ const FinanceListPage: React.FC = () => {
   }
 
   const handleRefresh = () => {
+    const { projectId } = expenseState.filters
     dispatch(fetchExpenses({ filters: expenseState.filters, page: currentPage }))
-    dispatch(fetchExpenseMetrics())
+    dispatch(fetchExpenseMetrics(projectId ? { projectId } : undefined))
   }
 
   const handlePageChange = (page: number) => {
@@ -121,9 +141,10 @@ const FinanceListPage: React.FC = () => {
 
   const handleDelete = async (id: number) => {
     try {
+      const { projectId } = expenseState.filters
       await dispatch(deleteExpense(id)).unwrap()
       message.success('Dépense supprimée')
-      dispatch(fetchExpenseMetrics())
+      dispatch(fetchExpenseMetrics(projectId ? { projectId } : undefined))
     } catch {
       message.error('Erreur lors de la suppression')
     }
@@ -134,14 +155,34 @@ const FinanceListPage: React.FC = () => {
     setModalOpen(true)
   }
 
+  const handleReceiptPreview = async (id: number) => {
+    setReceiptLoading(true)
+    setReceiptPreviewOpen(true)
+    dispatch(clearCurrentExpense())
+    try {
+      await dispatch(fetchExpenseById(id)).unwrap()
+    } catch {
+      message.error('Erreur lors du chargement du justificatif')
+      setReceiptPreviewOpen(false)
+    } finally {
+      setReceiptLoading(false)
+    }
+  }
+
+  const handleReceiptClose = () => {
+    setReceiptPreviewOpen(false)
+    dispatch(clearCurrentExpense())
+  }
+
   const handleModalClose = () => {
     setModalOpen(false)
     setEditingId(null)
   }
 
   const handleSaved = () => {
+    const { projectId } = expenseState.filters
     dispatch(fetchExpenses({ filters: expenseState.filters, page: currentPage }))
-    dispatch(fetchExpenseMetrics())
+    dispatch(fetchExpenseMetrics(projectId ? { projectId } : undefined))
   }
 
   const handleResize =
@@ -270,6 +311,16 @@ const FinanceListPage: React.FC = () => {
       fixed: 'right',
       render: (_: unknown, record: ExpenseSummary) => (
         <Space>
+          <Tooltip title="Justificatif">
+            <Button
+              type="text"
+              icon={<CameraOutlined />}
+              onClick={e => {
+                e.stopPropagation()
+                void handleReceiptPreview(record.id)
+              }}
+            />
+          </Tooltip>
           <Tooltip title="Modifier">
             <Button
               type="text"
@@ -402,7 +453,21 @@ const FinanceListPage: React.FC = () => {
                 options={categoryOptions}
               />
             </Col>
-            <Col span={7}>
+            <Col span={5}>
+              <Select
+                placeholder="Projet"
+                allowClear
+                showSearch
+                style={{ width: '100%' }}
+                onChange={handleProjectFilter}
+                value={expenseState.filters.projectId}
+                filterOption={(input, option) =>
+                  String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                }
+                options={projects.map((p: Project) => ({ value: p.id, label: p.name }))}
+              />
+            </Col>
+            <Col span={6}>
               <RangePicker
                 style={{ width: '100%' }}
                 format="DD/MM/YYYY"
@@ -436,6 +501,39 @@ const FinanceListPage: React.FC = () => {
         onClose={handleModalClose}
         onSaved={handleSaved}
       />
+
+      <Modal
+        open={receiptPreviewOpen}
+        onCancel={handleReceiptClose}
+        footer={null}
+        title="Justificatif de dépense"
+        width={700}
+        destroyOnHidden
+      >
+        {receiptLoading ? (
+          <div style={{ textAlign: 'center', padding: 40 }}>
+            <Spin size="large" />
+          </div>
+        ) : currentExpense?.receiptUrl ? (
+          currentExpense.receiptUrl.toLowerCase().endsWith('.pdf') ? (
+            <iframe
+              src={currentExpense.receiptUrl}
+              style={{ width: '100%', height: 500, border: 'none' }}
+              title="Justificatif PDF"
+            />
+          ) : (
+            <Image
+              src={currentExpense.receiptUrl}
+              alt="Justificatif"
+              style={{ width: '100%' }}
+            />
+          )
+        ) : (
+          <div style={{ textAlign: 'center', padding: 40, color: 'rgba(0,0,0,.45)' }}>
+            Aucun justificatif joint à cette dépense
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }
