@@ -129,11 +129,11 @@ export const MENUITEMS: MenuItem[] = [
   {
     title: 'Rapports',
     icon: Svgicons.Chartsicon,
-    type: 'empty',
+    type: 'link',
+    path: `${import.meta.env.BASE_URL}rapports`,
     active: false,
     selected: false,
     dirchange: false,
-    badgetxt: <span style={{ fontSize: 10, padding: '1px 6px', background: '#faad14', color: '#fff', borderRadius: 4 }}>Bientôt</span>,
   },
 
   {
