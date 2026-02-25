@@ -8,6 +8,7 @@ import { quoteReducer } from './features/quote'
 import { projectReducer } from './features/project'
 import { invoiceReducer } from './features/invoice'
 import { expenseReducer } from './features/expense'
+import { reportReducer } from './features/report'
 
 export const store = configureStore({
   reducer: {
@@ -19,6 +20,7 @@ export const store = configureStore({
     projects: projectReducer,
     invoices: invoiceReducer,
     expenses: expenseReducer,
+    reports: reportReducer,
   },
 })
 
