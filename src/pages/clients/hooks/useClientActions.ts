@@ -27,7 +27,7 @@ export function useClientActions() {
 
   const handleUpdate = async (id: number, payload: ClientRequest) => {
     try {
-      await dispatch(updateClient({ ...payload, id }))
+      await dispatch(updateClient({ ...payload, id })).unwrap()
       message.success('Contact mis à jour avec succès')
       return true
     } catch (error) {

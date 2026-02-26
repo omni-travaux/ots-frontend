@@ -27,12 +27,8 @@ export const createClient = createAsyncThunk<Client, ClientRequest, { rejectValu
 export const updateClient = createAsyncThunk<
   Client,
   UpdateClient,
-  { state: { clients: ClientState }; rejectValue: string }
->('clients/updateClient', async (payload, { getState, rejectWithValue }) => {
-  const existing = getState().clients.data.find(client => client.id === payload.id)
-  if (!existing) {
-    return rejectWithValue(`Client with id ${payload.id} not found`)
-  }
+  { rejectValue: string }
+>('clients/updateClient', async (payload, { rejectWithValue }) => {
   try {
     return await clientApi.updateClient(payload)
   } catch (error) {
