@@ -13,6 +13,7 @@ interface ParsedRow {
   designation: string
   unit: string
   quantity: number | null
+  unitPrice: number | null
 }
 
 interface ExcelImportModalProps {
@@ -44,6 +45,7 @@ function parseSheet(data: (string | number | null | undefined)[][]): ParsedRow[]
     const colB = row[1]
     const colC = row[2]
     const colD = row[3]
+    const colE = row[4]
 
     // Skip completely empty rows
     if (!colA && !colB && !colC && !colD) continue
@@ -66,6 +68,7 @@ function parseSheet(data: (string | number | null | undefined)[][]): ParsedRow[]
         designation: String(colA).trim(),
         unit: '',
         quantity: null,
+        unitPrice: null,
       })
     } else {
       const designation = String(colB ?? colA ?? '').trim()
@@ -76,6 +79,7 @@ function parseSheet(data: (string | number | null | undefined)[][]): ParsedRow[]
         designation,
         unit: String(colC ?? '').trim(),
         quantity: colD != null && !isNaN(Number(colD)) ? Number(colD) : null,
+        unitPrice: colE != null && !isNaN(Number(colE)) ? Number(colE) : null,
       })
     }
   }
@@ -128,7 +132,7 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         designation: row.designation,
         quantity: row.lineType === 'SECTION' ? '1' : String(row.quantity ?? 1),
         unitLabel: row.unit || (row.lineType === 'SECTION' ? '' : 'u'),
-        unitPrice: '0',
+        unitPrice: row.unitPrice != null ? String(row.unitPrice) : '0',
         discountRate: null,
         discountAmount: null,
       },
@@ -172,6 +176,18 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
       width: 90,
       align: 'right' as const,
       render: (v: number | null) => (v != null ? v : '—'),
+    },
+    {
+      title: 'Prix unitaire',
+      dataIndex: 'unitPrice',
+      width: 110,
+      align: 'right' as const,
+      render: (v: number | null) =>
+        v != null ? (
+          <Text strong>{v.toLocaleString('fr-FR')} DH</Text>
+        ) : (
+          <Text type="warning">À remplir</Text>
+        ),
     },
   ]
 
@@ -221,9 +237,14 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
             message={`Fichier "${fileName ?? ''}" analysé — ${itemCount} ligne${itemCount > 1 ? 's' : ''} et ${sectionCount} section${sectionCount > 1 ? 's' : ''} détectées`}
             style={{ marginBottom: 12 }}
           />
-          <Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
-            Les prix seront à remplir après l&apos;import.
-          </Text>
+          {parsedRows.some(r => r.lineType === 'PRODUCT' && r.unitPrice == null) && (
+            <Alert
+              type="warning"
+              showIcon
+              message="Certains prix n'ont pas été détectés — vérifiez la colonne E (Prix unitaire) de votre fichier."
+              style={{ marginBottom: 8 }}
+            />
+          )}
           <Table
             columns={columns}
             dataSource={parsedRows}
