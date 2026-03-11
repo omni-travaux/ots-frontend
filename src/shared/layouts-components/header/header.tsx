@@ -1,4 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { useSelector } from 'react-redux'
+import { useAppDispatch } from '../../../redux/store'
+import {
+  fetchUnreadCount,
+  fetchNotifications,
+  markNotificationRead,
+  markAllNotificationsRead,
+} from '../../../redux/features/notification'
+import type { RootState } from '../../../redux/store'
+import type { NotificationTypeValue } from '../../../redux/features/notification'
 import {
   Dropdown,
   DropdownMenu,
@@ -10,7 +20,7 @@ import {
 } from 'react-bootstrap'
 import { type MenuItem, MENUITEMS } from '../sidebar/nav'
 import { getState, setState } from '../services/switcherServices'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import logo1 from '../../../assets/images/brand-logos/desktop-logo.png'
 import logo2 from '../../../assets/images/brand-logos/toggle-dark.png'
 import logo3 from '../../../assets/images/brand-logos/desktop-dark.png'
@@ -32,9 +42,48 @@ import china_flag from '../../../assets/images/flags/china_flag.jpg'
 import SpkButton from '../../@spk-reusable-components/general-reusable/reusable-uielements/spk-buttons'
 import Switcher from '../switcher/switcher'
 import { useAuth } from '../../../services/auth'
+const NOTIFICATION_ICON: Record<NotificationTypeValue, string> = {
+  INVOICE_OVERDUE: '⚠️',
+  INVOICE_PAYMENT_RECEIVED: '💰',
+  INVOICE_CREATED: '📄',
+  QUOTE_EXPIRING_SOON: '⏰',
+  QUOTE_ACCEPTED: '✅',
+  QUOTE_STATUS_CHANGED: '🔄',
+}
+
 const Header = () => {
   const [variable, _setVariable] = useState(getState())
   const { user, logout } = useAuth()
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const allNotifications = useSelector((state: RootState) => state.notifications.items)
+  const unreadCount = useSelector((state: RootState) => state.notifications.unreadCount)
+  const notifications = allNotifications.filter(n => !n.isRead)
+  const notifLoading = useSelector((state: RootState) => state.notifications.loading)
+
+  // Poll unread count every 60 seconds
+  useEffect(() => {
+    void dispatch(fetchUnreadCount())
+    const interval = setInterval(() => void dispatch(fetchUnreadCount()), 60_000)
+    return () => clearInterval(interval)
+  }, [dispatch])
+
+  const handleOpenNotifications = useCallback(() => {
+    void dispatch(fetchNotifications({}))
+  }, [dispatch])
+
+  const handleNotificationClick = useCallback(
+    (id: number, isRead: boolean, entityType: string | null, entityId: number | null) => {
+      if (!isRead) void dispatch(markNotificationRead(id))
+      if (entityType === 'INVOICE' && entityId) navigate(`/factures/${entityId}`)
+      else if (entityType === 'QUOTE' && entityId) navigate(`/devis/${entityId}`)
+    },
+    [dispatch, navigate],
+  )
+
+  const handleMarkAllRead = useCallback(() => {
+    void dispatch(markAllNotificationsRead())
+  }, [dispatch])
 
   const handleLogout = async () => {
     try {
@@ -861,14 +910,67 @@ const Header = () => {
 
             {/* <!-- End::header-element --> */}
 
-            {/* 
-              TODO: Notifications dropdown - À implémenter plus tard
-              Fonctionnalités prévues:
-              - Quote status changed
-              - New quote assigned  
-              - Quote expiring soon
-              - Backend: Notification entity + REST API + optionally WebSocket
-            */}
+            {/* ── Notifications ── */}
+            <Dropdown className="header-element" onToggle={open => { if (open) handleOpenNotifications() }}>
+              <DropdownToggle as="a" variant="" className="header-link dropdown-toggle" style={{ cursor: 'pointer', position: 'relative' }}>
+                <svg xmlns="http://www.w3.org/2000/svg" className={`header-link-icon${unreadCount > 0 ? ' animate-bell' : ''}`} viewBox="0 0 256 256">
+                  <path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.63-16h45.26A24,24,0,0,1,128,216Z" fill="currentColor" />
+                </svg>
+                {unreadCount > 0 && (
+                  <span className="badge bg-danger rounded-pill header-icon-badge" style={{ fontSize: 9, minWidth: 16, padding: '0.15rem 0.3rem' }}>
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
+              </DropdownToggle>
+              <DropdownMenu align="end" className="main-header-dropdown" style={{ width: 360, maxHeight: 480, overflowY: 'auto', padding: 0 }}>
+                {/* Header */}
+                <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--default-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--default-text-color)' }}>
+                    Notifications {unreadCount > 0 && <span className="badge bg-danger rounded-pill" style={{ fontSize: 11 }}>{unreadCount}</span>}
+                  </span>
+                  {unreadCount > 0 && (
+                    <button onClick={handleMarkAllRead} style={{ background: 'none', border: 'none', color: 'var(--primary-color)', cursor: 'pointer', fontSize: 12, padding: 0 }}>
+                      Tout marquer lu
+                    </button>
+                  )}
+                </div>
+                {/* List */}
+                {notifLoading ? (
+                  <div style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>Chargement…</div>
+                ) : notifications.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: 32, color: 'var(--text-muted)' }}>
+                    <div style={{ fontSize: 32 }}>🔔</div>
+                    <div style={{ fontSize: 13, marginTop: 8 }}>Aucune notification</div>
+                  </div>
+                ) : (
+                  notifications.map(n => (
+                    <div
+                      key={n.id}
+                      onClick={() => handleNotificationClick(n.id, n.isRead, n.entityType, n.entityId)}
+                      style={{
+                        padding: '12px 16px',
+                        borderBottom: '1px solid var(--default-border)',
+                        background: n.isRead ? 'var(--custom-white)' : 'var(--primary01)',
+                        cursor: n.isRead ? 'default' : 'pointer',
+                        display: 'flex',
+                        gap: 12,
+                        alignItems: 'flex-start',
+                      }}
+                    >
+                      <span style={{ fontSize: 20, lineHeight: 1 }}>{NOTIFICATION_ICON[n.type]}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: n.isRead ? 400 : 600, fontSize: 13, color: 'var(--default-text-color)', marginBottom: 2 }}>{n.title}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>{n.message}</div>
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', opacity: 0.7, marginTop: 4 }}>
+                          {new Date(n.createdAt).toLocaleDateString('fr-MA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                      </div>
+                      {!n.isRead && <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--primary-color)', marginTop: 4, flexShrink: 0 }} />}
+                    </div>
+                  ))
+                )}
+              </DropdownMenu>
+            </Dropdown>
 
             {/* <!-- Start::header-element --> */}
 
