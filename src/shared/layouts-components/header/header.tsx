@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
+import GlobalSearchModal from '../../../components/GlobalSearch/GlobalSearchModal'
 import { useSelector } from 'react-redux'
 import { useAppDispatch } from '../../../redux/store'
 import {
@@ -15,10 +16,8 @@ import {
   DropdownToggle,
   Form,
   Image,
-  ListGroup,
   Modal,
 } from 'react-bootstrap'
-import { type MenuItem, MENUITEMS } from '../sidebar/nav'
 import { getState, setState } from '../services/switcherServices'
 import { Link, useNavigate } from 'react-router-dom'
 import logo1 from '../../../assets/images/brand-logos/desktop-logo.png'
@@ -56,6 +55,18 @@ const Header = () => {
   const { user, logout } = useAuth()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault()
+        setSearchOpen(prev => !prev)
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
   const allNotifications = useSelector((state: RootState) => state.notifications.items)
   const unreadCount = useSelector((state: RootState) => state.notifications.unreadCount)
   const notifications = allNotifications.filter(n => !n.isRead)
@@ -392,85 +403,6 @@ const Header = () => {
     }
   }, [])
 
-  const searchResultRef = useRef<HTMLDivElement | null>(null)
-  const [showa, setShowa] = useState(false)
-  const [InputValue, setInputValue] = useState('')
-  const [show2, setShow2] = useState(false)
-  const [searchcolor, setsearchcolor] = useState('text-dark')
-  const [searchval, setsearchval] = useState('Type something')
-  const [NavData, setNavData] = useState<MenuItem[]>([])
-
-  useEffect(() => {
-    const clickHandler = (event: MouseEvent) => {
-      const target = event.target
-      if (!searchResultRef.current) return
-
-      if (!(target instanceof Node) || !searchResultRef.current.contains(target)) {
-        searchResultRef.current.classList.add('d-none')
-      }
-    }
-
-    document.addEventListener('click', clickHandler)
-
-    return () => {
-      document.removeEventListener('click', clickHandler)
-    }
-  }, [])
-
-  const myfunction = (inputvalue: string) => {
-    if (searchResultRef.current) {
-      searchResultRef.current.classList.remove('d-none')
-    }
-
-    const i: MenuItem[] = []
-    const allElement2: MenuItem[] = []
-    MENUITEMS.forEach((mainLevel: MenuItem) => {
-      if (mainLevel.children) {
-        setShowa(true)
-        mainLevel.children.forEach((subLevel: MenuItem) => {
-          i.push(subLevel)
-          if (subLevel.children) {
-            subLevel.children.forEach((subLevel1: MenuItem) => {
-              i.push(subLevel1)
-              if (subLevel1.children) {
-                subLevel1.children.forEach((subLevel2: MenuItem) => {
-                  i.push(subLevel2)
-                })
-              }
-            })
-          }
-        })
-      }
-    })
-    for (const allElement of i) {
-      if (allElement.title?.toLowerCase().includes(inputvalue.toLowerCase())) {
-        if (allElement.title?.toLowerCase().startsWith(inputvalue.toLowerCase())) {
-          setShow2(true)
-          if (
-            allElement.path &&
-            !allElement2.some((el: MenuItem) => el.title === allElement.title)
-          ) {
-            allElement2.push(allElement)
-          }
-        }
-      }
-    }
-
-    if (!allElement2.length || inputvalue === '') {
-      if (inputvalue === '') {
-        setShow2(false)
-        setsearchval('Type something')
-        setsearchcolor('text-dark')
-      }
-      if (!allElement2.length) {
-        setShow2(false)
-        setsearchcolor('text-danger')
-        setsearchval('There is no component with this name')
-      }
-    }
-    setNavData(allElement2)
-  }
-
   const [show1, setShow1] = useState(false)
   const handleClose1 = () => {
     setShow1(false)
@@ -560,68 +492,28 @@ const Header = () => {
 
             {}
 
-            <div
-              ref={containerRef}
-              className="header-element header-search d-md-block d-none my-auto auto-complete-search"
-            >
-              {}
-
-              <div className="autoComplete_wrapper">
-                <input
-                  type="text"
-                  className="header-search-bar form-control"
-                  ref={searchRef}
-                  defaultValue={InputValue}
-                  onChange={ele => {
-                    myfunction(ele.target.value)
-                    setInputValue(ele.target.value)
-                  }}
-                  id="header-search"
-                  placeholder="Search"
-                  spellCheck={false}
-                  autoComplete="off"
-                  autoCapitalize="off"
-                />
-              </div>
-              <Link to="#!;" className="header-search-icon border-0">
-                <i className="bi bi-search fs-12"></i>
-              </Link>
-              {showa ? (
-                <div
-                  className="card custom-card search-result position-absolute z-index-9 search-fix  border"
-                  ref={searchResultRef}
-                >
-                  <div className="card-header p-2">
-                    <div className="card-title mb-0 text-break">Search result of {InputValue}</div>
-                  </div>
-                  <div className="card-body overflow-auto p-2">
-                    <ListGroup className="m-2 header-searchdropdown">
-                      {show2 ? (
-                        NavData.map(e => (
-                          <ListGroup.Item key={Math.random()} className="">
-                            <Link
-                              to={`${e.path}/`}
-                              className="search-result-item"
-                              onClick={() => {
-                                setShowa(false)
-                                setInputValue('')
-                              }}
-                            >
-                              {e.title}
-                            </Link>
-                          </ListGroup.Item>
-                        ))
-                      ) : (
-                        <b className={`${searchcolor} `}>{searchval}</b>
-                      )}
-                    </ListGroup>
-                  </div>
-                </div>
-              ) : (
-                ''
-              )}
-
-              {/* <!-- End::header-link --> */}
+            <div className="header-element d-md-flex d-none my-auto">
+              <button
+                onClick={() => setSearchOpen(true)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 8,
+                  padding: '6px 14px', border: '1px solid var(--default-border)',
+                  borderRadius: 8, background: 'var(--custom-white)',
+                  cursor: 'pointer', color: 'var(--text-muted)', fontSize: 13,
+                  minWidth: 200,
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor">
+                  <path d="M229.66,218.34l-50.06-50.07a88.21,88.21,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.31-11.31ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>
+                </svg>
+                <span style={{ flex: 1, textAlign: 'left' }}>Rechercher…</span>
+                <kbd style={{
+                  padding: '1px 5px', borderRadius: 4, fontSize: 11,
+                  border: '1px solid var(--default-border)',
+                  background: 'var(--default-body-bg-color)',
+                }}>⌘K</kbd>
+              </button>
+              <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
             </div>
           </div>
 
