@@ -137,6 +137,19 @@ export const MENUITEMS: MenuItem[] = [
   },
 
   {
+    menutitle: 'ADMINISTRATION',
+  },
+  {
+    title: 'Utilisateurs',
+    icon: Svgicons.Usersicon,
+    type: 'link',
+    path: `${import.meta.env.BASE_URL}utilisateurs`,
+    active: false,
+    selected: false,
+    dirchange: false,
+  },
+
+  {
     menutitle: 'CONFIGURATION',
   },
   {

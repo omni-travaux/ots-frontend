@@ -10,6 +10,7 @@ import { invoiceReducer } from './features/invoice'
 import { expenseReducer } from './features/expense'
 import { reportReducer } from './features/report'
 import { notificationReducer } from './features/notification'
+import { userReducer } from './features/user'
 
 export const store = configureStore({
   reducer: {
@@ -23,6 +24,7 @@ export const store = configureStore({
     expenses: expenseReducer,
     reports: reportReducer,
     notifications: notificationReducer,
+    users: userReducer,
   },
 })
 
