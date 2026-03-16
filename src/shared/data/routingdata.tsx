@@ -4,6 +4,7 @@ import SettingsComponent from '@pages/settings/SettingsPage'
 const Dashboard = lazy(() => import('@pages/dashboard/DashboardPage'))
 const Projects = lazy(() => import('@pages/projects/ProjectsPage'))
 const ProjectDetailsPage = lazy(() => import('@pages/projects/ProjectDetailsPage'))
+const PlanningEditorPage = lazy(() => import('@pages/projects/planning/PlanningEditorPage'))
 const QuoteListPage = lazy(() => import('@pages/quotes/QuoteListPage'))
 const QuoteCreatePage = lazy(() => import('@pages/quotes/QuoteCreatePage'))
 const QuoteEditPage = lazy(() => import('@pages/quotes/QuoteEditPage'))
@@ -25,6 +26,11 @@ export const RouteData = [
   { id: 1, path: `${import.meta.env.BASE_URL}dashboard`, element: <Dashboard /> },
   { id: 2, path: `${import.meta.env.BASE_URL}projects`, element: <Projects /> },
   { id: 18, path: `${import.meta.env.BASE_URL}projects/:id`, element: <ProjectDetailsPage /> },
+  {
+    id: 19,
+    path: `${import.meta.env.BASE_URL}projects/:projectId/planning/:planningId/edit`,
+    element: <PlanningEditorPage />,
+  },
   { id: 3, path: `${import.meta.env.BASE_URL}devis`, element: <QuoteListPage /> },
   { id: 4, path: `${import.meta.env.BASE_URL}factures`, element: <InvoicesComponent /> },
   { id: 17, path: `${import.meta.env.BASE_URL}factures/:id`, element: <InvoiceDetailsPage /> },

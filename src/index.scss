@@ -3,6 +3,7 @@
 
 @forward 'simplebar-react/dist/simplebar.min.css';
 @forward 'react-datepicker/dist/react-datepicker.css';
+@forward './assets/frappe-gantt.css';
 
 .form-control[readonly] {
   &:focus {

@@ -30,6 +30,7 @@
     "axios": "^1.13.2",
     "firebase": "^11.6.0",
     "formik": "^2.4.9",
+    "frappe-gantt": "^1.2.2",
     "oidc-client-ts": "^3.4.1",
     "quill": "^2.0.3",
     "react": "^19.1.0",

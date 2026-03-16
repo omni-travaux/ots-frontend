@@ -25,6 +25,7 @@ import {
 import {
   ArrowLeftOutlined,
   CalendarOutlined,
+  DownloadOutlined,
   CameraOutlined,
   CheckCircleOutlined,
   DeleteOutlined,
@@ -78,6 +79,9 @@ import { ProjectModal, StatusTag } from './components'
 import ExpenseModal from '@pages/finance/ExpenseModal'
 import Seo from '@/shared/layouts-components/seo/seo'
 import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
+import { fetchPlannings, clearPlannings, activatePlanning, duplicatePlanning, deletePlanning } from '@redux/features/planning'
+import type { PlanningSummaryDto } from '@redux/features/planning/planning.types'
+import { planningApi } from '@/services/api/planningApi'
 
 const { Title } = Typography
 
@@ -114,6 +118,8 @@ const ProjectDetailsPage: React.FC = () => {
     (state: RootState) => state.expenses.currentExpense
   )
   const settings = useSelector((state: RootState) => state.settings.data)
+  const plannings = useSelector((state: RootState): PlanningSummaryDto[] => state.plannings.summaries)
+  const planningsLoading = useSelector((state: RootState): boolean => state.plannings.isLoading)
 
   const currency = settings?.tax?.currency ?? 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
@@ -133,9 +139,11 @@ const ProjectDetailsPage: React.FC = () => {
       dispatch(fetchProjectById(projectId))
       dispatch(fetchQuotes({ filters: { projectId } }))
       dispatch(fetchInvoices({ filters: { projectId } }))
+      void dispatch(fetchPlannings(projectId))
     }
     return () => {
       dispatch(clearCurrentProject())
+      dispatch(clearPlannings())
     }
   }, [projectId])
 
@@ -675,6 +683,144 @@ const ProjectDetailsPage: React.FC = () => {
             locale={{ emptyText: <Empty description="Aucune dépense pour ce projet" /> }}
           />
         </>
+      ),
+    },
+    {
+      key: 'planning',
+      tab: (
+        <span>
+          <CalendarOutlined /> Planning ({plannings.length})
+        </span>
+      ),
+      content: (
+        <Spin spinning={planningsLoading}>
+          <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'flex-end' }}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => navigate(`/projects/${projectId}/planning/new/edit`)}
+            >
+              Nouveau planning
+            </Button>
+          </div>
+          {plannings.length === 0 && !planningsLoading && (
+            <Empty description="Aucun planning pour ce projet" />
+          )}
+          {plannings.map(p => (
+            <Card
+              key={p.id}
+              size="small"
+              style={{ marginBottom: 8 }}
+              title={
+                <Space>
+                  <Tag
+                    color={p.status === 'ACTIVE' ? 'green' : p.status === 'ARCHIVED' ? 'default' : 'blue'}
+                  >
+                    {p.status === 'ACTIVE' ? 'Actif' : p.status === 'ARCHIVED' ? 'Archivé' : 'Brouillon'}
+                  </Tag>
+                  <span>
+                    v{p.versionNumber} — {p.name}
+                  </span>
+                </Space>
+              }
+              extra={
+                <Space size={4}>
+                  {p.status === 'DRAFT' && (
+                    <Tooltip title="Activer ce planning">
+                      <Button
+                        size="small"
+                        type="primary"
+                        ghost
+                        onClick={async () => {
+                          try {
+                            await dispatch(activatePlanning({ projectId, planningId: p.id })).unwrap()
+                            void message.success('Planning activé')
+                          } catch {
+                            void message.error('Erreur lors de l\'activation')
+                          }
+                        }}
+                      >
+                        Activer
+                      </Button>
+                    </Tooltip>
+                  )}
+                  <Tooltip title="Télécharger PDF">
+                    <Button
+                      size="small"
+                      icon={<DownloadOutlined />}
+                      onClick={async () => {
+                        try {
+                          const url = await planningApi.getPdfUrl(projectId, p.id)
+                          window.open(url, '_blank')
+                        } catch {
+                          void message.error('Erreur lors de la génération du PDF')
+                        }
+                      }}
+                    />
+                  </Tooltip>
+                  <Tooltip title="Dupliquer">
+                    <Button
+                      size="small"
+                      onClick={async () => {
+                        try {
+                          await dispatch(duplicatePlanning({ projectId, planningId: p.id })).unwrap()
+                          void message.success('Planning dupliqué')
+                        } catch {
+                          void message.error('Erreur lors de la duplication')
+                        }
+                      }}
+                    >
+                      Dupliquer
+                    </Button>
+                  </Tooltip>
+                  <Tooltip title="Modifier">
+                    <Button
+                      size="small"
+                      icon={<EditOutlined />}
+                      onClick={() => navigate(`/projects/${projectId}/planning/${p.id}/edit`)}
+                    />
+                  </Tooltip>
+                  {p.status === 'DRAFT' && (
+                    <Popconfirm
+                      title="Supprimer ce planning ?"
+                      onConfirm={async () => {
+                        try {
+                          await dispatch(deletePlanning({ projectId, planningId: p.id })).unwrap()
+                          void message.success('Planning supprimé')
+                        } catch {
+                          void message.error('Erreur lors de la suppression')
+                        }
+                      }}
+                    >
+                      <Button size="small" danger icon={<DeleteOutlined />} />
+                    </Popconfirm>
+                  )}
+                </Space>
+              }
+            >
+              <Row gutter={16}>
+                <Col span={8}>
+                  <Space direction="vertical" size={2}>
+                    {p.startDate && (
+                      <Typography.Text style={{ fontSize: 12 }}>
+                        <CalendarOutlined /> {formatDate(p.startDate)} → {p.endDate ? formatDate(p.endDate) : '?'}
+                      </Typography.Text>
+                    )}
+                    <Typography.Text style={{ fontSize: 12 }}>{p.taskCount} tâche{p.taskCount > 1 ? 's' : ''}</Typography.Text>
+                  </Space>
+                </Col>
+                <Col span={16}>
+                  <Progress
+                    percent={p.overallProgress}
+                    size="small"
+                    strokeColor={p.overallProgress === 100 ? '#52c41a' : '#1677ff'}
+                    format={pct => `${pct}%`}
+                  />
+                </Col>
+              </Row>
+            </Card>
+          ))}
+        </Spin>
       ),
     },
   ]
