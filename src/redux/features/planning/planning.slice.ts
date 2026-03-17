@@ -163,6 +163,7 @@ const planningSlice = createSlice({
           endDate: action.payload.endDate,
           taskCount: action.payload.phases.flatMap(p => p.tasks).length,
           overallProgress: action.payload.overallProgress,
+          overdueTaskCount: 0,
           createdAt: action.payload.createdAt,
         })
       })
@@ -222,6 +223,7 @@ const planningSlice = createSlice({
         endDate: action.payload.endDate,
         taskCount: action.payload.phases.flatMap(p => p.tasks).length,
         overallProgress: action.payload.overallProgress,
+        overdueTaskCount: 0,
         createdAt: action.payload.createdAt,
       })
     })

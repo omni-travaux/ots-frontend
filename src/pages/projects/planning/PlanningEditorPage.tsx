@@ -26,8 +26,10 @@ import {
   ArrowLeftOutlined,
   DeleteOutlined,
   EyeOutlined,
+  LineChartOutlined,
   PlusOutlined,
   SaveOutlined,
+  UploadOutlined,
 } from '@ant-design/icons'
 import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '@redux/store'
@@ -42,10 +44,16 @@ import type {
   CreatePlanningRequest,
   CreateTaskRequest,
   PhaseDto,
+  ProgressCurvePointDto,
   TaskDto,
+  TaskStatus,
 } from '@redux/features/planning/planning.types'
 import dayjs from 'dayjs'
 import GanttChart from './GanttChart'
+import ProgressCurveChart from './ProgressCurveChart'
+import TaskExcelImportModal from './TaskExcelImportModal'
+import type { ParsedTaskRow } from './TaskExcelImportModal'
+import { planningApi } from '@/services/api/planningApi'
 import Seo from '@/shared/layouts-components/seo/seo'
 import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
 
@@ -65,6 +73,7 @@ interface LocalTask {
   responsible?: string
   dependsOnTaskId?: number
   position: number
+  taskStatus: TaskStatus
 }
 
 interface LocalPhase {
@@ -95,6 +104,7 @@ function toLocalPhases(phases: PhaseDto[]): LocalPhase[] {
       responsible: t.responsible ?? undefined,
       dependsOnTaskId: t.dependsOnTaskId ?? undefined,
       position: t.position,
+      taskStatus: t.taskStatus ?? 'NOT_STARTED',
     })),
   }))
 }
@@ -118,6 +128,7 @@ function toPreviewPhases(phases: LocalPhase[]): PhaseDto[] {
       responsible: t.responsible ?? null,
       dependsOnTaskId: t.dependsOnTaskId ?? null,
       position: t.position,
+      taskStatus: t.taskStatus,
     })),
   }))
 }
@@ -154,6 +165,10 @@ const PlanningEditorPage: React.FC = () => {
   const [phases, setPhases] = useState<LocalPhase[]>([])
   const [viewMode, setViewMode] = useState<ViewMode>('Week')
   const [expandedPhase, setExpandedPhase] = useState<number | null>(0)
+  const [importPhaseIdx, setImportPhaseIdx] = useState<number | null>(null)
+  const [showCurve, setShowCurve] = useState(false)
+  const [curveData, setCurveData] = useState<ProgressCurvePointDto[]>([])
+  const [curveLoading, setCurveLoading] = useState(false)
 
   // Load existing planning
   useEffect(() => {
@@ -207,6 +222,7 @@ const PlanningEditorPage: React.FC = () => {
       name: 'Nouvelle tâche',
       progress: 0,
       position: phases[phaseIdx]?.tasks.length ?? 0,
+      taskStatus: 'NOT_STARTED',
     }
     setPhases(prev =>
       prev.map((p, i) => (i === phaseIdx ? { ...p, tasks: [...p.tasks, newTask] } : p))
@@ -260,6 +276,7 @@ const PlanningEditorPage: React.FC = () => {
               responsible: t.responsible ?? null,
               dependsOnTaskId: t.dependsOnTaskId ?? null,
               position: ti,
+              taskStatus: t.taskStatus,
             })
           ),
         })
@@ -426,6 +443,26 @@ const PlanningEditorPage: React.FC = () => {
                   }
                   extra={
                     <Space>
+                      {current?.baselineSnapshot && (() => {
+                        const basePhase = current.baselineSnapshot.phases.find(bp => bp.id === phase.id)
+                        if (!basePhase || !phase.endDate) return null
+                        const sorted = basePhase.tasks
+                          .map(t => t.endDate)
+                          .filter((d): d is string => !!d)
+                          .sort()
+                        const baselineEnd = sorted[sorted.length - 1]
+                        if (!baselineEnd) return null
+                        const slipDays = dayjs(phase.endDate).diff(dayjs(baselineEnd), 'day')
+                        if (slipDays <= 0) return null
+                        return <Tag color="orange">+{slipDays} j</Tag>
+                      })()}
+                      <Tooltip title="Importer tâches depuis Excel">
+                        <Button
+                          size="small"
+                          icon={<UploadOutlined />}
+                          onClick={() => setImportPhaseIdx(pi)}
+                        />
+                      </Tooltip>
                       <Tooltip title={expandedPhase === pi ? 'Réduire' : 'Développer'}>
                         <Button
                           size="small"
@@ -551,10 +588,24 @@ const PlanningEditorPage: React.FC = () => {
                                 )}
                               </Select>
                             </Col>
-                            <Col span={24}>
+                            <Col span={12}>
+                              <Select
+                                size="small"
+                                style={{ width: '100%' }}
+                                value={task.taskStatus}
+                                onChange={val => updateTask(pi, ti, { taskStatus: val as TaskStatus })}
+                                options={[
+                                  { value: 'NOT_STARTED', label: <Tag>Non démarré</Tag> },
+                                  { value: 'IN_PROGRESS', label: <Tag color="blue">En cours</Tag> },
+                                  { value: 'COMPLETED', label: <Tag color="green">Terminé</Tag> },
+                                  { value: 'BLOCKED', label: <Tag color="red">Bloqué</Tag> },
+                                ]}
+                              />
+                            </Col>
+                            <Col span={12}>
                               <Space style={{ width: '100%' }}>
                                 <Text style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                  Avancement :
+                                  Avanc. :
                                 </Text>
                                 <InputNumber
                                   size="small"
@@ -563,15 +614,18 @@ const PlanningEditorPage: React.FC = () => {
                                   value={task.progress}
                                   onChange={val => updateTask(pi, ti, { progress: val ?? 0 })}
                                   formatter={v => `${v}%`}
-                                  style={{ width: 80 }}
-                                />
-                                <Progress
-                                  percent={task.progress}
-                                  size="small"
-                                  style={{ flex: 1, margin: 0 }}
-                                  showInfo={false}
+                                  style={{ width: 72 }}
                                 />
                               </Space>
+                            </Col>
+                            <Col span={24}>
+                              <Progress
+                                percent={task.progress}
+                                size="small"
+                                style={{ margin: 0 }}
+                                showInfo={false}
+                                strokeColor={task.taskStatus === 'COMPLETED' ? '#52c41a' : task.taskStatus === 'BLOCKED' ? '#ff4d4f' : '#1677ff'}
+                              />
                             </Col>
                           </Row>
                         </Card>
@@ -625,10 +679,68 @@ const PlanningEditorPage: React.FC = () => {
                 strokeColor={overallProgress === 100 ? '#52c41a' : '#1677ff'}
               />
               <GanttChart phases={previewPhases} viewMode={viewMode} />
+
+              {!isNew && current && (
+                <div style={{ marginTop: 16 }}>
+                  <Button
+                    size="small"
+                    type="link"
+                    icon={<LineChartOutlined />}
+                    onClick={async () => {
+                      if (!showCurve && curveData.length === 0) {
+                        setCurveLoading(true)
+                        try {
+                          const data = await planningApi.getProgressCurve(
+                            Number(projectId),
+                            Number(planningId)
+                          )
+                          setCurveData(data)
+                        } catch {
+                          void message.error('Erreur lors du chargement de la courbe S')
+                        } finally {
+                          setCurveLoading(false)
+                        }
+                      }
+                      setShowCurve(prev => !prev)
+                    }}
+                  >
+                    {showCurve ? 'Masquer courbe S' : 'Afficher courbe S (prévu vs réel)'}
+                  </Button>
+                  {showCurve && (
+                    <Spin spinning={curveLoading}>
+                      <ProgressCurveChart data={curveData} />
+                    </Spin>
+                  )}
+                </div>
+              )}
             </Card>
           </Col>
         </Row>
       </div>
+
+      <TaskExcelImportModal
+        open={importPhaseIdx !== null}
+        onCancel={() => setImportPhaseIdx(null)}
+        onImport={(tasks: ParsedTaskRow[]) => {
+          if (importPhaseIdx === null) return
+          const newTasks: LocalTask[] = tasks.map((t, i) => ({
+            name: t.name,
+            description: t.description,
+            startDate: t.startDate,
+            endDate: t.endDate,
+            responsible: t.responsible,
+            progress: t.progress,
+            position: (phases[importPhaseIdx]?.tasks.length ?? 0) + i,
+            taskStatus: 'NOT_STARTED' as TaskStatus,
+          }))
+          setPhases(prev =>
+            prev.map((p, i) =>
+              i === importPhaseIdx ? { ...p, tasks: [...p.tasks, ...newTasks] } : p
+            )
+          )
+          setImportPhaseIdx(null)
+        }}
+      />
     </>
   )
 }

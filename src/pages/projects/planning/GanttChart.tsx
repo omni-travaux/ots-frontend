@@ -22,15 +22,23 @@ function toGanttDate(date: string | null | undefined): string {
   return date
 }
 
-function buildGanttTasks(phases: PhaseDto[]): GanttTask[] {
+interface TaskMeta {
+  taskId: string
+  phaseId: number
+  taskStatus: string
+}
+
+function buildGanttTasks(phases: PhaseDto[]): { tasks: GanttTask[]; meta: TaskMeta[] } {
   const tasks: GanttTask[] = []
+  const meta: TaskMeta[] = []
   phases.forEach(phase => {
     if (phase.tasks.length === 0) return
     phase.tasks.forEach((task: TaskDto) => {
       const start = toGanttDate(task.startDate)
       const end = toGanttDate(task.endDate ?? task.startDate)
+      const taskId = `task-${task.id}`
       tasks.push({
-        id: `task-${task.id}`,
+        id: taskId,
         name: task.name,
         start,
         end: end < start ? start : end,
@@ -38,16 +46,17 @@ function buildGanttTasks(phases: PhaseDto[]): GanttTask[] {
         dependencies: task.dependsOnTaskId ? `task-${task.dependsOnTaskId}` : '',
         custom_class: `phase-color-${phase.id}`,
       })
+      meta.push({ taskId, phaseId: phase.id, taskStatus: task.taskStatus ?? 'NOT_STARTED' })
     })
   })
-  return tasks
+  return { tasks, meta }
 }
 
 const GanttChart: React.FC<GanttChartProps> = ({ phases, viewMode = 'Week' }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const ganttRef = useRef<InstanceType<typeof Gantt> | null>(null)
 
-  const tasks = buildGanttTasks(phases)
+  const { tasks, meta } = buildGanttTasks(phases)
 
   useEffect(() => {
     if (!containerRef.current || tasks.length === 0) return
@@ -63,11 +72,20 @@ const GanttChart: React.FC<GanttChartProps> = ({ phases, viewMode = 'Week' }) =>
       popup_trigger: 'mouseover',
     })
 
-    // inject phase colors as CSS vars
+    // Add status class to each bar-wrapper via data-id (can't use custom_class with spaces)
+    meta.forEach(({ taskId, taskStatus }) => {
+      const el = containerRef.current?.querySelector(`[data-id="${taskId}"]`)
+      if (el) el.classList.add(`task-status-${taskStatus}`)
+    })
+
+    // inject phase colors + status overrides
     const style = document.createElement('style')
-    style.innerHTML = phases
-      .map(p => `.phase-color-${p.id} .bar { fill: ${p.color}; }`)
-      .join('\n')
+    style.innerHTML = [
+      ...phases.map(p => `.phase-color-${p.id} .bar { fill: ${p.color}; }`),
+      '.task-status-COMPLETED .bar { opacity: 0.5; }',
+      '.task-status-BLOCKED .bar { fill: #ff4d4f !important; }',
+      '.task-status-IN_PROGRESS .bar-progress { fill: #1677ff; }',
+    ].join('\n')
     containerRef.current.appendChild(style)
 
     return () => {

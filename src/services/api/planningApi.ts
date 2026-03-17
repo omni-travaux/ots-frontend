@@ -4,6 +4,7 @@ import type {
   PlanningSummaryDto,
   CreatePlanningRequest,
   UpdatePlanningRequest,
+  ProgressCurvePointDto,
 } from '@/redux/features/planning/planning.types'
 
 export const planningApi = {
@@ -57,5 +58,12 @@ export const planningApi = {
       `/projects/${projectId}/plannings/${planningId}/pdf`
     )
     return res.data.url
+  },
+
+  async getProgressCurve(projectId: number, planningId: number): Promise<ProgressCurvePointDto[]> {
+    const res = await apiClient.get<ProgressCurvePointDto[]>(
+      `/projects/${projectId}/plannings/${planningId}/progress-curve`
+    )
+    return res.data
   },
 }

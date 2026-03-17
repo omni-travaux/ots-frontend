@@ -718,6 +718,11 @@ const ProjectDetailsPage: React.FC = () => {
                   >
                     {p.status === 'ACTIVE' ? 'Actif' : p.status === 'ARCHIVED' ? 'Archivé' : 'Brouillon'}
                   </Tag>
+                  {p.overdueTaskCount > 0 && (
+                    <Tag color="red" icon={<ExclamationCircleOutlined />}>
+                      {p.overdueTaskCount} retard{p.overdueTaskCount > 1 ? 's' : ''}
+                    </Tag>
+                  )}
                   <span>
                     v{p.versionNumber} — {p.name}
                   </span>
