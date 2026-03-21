@@ -21,6 +21,7 @@ const ProductDetailsPage = lazy(() => import('@pages/products/ProductDetailsPage
 const FinanceListPage = lazy(() => import('@pages/finance/FinanceListPage'))
 const ReportsPage = lazy(() => import('@pages/reports/ReportsPage'))
 const UsersPage = lazy(() => import('@pages/users/UsersPage'))
+const SupportPage = lazy(() => import('@pages/support/SupportPage'))
 
 export const RouteData = [
   { id: 1, path: `${import.meta.env.BASE_URL}dashboard`, element: <Dashboard /> },
@@ -48,6 +49,7 @@ export const RouteData = [
   { id: 9, path: `${import.meta.env.BASE_URL}depenses`, element: <FinanceListPage /> },
   { id: 20, path: `${import.meta.env.BASE_URL}rapports`, element: <ReportsPage /> },
   { id: 21, path: `${import.meta.env.BASE_URL}utilisateurs`, element: <UsersPage /> },
+  { id: 22, path: `${import.meta.env.BASE_URL}support`, element: <SupportPage /> },
   { id: 10, path: `${import.meta.env.BASE_URL}parametres`, element: <SettingsComponent /> },
   { id: 11, path: `${import.meta.env.BASE_URL}devis/create`, element: <QuoteCreatePage /> },
   { id: 12, path: `${import.meta.env.BASE_URL}devis/edit/:id`, element: <QuoteEditPage /> },

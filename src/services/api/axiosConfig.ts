@@ -1,4 +1,5 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios'
+import { humanizeError } from '@/hooks/useApiError'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1'
 const API_TIMEOUT = 30000
@@ -45,39 +46,19 @@ axiosInstance.interceptors.response.use(
     return response
   },
   (error: unknown) => {
-    if (axios.isAxiosError(error) && error.response) {
-      const status = error.response.status
-      const message = (error.response.data as { error?: string })?.error ?? error.message
-
-      switch (status) {
-        case 401:
-          console.error('[API Error] Unauthorized - redirecting to login')
-
-          localStorage.removeItem('auth_token')
-          window.location.href = '/login'
-          break
-        case 403:
-          console.error('[API Error] Forbidden - insufficient permissions')
-          return Promise.reject(new Error('Accès refusé - vous n\'avez pas les permissions nécessaires'))
-        case 404:
-          console.error('[API Error] Resource not found')
-          break
-        case 500:
-          console.error('[API Error] Server error')
-          break
-        default:
-          console.error(`[API Error] ${status}:`, message)
-      }
-
-      return Promise.reject(new Error(message))
-    } else if (axios.isAxiosError(error) && error.request) {
-      console.error('[API Error] No response received', error.request)
-      return Promise.reject(new Error('Network error - please check your connection'))
-    } else {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-      console.error('[API Error]', errorMessage)
-      return Promise.reject(new Error(errorMessage))
+    // 401 → clear token and redirect; return immediately so nothing else runs
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      localStorage.removeItem('auth_token')
+      window.location.href = '/login'
+      return Promise.reject(new Error('Session expirée. Veuillez vous reconnecter.'))
     }
+
+    if (import.meta.env.DEV) {
+      console.error('[API Error]', error)
+    }
+
+    // All other errors get a human-readable French message
+    return Promise.reject(new Error(humanizeError(error)))
   }
 )
 

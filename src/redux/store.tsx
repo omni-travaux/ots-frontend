@@ -12,6 +12,7 @@ import { reportReducer } from './features/report'
 import { notificationReducer } from './features/notification'
 import { userReducer } from './features/user'
 import { planningReducer } from './features/planning'
+import { ticketReducer } from './features/ticket'
 
 export const store = configureStore({
   reducer: {
@@ -27,6 +28,7 @@ export const store = configureStore({
     notifications: notificationReducer,
     users: userReducer,
     plannings: planningReducer,
+    tickets: ticketReducer,
   },
 })
 

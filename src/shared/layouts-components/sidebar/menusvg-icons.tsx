@@ -701,7 +701,7 @@ export const Applicationicon = (
 export const Chaticon = (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    className="side-menu-doublemenu__icon"
+    className="side-menu__icon"
     viewBox="0 0 256 256"
   >
     <rect width="256" height="256" fill="none"></rect>

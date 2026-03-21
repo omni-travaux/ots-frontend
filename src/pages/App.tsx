@@ -1,6 +1,8 @@
 import { Fragment } from 'react/jsx-runtime'
 import { Outlet } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
+import { WifiOutlined } from '@ant-design/icons'
+import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { Initialload } from '../contextapi'
 import Backtotop from '../shared/layouts-components/backtotop/backtotop'
 import Footer from '../shared/layouts-components/footer/footer'
@@ -14,6 +16,7 @@ import { fetchProjects } from '@redux/features/project'
 import { fetchSettings } from '@redux/features/settings'
 
 function App() {
+  const isOnline = useOnlineStatus()
   const [lateLoad, setlateLoad] = useState(false)
   const progressRef = useRef<HTMLDivElement>(null)
   const [pageloading, setpageloading] = useState(false)
@@ -62,7 +65,18 @@ function App() {
       <Fragment>
         <Initialload value={{ pageloading, setpageloading }}>
           <div style={{ display: lateLoad ? 'block' : 'none' }}>
-            <div ref={progressRef} className="progress-top-bar"></div>
+            {!isOnline && (
+              <div style={{
+                position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9999,
+                background: '#ff4d4f', color: '#fff',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                gap: 8, padding: '8px 16px', fontSize: 13, fontWeight: 500,
+              }}>
+                <WifiOutlined style={{ fontSize: 16 }} />
+                Pas de connexion internet — certaines fonctionnalités sont indisponibles
+              </div>
+            )}
+            <div ref={progressRef} className="progress-top-bar" style={{ top: isOnline ? 0 : 36 }}></div>
             <Switcher />
             <div className="page">
               <Header />

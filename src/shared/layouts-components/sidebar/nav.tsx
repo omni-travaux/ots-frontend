@@ -137,6 +137,16 @@ export const MENUITEMS: MenuItem[] = [
   },
 
   {
+    title: 'Support',
+    icon: Svgicons.Chaticon,
+    type: 'link',
+    path: `${import.meta.env.BASE_URL}support`,
+    active: false,
+    selected: false,
+    dirchange: false,
+  },
+
+  {
     menutitle: 'ADMINISTRATION',
   },
   {
