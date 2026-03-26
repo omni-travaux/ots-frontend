@@ -74,6 +74,8 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
 
   // Tracks the currently linked project ID — used to filter the invoice search
   const [linkedProjectId, setLinkedProjectId] = useState<number | null>(defaultProjectId ?? null)
+  // When an invoice is selected, project is locked to that invoice's project
+  const [invoiceLinked, setInvoiceLinked] = useState(false)
   // Key increments force the async selects to remount (reset their internal state)
   const [invoiceSelectKey, setInvoiceSelectKey] = useState(0)
   const [projectSelectKey, setProjectSelectKey] = useState(0)
@@ -90,6 +92,7 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
       setReceiptFile(undefined)
       setFileList([])
       setLinkedProjectId(defaultProjectId ?? null)
+      setInvoiceLinked(false)
       setInvoiceSelectKey(0)
       setProjectSelectKey(0)
       setAutoProject(null)
@@ -114,6 +117,7 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         notes: currentExpense.notes ?? undefined,
       })
       setLinkedProjectId(currentExpense.projectId ?? null)
+      setInvoiceLinked(!!currentExpense.invoiceId)
     }
   }, [currentExpense, open, isEdit, editingId, form])
 
@@ -126,20 +130,25 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
     setInvoiceSelectKey(k => k + 1)
   }, [form])
 
-  // When user picks (or clears) an invoice → auto-fill the linked project
+  // When user picks (or clears) an invoice → auto-fill & lock/unlock the project field
   const handleInvoiceSelect = useCallback(async (invoiceId: number | null) => {
-    if (!invoiceId) return
+    if (!invoiceId) {
+      // Invoice cleared — unlock project field (keep current value, user can change it)
+      setInvoiceLinked(false)
+      return
+    }
     try {
       const inv = await invoiceApi.getInvoiceById(invoiceId)
       if (inv.projectId && inv.projectName) {
         form.setFieldValue('projectId', inv.projectId)
         setAutoProject({ id: inv.projectId, name: inv.projectName })
         setLinkedProjectId(inv.projectId)
-        // Remount ProjectSearchSelect so it shows the auto-filled project label
         setProjectSelectKey(k => k + 1)
       }
+      // Lock project field — its value is determined by the invoice
+      setInvoiceLinked(true)
     } catch {
-      // Best-effort — if fetch fails, project field just stays as-is
+      // Best-effort — if fetch fails, project field stays editable
     }
   }, [form])
 
@@ -170,10 +179,14 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
       }
       onSaved()
       onClose()
-    } catch (err) {
-      if (err instanceof Error) {
-        void message.error(err.message)
-      }
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === 'object' && err !== null && 'message' in err
+            ? String((err as { message: unknown }).message)
+            : 'Erreur lors de l\'enregistrement'
+      void message.error(msg)
     }
   }
 
@@ -258,11 +271,16 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         </Form.Item>
 
         {!defaultProjectId && (
-          <Form.Item name="projectId" label="Projet (optionnel)">
+          <Form.Item
+            name="projectId"
+            label="Projet (optionnel)"
+            tooltip={invoiceLinked ? 'Déterminé par la facture sélectionnée — effacez la facture pour modifier' : undefined}
+          >
             <ProjectSearchSelect
               key={projectSelectKey}
               initialProject={projectSelectInitial}
               onSelectProject={handleProjectSelect}
+              disabled={invoiceLinked}
             />
           </Form.Item>
         )}

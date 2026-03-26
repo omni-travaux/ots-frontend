@@ -138,8 +138,8 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
     devis?.clientId ?? undefined
   )
 
-  const currency = settings?.tax?.currency ?? 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const currency = settings?.tax?.currency || 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
   const defaultVat = settings?.tax?.defaultVat ?? 20
 
   const sensors = useSensors(

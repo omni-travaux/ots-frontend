@@ -68,8 +68,8 @@ const FinanceListPage: React.FC = () => {
   const metrics = expenseState.metrics
   const currentExpense = expenseState.currentExpense
 
-  const currency = settings?.tax?.currency ?? 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const currency = settings?.tax?.currency || 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
 
   const [showFilters, setShowFilters] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)

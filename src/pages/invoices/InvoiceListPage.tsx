@@ -56,8 +56,8 @@ const InvoiceListPage: React.FC = () => {
   const currentPage = invoiceState.pagination?.page ?? 0
   const metrics = invoiceState.metrics
 
-  const currency = settings?.tax?.currency ?? 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const currency = settings?.tax?.currency || 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
 
   const [showFilters, setShowFilters] = useState(false)
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>({

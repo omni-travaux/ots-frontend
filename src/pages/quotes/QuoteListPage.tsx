@@ -63,8 +63,8 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
   const totalElements = quotesState.pagination?.total || 0
   const currentPage = quotesState.pagination?.page ?? 0
 
-  const currency = settings?.tax?.currency ?? 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const currency = settings?.tax?.currency || 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
 
   const [selectedQuote, setSelectedQuote] = useState<QuoteSummary | null>(null)
   const [showFilters, setShowFilters] = useState(false)

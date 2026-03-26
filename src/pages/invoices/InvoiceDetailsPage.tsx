@@ -79,8 +79,8 @@ const InvoiceDetailsPage: React.FC = () => {
   const loading = invoiceState.loading
   const linkedExpenses = useSelector((state: RootState) => state.expenses.items)
 
-  const currency = settings?.tax?.currency ?? 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const currency = settings?.tax?.currency || 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
 
   const [activeTab, setActiveTab] = useState('details')
   const [showAddPayment, setShowAddPayment] = useState(false)

@@ -111,7 +111,8 @@ const ProjectDetailsPage: React.FC = () => {
     (state: RootState) => state.invoices
   )
   const projectExpenses = useSelector(
-    (state: RootState): ExpenseSummaryDto[] => state.expenses.items
+    (state: RootState): ExpenseSummaryDto[] =>
+      state.expenses.items.filter(e => e.projectId === projectId)
   )
   const expensesLoading = useSelector((state: RootState): boolean => state.expenses.loading)
   const expenseMetrics = useSelector(
@@ -124,8 +125,8 @@ const ProjectDetailsPage: React.FC = () => {
   const plannings = useSelector((state: RootState): PlanningSummaryDto[] => state.plannings.summaries)
   const planningsLoading = useSelector((state: RootState): boolean => state.plannings.isLoading)
 
-  const currency = settings?.tax?.currency ?? 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const currency = settings?.tax?.currency || 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
 
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('quotes')

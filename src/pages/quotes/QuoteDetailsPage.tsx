@@ -78,8 +78,8 @@ const DevisDetailsPage: React.FC = () => {
   const quoteHistory = quotesState.quoteHistory || []
   const loading = quotesState.loading
 
-  const currency = settings?.tax?.currency ?? 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const currency = settings?.tax?.currency || 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
   const defaultVat = settings?.tax?.defaultVat ?? 20
 
   useEffect(() => {

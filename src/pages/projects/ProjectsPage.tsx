@@ -36,7 +36,7 @@ import {
 } from '@redux/features/project/project.types'
 import type { ProjectDeletionCheck } from '@redux/features/project/project.types'
 import { deleteProject } from '@redux/features/project'
-import { fetchClients } from '@redux/features/client/client.slice'
+import { ClientSearchSelect } from '@/components/ClientSearchSelect'
 import { useProjectActions } from './hooks'
 import { useProjectStats } from '@pages/projects/hooks'
 import { formatCurrency, formatDate } from './utils'
@@ -54,7 +54,6 @@ const ProjectsPage: React.FC = () => {
     isLoading,
     pagination,
   } = useSelector((state: RootState) => state.projects)
-  const { data: clients } = useSelector((state: RootState) => state.clients)
   const { handleFetchProjects, handleSearchProjects, handleUpdateStatus } =
     useProjectActions()
   const stats = useProjectStats(projects)
@@ -64,7 +63,7 @@ const ProjectsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [filters, setFilters] = useState({
     status: undefined as string | undefined,
-    clientId: undefined as string | undefined,
+    clientId: undefined as number | undefined,
   })
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
@@ -90,7 +89,7 @@ const ProjectsPage: React.FC = () => {
         page,
         size,
         status: filters.status as ProjectStatus | undefined,
-        clientId: filters.clientId ? Number(filters.clientId) : undefined,
+        clientId: filters.clientId,
       })
     }
   }
@@ -104,19 +103,19 @@ const ProjectsPage: React.FC = () => {
         page: 0,
         size: 10,
         status: filters.status as ProjectStatus | undefined,
-        clientId: filters.clientId ? Number(filters.clientId) : undefined,
+        clientId: filters.clientId,
       })
     }
   }
 
-  const handleFilterChange = (key: string, value: string | undefined) => {
+  const handleFilterChange = (key: string, value: string | number | undefined) => {
     const newFilters = { ...filters, [key]: value }
-    setFilters(newFilters)
+    setFilters(newFilters as typeof filters)
     void handleFetchProjects({
       page: 0,
       size: 10,
       status: newFilters.status as ProjectStatus | undefined,
-      clientId: newFilters.clientId ? Number(newFilters.clientId) : undefined,
+      clientId: newFilters.clientId as number | undefined,
     })
   }
 
@@ -404,26 +403,11 @@ const ProjectsPage: React.FC = () => {
                   { label: 'Annulé', value: 'CANCELLED' },
                 ]}
               />
-              <Select
+              <ClientSearchSelect
                 placeholder="Filtrer par client"
                 style={{ width: 200 }}
-                allowClear
-                showSearch
                 value={filters.clientId}
-                onChange={value => handleFilterChange('clientId', value)}
-                onSearch={value => {
-                  if (value.trim()) {
-                    void dispatch(fetchClients({ page: 0, size: 20, search: value }))
-                  }
-                }}
-                filterOption={false}
-                notFoundContent={
-                  clients.length === 0 ? 'Tapez pour rechercher...' : 'Aucun client trouvé'
-                }
-                options={clients.map(client => ({
-                  label: client.name,
-                  value: client.id.toString(),
-                }))}
+                onChange={value => handleFilterChange('clientId', value as number | undefined)}
               />
             </Space>
             <Input.Search

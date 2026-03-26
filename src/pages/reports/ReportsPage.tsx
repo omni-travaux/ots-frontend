@@ -68,8 +68,8 @@ const ReportsPage: React.FC = () => {
   const loadingProfitability = useSelector((state: RootState): boolean => state.reports.loadingProfitability)
   const loadingAging = useSelector((state: RootState): boolean => state.reports.loadingAging)
 
-  const currency = settings?.tax?.currency ?? 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
+  const currency = settings?.tax?.currency || 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
 
   const [activeTab, setActiveTab] = useState('overview')
   const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR)

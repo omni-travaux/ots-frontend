@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useEffect } from 'react'
 import {
   Drawer,
   Form,
@@ -11,18 +11,15 @@ import {
   Button,
   Space,
   Card,
-  Avatar,
   Tag,
   Divider,
 } from 'antd'
 import {
   ProjectOutlined,
-  UserOutlined,
   DollarCircleOutlined,
   CalendarOutlined,
   SaveOutlined,
   FileTextOutlined,
-  SearchOutlined,
   TagOutlined,
 } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
@@ -32,9 +29,8 @@ import {
   type ProjectRequest,
   ProjectStatus,
 } from '@redux/features/project/project.types'
-import type { Client } from '@redux/features/client/client.types'
-import { clientApi } from '@/services/api/clientApi'
 import { useProjectActions } from '@pages/projects/hooks'
+import { ClientSearchSelect } from '@/components/ClientSearchSelect'
 import { PROJECT_STATUS_OPTIONS, getStatusColor } from '@pages/projects/utils'
 import dayjs from 'dayjs'
 
@@ -62,41 +58,12 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
   const { handleCreate, handleUpdate } = useProjectActions()
   const { isSaving } = useSelector((state: RootState) => state.projects)
 
-  const [clientOptions, setClientOptions] = useState<Client[]>([])
-  const [isSearchingClients, setIsSearchingClients] = useState(false)
-
   const isEditMode = !!editProject
   const isClientChangeable = !isEditMode || editProject?.status === ProjectStatus.DRAFT
-
-  const handleClientSearch = useMemo(() => {
-    let timeoutId: NodeJS.Timeout
-    return (value: string) => {
-      clearTimeout(timeoutId)
-
-      if (!value || value.length < 2) {
-        return
-      }
-
-      timeoutId = setTimeout(() => {
-        void (async () => {
-          setIsSearchingClients(true)
-          try {
-            const response = await clientApi.fetchClients(0, 20, value)
-            setClientOptions(response.content)
-          } catch {
-            setClientOptions([])
-          } finally {
-            setIsSearchingClients(false)
-          }
-        })()
-      }, 500)
-    }
-  }, [])
 
   useEffect(() => {
     if (open) {
       if (editProject?.client) {
-        setClientOptions([editProject.client])
         form.setFieldsValue({
           name: editProject.name,
           description: editProject.description ?? undefined,
@@ -109,7 +76,6 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
               : undefined,
         })
       } else {
-        setClientOptions([])
         form.resetFields()
       }
     }
@@ -248,41 +214,12 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
                     : undefined
                 }
               >
-                <Select
+                <ClientSearchSelect
+                  key={editProject?.id ?? 'create'}
                   size="large"
-                  showSearch
-                  placeholder="Tapez pour rechercher un client..."
-                  prefix={<SearchOutlined />}
-                  suffixIcon={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-                  loading={isSearchingClients}
-                  onSearch={handleClientSearch}
-                  filterOption={false}
-                  optionLabelProp="label"
                   disabled={!isClientChangeable}
-                  notFoundContent={
-                    isSearchingClients
-                      ? 'Recherche en cours...'
-                      : 'Tapez pour rechercher (min. 2 caractères)'
-                  }
-                >
-                  {clientOptions.map(client => (
-                    <Select.Option key={client.id} value={client.id} label={client.name}>
-                      <Space>
-                        <Avatar
-                          size="small"
-                          icon={<UserOutlined />}
-                          style={{ backgroundColor: '#87d068' }}
-                        />
-                        <div>
-                          <div>{client.name}</div>
-                          {client.email && (
-                            <span style={{ fontSize: 12, color: '#8c8c8c' }}>{client.email}</span>
-                          )}
-                        </div>
-                      </Space>
-                    </Select.Option>
-                  ))}
-                </Select>
+                  initialClient={editProject?.client ?? null}
+                />
               </Form.Item>
             </Col>
 

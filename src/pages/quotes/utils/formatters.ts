@@ -1,6 +1,6 @@
 export function formatMoney(amount: number | string | null | undefined, currency = 'MAD', currencySymbol = 'DH'): string {
   const n = Number(amount) || 0
-  if (currency === 'MAD') {
+  if (!currency || currency === 'MAD') {
     return `${n.toFixed(2)} ${currencySymbol}`
   }
 
