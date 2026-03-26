@@ -56,6 +56,22 @@ export interface UpdateProjectStatusParams {
   status: ProjectStatus
 }
 
+export type DeletionTier = 'SAFE' | 'WARN' | 'BLOCKED'
+
+export interface ProjectDeletionCheck {
+  tier: DeletionTier
+  draftQuotes: number
+  sentQuotes: number
+  acceptedQuotes: number
+  draftInvoices: number
+  unpaidInvoices: number
+  paidInvoices: number
+  paidInvoicesTotal: number
+  totalInvoicesAmount: number
+  expenses: number
+  tickets: number
+}
+
 export interface FetchProjectsParams {
   page?: number
   size?: number

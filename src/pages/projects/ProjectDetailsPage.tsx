@@ -76,6 +76,9 @@ import {
 } from '@redux/features/expense'
 import { formatMoney, formatDate } from '@pages/quotes/utils/formatters'
 import { ProjectModal, StatusTag } from './components'
+import { ProjectDeleteModal } from './components/ProjectDeleteModal'
+import { projectApi } from '@/services/api/projectApi'
+import type { ProjectDeletionCheck } from '@redux/features/project/project.types'
 import ExpenseModal from '@pages/finance/ExpenseModal'
 import Seo from '@/shared/layouts-components/seo/seo'
 import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
@@ -131,6 +134,10 @@ const ProjectDetailsPage: React.FC = () => {
   const [expensesLoaded, setExpensesLoaded] = useState(false)
   const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
   const [receiptLoading, setReceiptLoading] = useState(false)
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+  const [deletionCheck, setDeletionCheck] = useState<ProjectDeletionCheck | null>(null)
+  const [deletionCheckLoading, setDeletionCheckLoading] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const projectId = Number(id)
 
@@ -256,21 +263,35 @@ const ProjectDetailsPage: React.FC = () => {
     })
   }
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!project) return
-    Modal.confirm({
-      title: 'Supprimer le projet',
-      icon: <ExclamationCircleOutlined />,
-      content: `Supprimer "${project.name}" ? Cette action est irréversible.`,
-      okText: 'Supprimer',
-      okType: 'danger',
-      cancelText: 'Annuler',
-      onOk: async () => {
-        await dispatch(deleteProject(project.id))
-        message.success('Projet supprimé')
-        navigate('/projects')
-      },
-    })
+    setDeletionCheck(null)
+    setDeleteModalOpen(true)
+    setDeletionCheckLoading(true)
+    try {
+      const check = await projectApi.checkDeletion(project.id)
+      setDeletionCheck(check)
+    } catch {
+      message.error('Impossible de vérifier les données liées')
+      setDeleteModalOpen(false)
+    } finally {
+      setDeletionCheckLoading(false)
+    }
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!project) return
+    setDeleting(true)
+    try {
+      await dispatch(deleteProject(project.id)).unwrap()
+      message.success('Projet supprimé')
+      navigate('/projects')
+    } catch {
+      message.error('Erreur lors de la suppression du projet')
+    } finally {
+      setDeleting(false)
+      setDeleteModalOpen(false)
+    }
   }
 
   if (isLoading && !project) {
@@ -1097,6 +1118,16 @@ const ProjectDetailsPage: React.FC = () => {
           void dispatch(fetchExpenses({ filters: { projectId } }))
           void dispatch(fetchExpenseMetrics({ projectId }))
         }}
+      />
+
+      <ProjectDeleteModal
+        open={deleteModalOpen}
+        projectName={project?.name ?? ''}
+        check={deletionCheck}
+        loading={deletionCheckLoading}
+        deleting={deleting}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setDeleteModalOpen(false)}
       />
     </>
   )

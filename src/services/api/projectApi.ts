@@ -2,6 +2,7 @@ import { apiClient } from './axiosConfig'
 import type { PageResponse } from './types'
 import type {
   Project,
+  ProjectDeletionCheck,
   ProjectRequest,
   UpdateProject,
   FetchProjectsParams,
@@ -58,6 +59,11 @@ export const projectApi = {
     const response = await apiClient.put<Project>(`/projects/${id}/status`, null, {
       params: { status },
     })
+    return response.data
+  },
+
+  async checkDeletion(id: number): Promise<ProjectDeletionCheck> {
+    const response = await apiClient.get<ProjectDeletionCheck>(`/projects/${id}/deletion-check`)
     return response.data
   },
 

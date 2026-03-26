@@ -12,6 +12,7 @@ import {
   Col,
   Modal,
   Dropdown,
+  message,
 } from 'antd'
 import {
   PlusOutlined,
@@ -33,11 +34,15 @@ import {
   type ProjectStatus,
   ProjectStatus as ProjectStatusEnum,
 } from '@redux/features/project/project.types'
+import type { ProjectDeletionCheck } from '@redux/features/project/project.types'
+import { deleteProject } from '@redux/features/project'
 import { fetchClients } from '@redux/features/client/client.slice'
 import { useProjectActions } from './hooks'
 import { useProjectStats } from '@pages/projects/hooks'
 import { formatCurrency, formatDate } from './utils'
 import { ProjectModal, StatusTag } from './components'
+import { ProjectDeleteModal } from './components/ProjectDeleteModal'
+import { projectApi } from '@/services/api/projectApi'
 import Seo from '@/shared/layouts-components/seo/seo'
 import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
 
@@ -50,7 +55,7 @@ const ProjectsPage: React.FC = () => {
     pagination,
   } = useSelector((state: RootState) => state.projects)
   const { data: clients } = useSelector((state: RootState) => state.clients)
-  const { handleFetchProjects, handleSearchProjects, handleDelete, handleUpdateStatus } =
+  const { handleFetchProjects, handleSearchProjects, handleUpdateStatus } =
     useProjectActions()
   const stats = useProjectStats(projects)
 
@@ -61,6 +66,11 @@ const ProjectsPage: React.FC = () => {
     status: undefined as string | undefined,
     clientId: undefined as string | undefined,
   })
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const [deletionCheck, setDeletionCheck] = useState<ProjectDeletionCheck | null>(null)
+  const [deletionCheckLoading, setDeletionCheckLoading] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     void handleFetchProjects({
@@ -120,18 +130,35 @@ const ProjectsPage: React.FC = () => {
     setModalOpen(true)
   }
 
-  const handleDeleteConfirm = (project: Project) => {
-    Modal.confirm({
-      title: 'Supprimer le projet',
-      icon: <ExclamationCircleOutlined />,
-      content: `Êtes-vous sûr de vouloir supprimer le projet "${project.name}" ?`,
-      okText: 'Supprimer',
-      okType: 'danger',
-      cancelText: 'Annuler',
-      onOk: async () => {
-        await handleDelete(project.id)
-      },
-    })
+  const handleDeleteConfirm = async (project: Project) => {
+    setSelectedProject(project)
+    setDeletionCheck(null)
+    setDeleteModalOpen(true)
+    setDeletionCheckLoading(true)
+    try {
+      const check = await projectApi.checkDeletion(project.id)
+      setDeletionCheck(check)
+    } catch {
+      message.error('Impossible de vérifier les données liées')
+      setDeleteModalOpen(false)
+    } finally {
+      setDeletionCheckLoading(false)
+    }
+  }
+
+  const handleDeleteExecute = async () => {
+    if (!selectedProject) return
+    setDeleting(true)
+    try {
+      await dispatch(deleteProject(selectedProject.id)).unwrap()
+      message.success('Projet supprimé')
+      setDeleteModalOpen(false)
+      void handleFetchProjects({ page: pagination.currentPage, size: pagination.pageSize })
+    } catch {
+      message.error('Erreur lors de la suppression du projet')
+    } finally {
+      setDeleting(false)
+    }
   }
 
   const handleModalClose = () => {
@@ -287,7 +314,7 @@ const ProjectsPage: React.FC = () => {
               type="link"
               danger
               icon={<DeleteOutlined />}
-              onClick={() => handleDeleteConfirm(record)}
+              onClick={() => void handleDeleteConfirm(record)}
               size="small"
               title="Supprimer"
             />
@@ -431,6 +458,16 @@ const ProjectsPage: React.FC = () => {
         onClose={handleModalClose}
         editProject={editingProject}
         onSuccess={handleModalSuccess}
+      />
+
+      <ProjectDeleteModal
+        open={deleteModalOpen}
+        projectName={selectedProject?.name ?? ''}
+        check={deletionCheck}
+        loading={deletionCheckLoading}
+        deleting={deleting}
+        onConfirm={handleDeleteExecute}
+        onCancel={() => setDeleteModalOpen(false)}
       />
     </>
   )
