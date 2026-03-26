@@ -66,6 +66,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
   const [isSearchingClients, setIsSearchingClients] = useState(false)
 
   const isEditMode = !!editProject
+  const isClientChangeable = !isEditMode || editProject?.status === ProjectStatus.DRAFT
 
   const handleClientSearch = useMemo(() => {
     let timeoutId: NodeJS.Timeout
@@ -241,6 +242,11 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
                 name="clientId"
                 label="Client associé"
                 rules={[{ required: true, message: 'Veuillez sélectionner un client' }]}
+                tooltip={
+                  !isClientChangeable
+                    ? 'Le client ne peut être modifié que lorsque le projet est en statut Brouillon'
+                    : undefined
+                }
               >
                 <Select
                   size="large"
@@ -252,6 +258,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
                   onSearch={handleClientSearch}
                   filterOption={false}
                   optionLabelProp="label"
+                  disabled={!isClientChangeable}
                   notFoundContent={
                     isSearchingClients
                       ? 'Recherche en cours...'
