@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   Modal,
   Form,
@@ -29,7 +29,10 @@ import {
   type ExpenseCategoryValue,
   type PaymentMethodExpenseValue,
 } from '@redux/features/expense'
-import { fetchInvoices, type InvoiceSummary } from '@redux/features/invoice'
+import { ProjectSearchSelect } from '@/components/ProjectSearchSelect'
+import { InvoiceSearchSelect } from '@/components/InvoiceSearchSelect'
+import invoiceApi from '@/services/api/invoiceApi'
+import type { Project } from '@redux/features/project/project.types'
 
 interface FormValues {
   date: Dayjs
@@ -65,25 +68,34 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
 }) => {
   const dispatch = useAppDispatch()
   const [form] = Form.useForm<FormValues>()
-  const projects = useSelector((state: RootState) => state.projects.data)
-  const invoices = useSelector((state: RootState): InvoiceSummary[] => state.invoices.items)
   const { saving, currentExpense } = useSelector((state: RootState) => state.expenses)
   const [receiptFile, setReceiptFile] = useState<File | undefined>()
   const [fileList, setFileList] = useState<UploadFile[]>([])
+
+  // Tracks the currently linked project ID — used to filter the invoice search
+  const [linkedProjectId, setLinkedProjectId] = useState<number | null>(defaultProjectId ?? null)
+  // Key increments force the async selects to remount (reset their internal state)
+  const [invoiceSelectKey, setInvoiceSelectKey] = useState(0)
+  const [projectSelectKey, setProjectSelectKey] = useState(0)
+  // Holds a project auto-filled from an invoice selection (for ProjectSearchSelect initialProject)
+  const [autoProject, setAutoProject] = useState<{ id: number; name: string } | null>(null)
 
   const isEdit = !!editingId
 
   useEffect(() => {
     if (open) {
       if (editingId) void dispatch(fetchExpenseById(editingId))
-      if (invoices.length === 0) void dispatch(fetchInvoices({ filters: {} }))
     } else {
       form.resetFields()
       setReceiptFile(undefined)
       setFileList([])
+      setLinkedProjectId(defaultProjectId ?? null)
+      setInvoiceSelectKey(0)
+      setProjectSelectKey(0)
+      setAutoProject(null)
       dispatch(clearCurrentExpense())
     }
-  }, [open, editingId, dispatch, form])
+  }, [open, editingId, dispatch, form, defaultProjectId])
 
   useEffect(() => {
     if (open && isEdit && currentExpense && currentExpense.id === editingId) {
@@ -101,8 +113,35 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         invoiceId: currentExpense.invoiceId ?? undefined,
         notes: currentExpense.notes ?? undefined,
       })
+      setLinkedProjectId(currentExpense.projectId ?? null)
     }
   }, [currentExpense, open, isEdit, editingId, form])
+
+  // When user picks (or clears) a project → filter invoice search to that project
+  const handleProjectSelect = useCallback((project: Project | null) => {
+    const pid = project?.id ?? null
+    setLinkedProjectId(pid)
+    // Reset the invoice field — the previously linked invoice may not belong to this project
+    form.setFieldValue('invoiceId', undefined)
+    setInvoiceSelectKey(k => k + 1)
+  }, [form])
+
+  // When user picks (or clears) an invoice → auto-fill the linked project
+  const handleInvoiceSelect = useCallback(async (invoiceId: number | null) => {
+    if (!invoiceId) return
+    try {
+      const inv = await invoiceApi.getInvoiceById(invoiceId)
+      if (inv.projectId && inv.projectName) {
+        form.setFieldValue('projectId', inv.projectId)
+        setAutoProject({ id: inv.projectId, name: inv.projectName })
+        setLinkedProjectId(inv.projectId)
+        // Remount ProjectSearchSelect so it shows the auto-filled project label
+        setProjectSelectKey(k => k + 1)
+      }
+    } catch {
+      // Best-effort — if fetch fails, project field just stays as-is
+    }
+  }, [form])
 
   const handleSubmit = async () => {
     try {
@@ -148,7 +187,13 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
     label: config.label,
   }))
 
-  const projectOptions = projects.map(p => ({ value: p.id, label: p.name }))
+  // Derive the initialProject for ProjectSearchSelect:
+  // auto-filled from invoice takes precedence over edit-mode data
+  const projectSelectInitial = autoProject ?? (
+    currentExpense?.projectId && currentExpense.projectName
+      ? { id: currentExpense.projectId, name: currentExpense.projectName }
+      : null
+  )
 
   return (
     <Modal
@@ -214,31 +259,26 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
 
         {!defaultProjectId && (
           <Form.Item name="projectId" label="Projet (optionnel)">
-            <Select
-              options={projectOptions}
-              placeholder="Associer à un projet"
-              allowClear
-              showSearch
-              filterOption={(input, option) =>
-                (option?.label?.toString() ?? '').toLowerCase().includes(input.toLowerCase())
-              }
+            <ProjectSearchSelect
+              key={projectSelectKey}
+              initialProject={projectSelectInitial}
+              onSelectProject={handleProjectSelect}
             />
           </Form.Item>
         )}
 
         {!defaultInvoiceId && (
           <Form.Item name="invoiceId" label="Facture liée (optionnel)">
-            <Select
-              options={invoices.map((inv: InvoiceSummary) => ({
-                value: inv.id,
-                label: `${inv.number} — ${inv.clientName}`,
-              }))}
-              placeholder="Associer à une facture"
-              allowClear
-              showSearch
-              filterOption={(input, option) =>
-                (option?.label?.toString() ?? '').toLowerCase().includes(input.toLowerCase())
+            <InvoiceSearchSelect
+              key={invoiceSelectKey}
+              initialInvoice={
+                currentExpense?.invoiceId && currentExpense.invoiceNumber
+                  ? { id: currentExpense.invoiceId, number: currentExpense.invoiceNumber }
+                  : null
               }
+              projectId={linkedProjectId}
+              onSelectInvoice={(id) => { void handleInvoiceSelect(id) }}
+              placeholder="Associer à une facture"
             />
           </Form.Item>
         )}

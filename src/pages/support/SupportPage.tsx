@@ -59,7 +59,7 @@ import {
   clearCurrentTicket,
 } from '@redux/features/ticket'
 import type { TicketSummaryDto, TicketType, TicketPriority, TicketStatus } from '@redux/features/ticket'
-import { fetchProjects } from '@redux/features/project'
+import { ProjectSearchSelect } from '@/components/ProjectSearchSelect'
 import { fetchMe } from '@redux/features/user'
 import { formatDate } from '@pages/quotes/utils/formatters'
 import Seo from '@/shared/layouts-components/seo/seo'
@@ -373,7 +373,6 @@ const DroppableColumn: React.FC<DroppableColumnProps> = ({ status, tickets, isDr
 const SupportPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>()
   const { items, current, isLoading, isSaving, error } = useSelector((s: RootState) => s.tickets)
-  const projects = useSelector((s: RootState) => s.projects.data ?? [])
   const me = useSelector((s: RootState) => s.users.me)
   const isAdminUser = me?.role === 'ADMIN' || me?.role === 'MANAGER'
 
@@ -412,7 +411,6 @@ const SupportPage: React.FC = () => {
 
   useEffect(() => {
     void dispatch(fetchTickets({ mine: mineOnly }))
-    if (projects.length === 0) void dispatch(fetchProjects({}))
     if (!me) void dispatch(fetchMe())
   }, [mineOnly])
 
@@ -761,11 +759,7 @@ const SupportPage: React.FC = () => {
             </Col>
           </Row>
           <Form.Item name="projectId" label="Projet (optionnel)">
-            <Select
-              allowClear
-              placeholder="Associer à un projet"
-              options={projects.map(p => ({ value: p.id, label: p.name }))}
-            />
+            <ProjectSearchSelect />
           </Form.Item>
         </Form>
       </Drawer>

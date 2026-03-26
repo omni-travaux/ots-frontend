@@ -1,6 +1,7 @@
-export function formatMoney(amount: number, currency = 'MAD', currencySymbol = 'DH'): string {
+export function formatMoney(amount: number | string | null | undefined, currency = 'MAD', currencySymbol = 'DH'): string {
+  const n = Number(amount) || 0
   if (currency === 'MAD') {
-    return `${amount.toFixed(2)} ${currencySymbol}`
+    return `${n.toFixed(2)} ${currencySymbol}`
   }
 
   return new Intl.NumberFormat('fr-FR', {
@@ -8,11 +9,12 @@ export function formatMoney(amount: number, currency = 'MAD', currencySymbol = '
     currency: currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(amount)
+  }).format(n)
 }
 
-export function formatMoneySimple(amount: number, currencySymbol = 'DH'): string {
-  return `${amount.toFixed(2)} ${currencySymbol}`
+export function formatMoneySimple(amount: number | string | null | undefined, currencySymbol = 'DH'): string {
+  const n = Number(amount) || 0
+  return `${n.toFixed(2)} ${currencySymbol}`
 }
 
 export function formatDate(date: string | Date, format = 'DD/MM/YYYY'): string {

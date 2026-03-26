@@ -60,6 +60,8 @@ import { getLineTypeLabel, getLineTypeColor } from '@redux/features/quote'
 import { formatMoney, calculateQuoteTotals } from '../utils'
 import type { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities'
 import dayjs from 'dayjs'
+import { ProjectSearchSelect } from '@/components/ProjectSearchSelect'
+import { ClientSearchSelect } from '@/components/ClientSearchSelect'
 
 const { TextArea } = Input
 const { Text, Title } = Typography
@@ -131,9 +133,10 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
     devis?.projectId ? 'project' : 'client'
   )
 
-  const clients = useSelector((state: RootState) => state.clients?.data ?? [])
-  const projects = useSelector((state: RootState) => state.projects?.data ?? [])
   const settings = useSelector((state: RootState) => state.settings.data)
+  const [selectedProjectClientId, setSelectedProjectClientId] = useState<number | undefined>(
+    devis?.clientId ?? undefined
+  )
 
   const currency = settings?.tax?.currency ?? 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
@@ -412,11 +415,8 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         internalNotes?: string
       }
 
-      const selectedProject =
-        quoteType === 'project' ? projects.find(p => p.id === values.projectId) : undefined
-
       const quoteData: Partial<Quote> = {
-        clientId: quoteType === 'client' ? values.clientId : selectedProject?.client?.id,
+        clientId: quoteType === 'client' ? values.clientId : selectedProjectClientId,
         projectId: quoteType === 'project' ? values.projectId : undefined,
         subject: values.subject ?? '',
         description: values.description,
@@ -604,16 +604,13 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                   label="Client"
                   rules={[{ required: true, message: 'Le client est requis' }]}
                 >
-                  <Select
+                  <ClientSearchSelect
                     placeholder="Sélectionnez un client"
-                    showSearch
-                    filterOption={(input, option) =>
-                      (option?.label?.toString().toLowerCase() ?? '').includes(input.toLowerCase())
+                    initialClient={
+                      devis?.clientId && devis.clientName
+                        ? { id: devis.clientId, name: devis.clientName }
+                        : null
                     }
-                    options={clients.map(client => ({
-                      value: client.id,
-                      label: `${client.name} (${client.email})`,
-                    }))}
                   />
                 </Form.Item>
               </Col>
@@ -624,22 +621,10 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                   label="Projet"
                   rules={[{ required: true, message: 'Le projet est requis' }]}
                 >
-                  <Select
+                  <ProjectSearchSelect
                     placeholder="Sélectionnez un projet"
-                    showSearch
-                    onChange={value => {
-                      const project = projects.find(p => p.id === value)
-                      if (project) {
-                        message.info(`Client du projet: ${project.client.name}`)
-                      }
-                    }}
-                    filterOption={(input, option) =>
-                      (option?.label?.toString().toLowerCase() ?? '').includes(input.toLowerCase())
-                    }
-                    options={projects.map(project => ({
-                      value: project.id,
-                      label: `${project.name} - ${project.client.name}`,
-                    }))}
+                    formatLabel={p => `${p.name} — ${p.client.name}`}
+                    onSelectProject={p => setSelectedProjectClientId(p?.client.id)}
                   />
                 </Form.Item>
               </Col>

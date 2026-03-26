@@ -50,8 +50,8 @@ import {
   getPaymentMethodExpenseLabel,
   ExpenseCategory,
 } from '@redux/features/expense'
-import { fetchProjects, type Project } from '@redux/features/project'
 import ExpenseModal from './ExpenseModal'
+import { ProjectSearchSelect } from '@/components/ProjectSearchSelect'
 import { formatMoney } from '@/pages/invoices/utils/formatters'
 
 const { Search } = Input
@@ -60,7 +60,6 @@ const { RangePicker } = DatePicker
 const FinanceListPage: React.FC = () => {
   const dispatch = useAppDispatch()
   const expenseState = useSelector((state: RootState) => state.expenses)
-  const projects = useSelector((state: RootState): Project[] => state.projects.data)
   const settings = useSelector((state: RootState) => state.settings.data)
   const expenseList = expenseState.items || []
   const loading = expenseState.loading
@@ -94,7 +93,6 @@ const FinanceListPage: React.FC = () => {
   useEffect(() => {
     dispatch(fetchExpenses({ filters: expenseState.filters, page: currentPage, limit: 20 }))
     dispatch(fetchExpenseMetrics())
-    if (projects.length === 0) dispatch(fetchProjects({}))
   }, [])
 
   const handleSearch = (value: string) => {
@@ -454,17 +452,11 @@ const FinanceListPage: React.FC = () => {
               />
             </Col>
             <Col span={5}>
-              <Select
-                placeholder="Projet"
-                allowClear
-                showSearch
+              <ProjectSearchSelect
                 style={{ width: '100%' }}
                 onChange={handleProjectFilter}
                 value={expenseState.filters.projectId}
-                filterOption={(input, option) =>
-                  String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-                }
-                options={projects.map((p: Project) => ({ value: p.id, label: p.name }))}
+                placeholder="Filtrer par projet"
               />
             </Col>
             <Col span={6}>

@@ -7,8 +7,6 @@ import { useAppDispatch } from '@redux/store.tsx'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { fetchQuoteById, updateQuote } from '@redux/features/quote'
-import { fetchClients } from '@redux/features/client'
-import { fetchProjects } from '@redux/features/project'
 import type { Quote } from '@redux/features/quote'
 
 const DevisEditPage: React.FC = () => {
@@ -26,8 +24,6 @@ const DevisEditPage: React.FC = () => {
         message.error('Erreur lors du chargement du devis')
         void navigate('/devis')
       })
-      void dispatch(fetchClients({}))
-      void dispatch(fetchProjects({}))
     }
   }, [id, dispatch, navigate])
 
