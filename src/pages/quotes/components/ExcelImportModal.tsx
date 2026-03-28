@@ -136,7 +136,10 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         discountRate: null,
         discountAmount: null,
       },
-      lineTotal: '0',
+      lineTotal:
+        row.lineType === 'SECTION'
+          ? '0'
+          : ((row.quantity ?? 1) * (row.unitPrice ?? 0)).toFixed(2),
       metadata: null,
     }))
     onImport(newLines)
@@ -184,10 +187,22 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
       align: 'right' as const,
       render: (v: number | null) =>
         v != null ? (
-          <Text strong>{v.toLocaleString('fr-FR')} DH</Text>
+          <Text>{v.toLocaleString('fr-FR')} DH</Text>
         ) : (
           <Text type="warning">À remplir</Text>
         ),
+    },
+    {
+      title: 'Total HT',
+      key: 'total',
+      width: 120,
+      align: 'right' as const,
+      render: (_: unknown, row: ParsedRow) => {
+        if (row.lineType === 'SECTION') return null
+        if (row.quantity == null || row.unitPrice == null) return <Text type="secondary">—</Text>
+        const total = row.quantity * row.unitPrice
+        return <Text strong>{total.toLocaleString('fr-FR')} DH</Text>
+      },
     },
   ]
 
