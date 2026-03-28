@@ -448,9 +448,9 @@ const ProjectDetailsPage: React.FC = () => {
       ),
     },
     {
-      title: 'Fournisseur',
-      dataIndex: 'vendorName',
-      key: 'vendorName',
+      title: 'Client',
+      dataIndex: 'clientName',
+      key: 'clientName',
       ellipsis: true,
       render: (v: string | null) => v ?? '—',
     },

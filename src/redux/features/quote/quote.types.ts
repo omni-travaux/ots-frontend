@@ -127,6 +127,8 @@ export interface CreateQuoteRequest {
 }
 
 export interface UpdateQuoteRequest {
+  clientId?: number | null
+  projectId?: number | null
   subject?: string | null
   description?: string | null
   validityDate?: string | null

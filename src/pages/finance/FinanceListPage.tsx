@@ -82,6 +82,7 @@ const FinanceListPage: React.FC = () => {
     number: 130,
     project: 150,
     invoice: 130,
+    client: 150,
     date: 110,
     description: 220,
     category: 140,
@@ -236,6 +237,19 @@ const FinanceListPage: React.FC = () => {
       width: columnWidths.invoice,
       sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
         (a.invoiceNumber ?? '').localeCompare(b.invoiceNumber ?? ''),
+      render: (v: string | null) => v ?? '—',
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.client} onResize={handleResize('client')}>
+          Client
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'clientName',
+      key: 'clientName',
+      width: columnWidths.client,
+      sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
+        (a.clientName ?? '').localeCompare(b.clientName ?? ''),
       render: (v: string | null) => v ?? '—',
     },
     {
@@ -503,7 +517,7 @@ const FinanceListPage: React.FC = () => {
           dataSource={expenseList}
           columns={columns}
           loading={loading}
-          scroll={{ x: 1400 }}
+          scroll={{ x: 1550 }}
           components={{ header: { cell: ResizableTableTitle } }}
           onChange={handleTableChange}
           pagination={{

@@ -625,6 +625,11 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                   <ProjectSearchSelect
                     placeholder="Sélectionnez un projet"
                     formatLabel={p => `${p.name} — ${p.client.name}`}
+                    initialProject={
+                      devis?.projectId && devis.projectName
+                        ? { id: devis.projectId, name: devis.projectName }
+                        : null
+                    }
                     onSelectProject={p => setSelectedProjectClientId(p?.client.id)}
                   />
                 </Form.Item>

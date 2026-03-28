@@ -89,6 +89,8 @@ export const updateQuote = createAsyncThunk(
     }))
 
     const response = await quoteApi.updateQuote(id, {
+      clientId: updates.clientId,
+      projectId: updates.projectId,
       subject: updates.subject,
       description: updates.description,
       validityDate: updates.validityDate,
