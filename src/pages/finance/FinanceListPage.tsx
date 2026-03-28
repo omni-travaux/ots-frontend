@@ -33,7 +33,8 @@ import {
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { useAppDispatch } from '@redux/store.tsx'
-import type { ColumnsType } from 'antd/es/table'
+import type { ColumnsType, TableProps } from 'antd/es/table'
+import type { SorterResult } from 'antd/es/table/interface'
 import dayjs from 'dayjs'
 import { ResizableTableTitle } from '@shared/@spk-reusable-components/general-reusable/reusable-table-components'
 import {
@@ -79,15 +80,15 @@ const FinanceListPage: React.FC = () => {
 
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>({
     number: 130,
+    project: 150,
+    invoice: 130,
     date: 110,
     description: 220,
     category: 140,
-    vendor: 150,
     amount: 130,
     tva: 110,
     payment: 140,
-    project: 150,
-    actions: 100,
+    actions: 150,
   })
 
   useEffect(() => {
@@ -135,6 +136,16 @@ const FinanceListPage: React.FC = () => {
 
   const handlePageChange = (page: number) => {
     dispatch(fetchExpenses({ filters: expenseState.filters, page: page - 1, limit: 20 }))
+  }
+
+  const handleTableChange: TableProps<ExpenseSummary>['onChange'] = (_, __, sorter) => {
+    const s = sorter as SorterResult<ExpenseSummary>
+    const sort = s.columnKey && s.order
+      ? `${s.columnKey as string},${s.order === 'ascend' ? 'asc' : 'desc'}`
+      : 'date,desc'
+    const newFilters = { ...expenseState.filters, sort }
+    dispatch(setFilters(newFilters))
+    dispatch(fetchExpenses({ filters: newFilters, page: 0, limit: 20 }))
   }
 
   const handleDelete = async (id: number) => {
@@ -203,6 +214,32 @@ const FinanceListPage: React.FC = () => {
     },
     {
       title: (
+        <ResizableTableTitle width={columnWidths.project} onResize={handleResize('project')}>
+          Projet
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'projectName',
+      key: 'projectName',
+      width: columnWidths.project,
+      sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
+        (a.projectName ?? '').localeCompare(b.projectName ?? ''),
+      render: (v: string | null) => v ?? '—',
+    },
+    {
+      title: (
+        <ResizableTableTitle width={columnWidths.invoice} onResize={handleResize('invoice')}>
+          Facture
+        </ResizableTableTitle>
+      ),
+      dataIndex: 'invoiceNumber',
+      key: 'invoiceNumber',
+      width: columnWidths.invoice,
+      sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
+        (a.invoiceNumber ?? '').localeCompare(b.invoiceNumber ?? ''),
+      render: (v: string | null) => v ?? '—',
+    },
+    {
+      title: (
         <ResizableTableTitle width={columnWidths.date} onResize={handleResize('date')}>
           Date
         </ResizableTableTitle>
@@ -210,6 +247,8 @@ const FinanceListPage: React.FC = () => {
       dataIndex: 'date',
       key: 'date',
       width: columnWidths.date,
+      sorter: true,
+      sortDirections: ['descend', 'ascend'],
       render: (date: string) => dayjs(date).format('DD/MM/YYYY'),
     },
     {
@@ -222,6 +261,8 @@ const FinanceListPage: React.FC = () => {
       key: 'description',
       width: columnWidths.description,
       ellipsis: true,
+      sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
+        a.description.localeCompare(b.description),
     },
     {
       title: (
@@ -232,20 +273,11 @@ const FinanceListPage: React.FC = () => {
       dataIndex: 'category',
       key: 'category',
       width: columnWidths.category,
+      sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
+        getExpenseCategoryLabel(a.category).localeCompare(getExpenseCategoryLabel(b.category)),
       render: (cat: ExpenseSummary['category']) => (
         <Tag color={getExpenseCategoryColor(cat)}>{getExpenseCategoryLabel(cat)}</Tag>
       ),
-    },
-    {
-      title: (
-        <ResizableTableTitle width={columnWidths.vendor} onResize={handleResize('vendor')}>
-          Fournisseur
-        </ResizableTableTitle>
-      ),
-      dataIndex: 'vendorName',
-      key: 'vendorName',
-      width: columnWidths.vendor,
-      render: (v: string | null) => v ?? '—',
     },
     {
       title: (
@@ -257,6 +289,8 @@ const FinanceListPage: React.FC = () => {
       key: 'amount',
       width: columnWidths.amount,
       align: 'right',
+      sorter: true,
+      sortDirections: ['descend', 'ascend'],
       render: (v: string) => formatMoney(parseFloat(v), currency, currencySymbol),
     },
     {
@@ -269,6 +303,8 @@ const FinanceListPage: React.FC = () => {
       key: 'taxAmount',
       width: columnWidths.tva,
       align: 'right',
+      sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
+        parseFloat(a.taxAmount) - parseFloat(b.taxAmount),
       render: (v: string, record: ExpenseSummary) => (
         <span style={{ color: record.isTaxRecoverable ? '#52c41a' : 'inherit' }}>
           {formatMoney(parseFloat(v), currency, currencySymbol)}
@@ -289,18 +325,9 @@ const FinanceListPage: React.FC = () => {
       dataIndex: 'paymentMethod',
       key: 'paymentMethod',
       width: columnWidths.payment,
+      sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
+        getPaymentMethodExpenseLabel(a.paymentMethod).localeCompare(getPaymentMethodExpenseLabel(b.paymentMethod)),
       render: (v: ExpenseSummary['paymentMethod']) => getPaymentMethodExpenseLabel(v),
-    },
-    {
-      title: (
-        <ResizableTableTitle width={columnWidths.project} onResize={handleResize('project')}>
-          Projet
-        </ResizableTableTitle>
-      ),
-      dataIndex: 'projectName',
-      key: 'projectName',
-      width: columnWidths.project,
-      render: (v: string | null) => v ?? '—',
     },
     {
       title: 'Actions',
@@ -308,11 +335,12 @@ const FinanceListPage: React.FC = () => {
       width: columnWidths.actions,
       fixed: 'right',
       render: (_: unknown, record: ExpenseSummary) => (
-        <Space>
+        <Space size={4}>
           <Tooltip title="Justificatif">
             <Button
               type="text"
               icon={<CameraOutlined />}
+              style={{ color: '#1677ff' }}
               onClick={e => {
                 e.stopPropagation()
                 void handleReceiptPreview(record.id)
@@ -323,6 +351,7 @@ const FinanceListPage: React.FC = () => {
             <Button
               type="text"
               icon={<EditOutlined />}
+              style={{ color: '#fa8c16' }}
               onClick={e => {
                 e.stopPropagation()
                 handleEdit(record.id)
@@ -476,6 +505,7 @@ const FinanceListPage: React.FC = () => {
           loading={loading}
           scroll={{ x: 1400 }}
           components={{ header: { cell: ResizableTableTitle } }}
+          onChange={handleTableChange}
           pagination={{
             current: currentPage + 1,
             pageSize: 20,

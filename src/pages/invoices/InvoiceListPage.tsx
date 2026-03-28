@@ -270,6 +270,7 @@ const InvoiceListPage: React.FC = () => {
           <Button
             type="text"
             icon={<EyeOutlined />}
+            style={{ color: '#1677ff' }}
             onClick={e => {
               e.stopPropagation()
               navigate(`/factures/${record.id}`)

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Dropdown, Modal, Form, Input, Space, message, Tag, Alert } from 'antd'
 import {
+  EyeOutlined,
   FilePdfOutlined,
   CopyOutlined,
   SendOutlined,
@@ -24,6 +25,7 @@ const { TextArea } = Input
 interface QuoteActionsProps {
   quote: QuoteSummary
   pdfUrl?: string | null
+  onView?: () => void
   onEdit?: () => void
   onViewHistory?: () => void
   onSuccess?: () => void
@@ -34,6 +36,7 @@ interface QuoteActionsProps {
 const QuoteActions: React.FC<QuoteActionsProps> = ({
   quote,
   pdfUrl,
+  onView,
   onEdit,
   onViewHistory,
   onSuccess,
@@ -243,6 +246,17 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
   const canDelete = quote.status === 'DRAFT' || quote.status === 'CANCELLED'
 
   const menuItems: MenuProps['items'] = [
+    ...(onView
+      ? [
+          {
+            key: 'view',
+            label: 'Voir les détails',
+            icon: <EyeOutlined style={{ color: '#1677ff' }} />,
+            onClick: onView,
+          },
+          { type: 'divider' as const },
+        ]
+      : []),
     {
       key: 'pdf',
       label: pdfUrl ? 'Ouvrir PDF' : 'Générer PDF',
@@ -276,7 +290,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
     {
       key: 'history',
       label: "Voir l'historique",
-      icon: <HistoryOutlined />,
+      icon: <HistoryOutlined style={{ color: '#13c2c2' }} />,
       onClick: onViewHistory,
     },
     ...(onEdit
@@ -284,7 +298,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
           {
             key: 'edit',
             label: 'Modifier',
-            icon: <EditOutlined />,
+            icon: <EditOutlined style={{ color: '#fa8c16' }} />,
             onClick: onEdit,
             disabled: !['DRAFT', 'SENT', 'REJECTED'].includes(quote.status),
           },
@@ -309,18 +323,9 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
   const renderQuickActions = () => {
     if (compact) {
       return (
-        <Space size="small">
-          <Button
-            type="text"
-            size="small"
-            icon={<FilePdfOutlined />}
-            onClick={handleOpenOrGeneratePdf}
-            loading={loading}
-          />
-          <Dropdown menu={{ items: menuItems }} trigger={['click']}>
-            <Button type="text" size="small" icon={<MoreOutlined />} />
-          </Dropdown>
-        </Space>
+        <Dropdown menu={{ items: menuItems }} trigger={['click']} placement="bottomRight">
+          <Button type="text" size="small" icon={<MoreOutlined />} loading={loading} />
+        </Dropdown>
       )
     }
 

@@ -286,6 +286,7 @@ const ProjectsPage: React.FC = () => {
             <Button
               type="link"
               icon={<EditOutlined />}
+              style={{ color: '#fa8c16' }}
               onClick={() => handleEdit(record)}
               size="small"
               title="Modifier"
@@ -304,6 +305,7 @@ const ProjectsPage: React.FC = () => {
                 <Button
                   type="link"
                   icon={<SwapOutlined />}
+                  style={{ color: '#52c41a' }}
                   size="small"
                   title="Changer le statut"
                 />

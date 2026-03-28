@@ -9,9 +9,12 @@ import {
   Checkbox,
   Upload,
   Button,
+  Divider,
+  Typography,
   message,
 } from 'antd'
-import { UploadOutlined } from '@ant-design/icons'
+
+import { PlusOutlined, UploadOutlined } from '@ant-design/icons'
 import type { UploadFile } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useSelector } from 'react-redux'
@@ -31,8 +34,12 @@ import {
 } from '@redux/features/expense'
 import { ProjectSearchSelect } from '@/components/ProjectSearchSelect'
 import { InvoiceSearchSelect } from '@/components/InvoiceSearchSelect'
+import { ClientSearchSelect } from '@/components/ClientSearchSelect'
 import invoiceApi from '@/services/api/invoiceApi'
+import { clientApi } from '@/services/api/clientApi'
 import type { Project } from '@redux/features/project/project.types'
+
+const { Text } = Typography
 
 interface FormValues {
   date: Dayjs
@@ -46,6 +53,7 @@ interface FormValues {
   paymentMethod?: PaymentMethodExpenseValue
   projectId?: number
   invoiceId?: number
+  clientId?: number
   notes?: string
 }
 
@@ -69,20 +77,47 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
   const dispatch = useAppDispatch()
   const [form] = Form.useForm<FormValues>()
   const { saving, currentExpense } = useSelector((state: RootState) => state.expenses)
+
   const [receiptFile, setReceiptFile] = useState<File | undefined>()
   const [fileList, setFileList] = useState<UploadFile[]>([])
+  // Progressive disclosure — which context fields are expanded
+  const [showProject, setShowProject] = useState(false)
+  const [showClient, setShowClient] = useState(false)
 
-  // Tracks the currently linked project ID — used to filter the invoice search
-  const [linkedProjectId, setLinkedProjectId] = useState<number | null>(defaultProjectId ?? null)
-  // When an invoice is selected, project is locked to that invoice's project
+  // Lock states — when invoice is selected, project + client are auto-filled and locked
   const [invoiceLinked, setInvoiceLinked] = useState(false)
-  // Key increments force the async selects to remount (reset their internal state)
+  // When project is selected, client is auto-filled and locked
+  const [projectLinked, setProjectLinked] = useState(false)
+
+  // IDs used to filter downstream selects
+  const [linkedProjectId, setLinkedProjectId] = useState<number | null>(defaultProjectId ?? null)
+  const [_linkedClientId, setLinkedClientId] = useState<number | null>(null)
+
+  // Keys to force remount of async selects when their value is programmatically changed
   const [invoiceSelectKey, setInvoiceSelectKey] = useState(0)
   const [projectSelectKey, setProjectSelectKey] = useState(0)
-  // Holds a project auto-filled from an invoice selection (for ProjectSearchSelect initialProject)
+  const [clientSelectKey, setClientSelectKey] = useState(0)
+
+  // Initial values for async selects (needed because they manage their own option state)
   const [autoProject, setAutoProject] = useState<{ id: number; name: string } | null>(null)
+  const [autoClient, setAutoClient] = useState<{ id: number; name: string } | null>(null)
 
   const isEdit = !!editingId
+
+  // Reset all context state to defaults
+  const resetContext = useCallback((projectId: number | null = null) => {
+    setShowProject(false)
+    setShowClient(false)
+    setInvoiceLinked(false)
+    setProjectLinked(false)
+    setLinkedProjectId(projectId)
+    setLinkedClientId(null)
+    setInvoiceSelectKey(0)
+    setProjectSelectKey(0)
+    setClientSelectKey(0)
+    setAutoProject(null)
+    setAutoClient(null)
+  }, [])
 
   useEffect(() => {
     if (open) {
@@ -91,14 +126,10 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
       form.resetFields()
       setReceiptFile(undefined)
       setFileList([])
-      setLinkedProjectId(defaultProjectId ?? null)
-      setInvoiceLinked(false)
-      setInvoiceSelectKey(0)
-      setProjectSelectKey(0)
-      setAutoProject(null)
+      resetContext(defaultProjectId ?? null)
       dispatch(clearCurrentExpense())
     }
-  }, [open, editingId, dispatch, form, defaultProjectId])
+  }, [open, editingId, dispatch, form, defaultProjectId, resetContext])
 
   useEffect(() => {
     if (open && isEdit && currentExpense && currentExpense.id === editingId) {
@@ -114,27 +145,40 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         paymentMethod: currentExpense.paymentMethod,
         projectId: currentExpense.projectId ?? undefined,
         invoiceId: currentExpense.invoiceId ?? undefined,
+        clientId: currentExpense.clientId ?? undefined,
         notes: currentExpense.notes ?? undefined,
       })
-      setLinkedProjectId(currentExpense.projectId ?? null)
-      setInvoiceLinked(!!currentExpense.invoiceId)
+
+      // Pre-expand fields that have values and remount async selects with correct initials
+      if (currentExpense.projectId) {
+        setShowProject(true)
+        setLinkedProjectId(currentExpense.projectId)
+        if (currentExpense.projectName) {
+          setAutoProject({ id: currentExpense.projectId, name: currentExpense.projectName })
+        }
+        setProjectSelectKey(k => k + 1)
+      }
+      if (currentExpense.clientId) {
+        setShowClient(true)
+        setLinkedClientId(currentExpense.clientId)
+        if (currentExpense.clientName) {
+          setAutoClient({ id: currentExpense.clientId, name: currentExpense.clientName })
+        }
+        setClientSelectKey(k => k + 1)
+      }
+      if (currentExpense.invoiceId) {
+        setInvoiceLinked(true)
+        setInvoiceSelectKey(k => k + 1)
+        // If invoice has a project, lock project field too
+        if (currentExpense.projectId) setProjectLinked(true)
+      }
     }
   }, [currentExpense, open, isEdit, editingId, form])
 
-  // When user picks (or clears) a project → filter invoice search to that project
-  const handleProjectSelect = useCallback((project: Project | null) => {
-    const pid = project?.id ?? null
-    setLinkedProjectId(pid)
-    // Reset the invoice field — the previously linked invoice may not belong to this project
-    form.setFieldValue('invoiceId', undefined)
-    setInvoiceSelectKey(k => k + 1)
-  }, [form])
-
-  // When user picks (or clears) an invoice → auto-fill & lock/unlock the project field
   const handleInvoiceSelect = useCallback(async (invoiceId: number | null) => {
     if (!invoiceId) {
-      // Invoice cleared — unlock project field (keep current value, user can change it)
       setInvoiceLinked(false)
+      setProjectLinked(false)
       return
     }
     try {
@@ -143,14 +187,66 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         form.setFieldValue('projectId', inv.projectId)
         setAutoProject({ id: inv.projectId, name: inv.projectName })
         setLinkedProjectId(inv.projectId)
+        setShowProject(true)
         setProjectSelectKey(k => k + 1)
+        setProjectLinked(true)
       }
-      // Lock project field — its value is determined by the invoice
+      if (inv.clientId && inv.clientName) {
+        form.setFieldValue('clientId', inv.clientId)
+        setAutoClient({ id: inv.clientId, name: inv.clientName })
+        setLinkedClientId(inv.clientId)
+        setShowClient(true)
+        setClientSelectKey(k => k + 1)
+      }
       setInvoiceLinked(true)
     } catch {
-      // Best-effort — if fetch fails, project field stays editable
+      // Best-effort
     }
   }, [form])
+
+  const handleProjectSelect = useCallback(async (project: Project | null) => {
+    const pid = project?.id ?? null
+    setLinkedProjectId(pid)
+    // Reset invoice — previous invoice may not belong to new project
+    form.setFieldValue('invoiceId', undefined)
+    setInvoiceSelectKey(k => k + 1)
+    setInvoiceLinked(false)
+
+    if (!project) {
+      setProjectLinked(false)
+      return
+    }
+    // Auto-fill client from project
+    try {
+      const proj = await clientApi.getClientById(project.client.id)
+      if (proj.id && proj.name) {
+        form.setFieldValue('clientId', proj.id)
+        setAutoClient({ id: proj.id, name: proj.name })
+        setLinkedClientId(proj.id)
+        setShowClient(true)
+        setClientSelectKey(k => k + 1)
+        setProjectLinked(true)
+      }
+    } catch {
+      // Best-effort
+    }
+  }, [form])
+
+  const handleClientSelect = useCallback((clientId: number | null) => {
+    setLinkedClientId(clientId)
+    if (!clientId) {
+      // Clearing client — also reset project + invoice if they were auto-filled
+      if (projectLinked) {
+        form.setFieldValue('projectId', undefined)
+        setLinkedProjectId(null)
+        setProjectSelectKey(k => k + 1)
+        setProjectLinked(false)
+      }
+      form.setFieldValue('invoiceId', undefined)
+      setInvoiceSelectKey(k => k + 1)
+      setInvoiceLinked(false)
+    }
+  }, [form, projectLinked])
 
   const handleSubmit = async () => {
     try {
@@ -167,6 +263,7 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         paymentMethod: values.paymentMethod ?? PaymentMethodExpense.OTHER,
         projectId: values.projectId ?? defaultProjectId ?? null,
         invoiceId: values.invoiceId ?? defaultInvoiceId ?? null,
+        clientId: values.clientId ?? null,
         notes: values.notes ?? null,
       }
 
@@ -200,13 +297,22 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
     label: config.label,
   }))
 
-  // Derive the initialProject for ProjectSearchSelect:
-  // auto-filled from invoice takes precedence over edit-mode data
   const projectSelectInitial = autoProject ?? (
     currentExpense?.projectId && currentExpense.projectName
       ? { id: currentExpense.projectId, name: currentExpense.projectName }
       : null
   )
+
+  const clientSelectInitial = autoClient ?? (
+    currentExpense?.clientId && currentExpense.clientName
+      ? { id: currentExpense.clientId, name: currentExpense.clientName }
+      : null
+  )
+
+  const invoiceSelectInitial =
+    currentExpense?.invoiceId && currentExpense.invoiceNumber
+      ? { id: currentExpense.invoiceId, number: currentExpense.invoiceNumber }
+      : null
 
   return (
     <Modal
@@ -246,12 +352,7 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         </Form.Item>
 
         <Form.Item name="amount" label="Montant HT (MAD)" rules={[{ required: true, message: 'Montant requis' }]}>
-          <InputNumber
-            style={{ width: '100%' }}
-            min={0.01}
-            precision={2}
-            placeholder="0.00"
-          />
+          <InputNumber style={{ width: '100%' }} min={0.01} precision={2} placeholder="0.00" />
         </Form.Item>
 
         <Form.Item name="taxAmount" label="TVA (MAD)">
@@ -270,35 +371,75 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
           <Input placeholder="N° facture fournisseur, bon de commande..." />
         </Form.Item>
 
-        {!defaultProjectId && (
-          <Form.Item
-            name="projectId"
-            label="Projet (optionnel)"
-            tooltip={invoiceLinked ? 'Déterminé par la facture sélectionnée — effacez la facture pour modifier' : undefined}
-          >
-            <ProjectSearchSelect
-              key={projectSelectKey}
-              initialProject={projectSelectInitial}
-              onSelectProject={handleProjectSelect}
-              disabled={invoiceLinked}
+        {/* ── Context section (progressive disclosure) ── */}
+        <Divider orientation="left" orientationMargin={0}>
+          <Text type="secondary" style={{ fontSize: 12 }}>Contexte (optionnel)</Text>
+        </Divider>
+
+        {!defaultInvoiceId && (
+          <Form.Item name="invoiceId" label="Facture liée">
+            <InvoiceSearchSelect
+              key={invoiceSelectKey}
+              initialInvoice={invoiceSelectInitial}
+              projectId={linkedProjectId}
+              onSelectInvoice={(id) => { void handleInvoiceSelect(id) }}
+              placeholder="Rechercher une facture…"
             />
           </Form.Item>
         )}
 
-        {!defaultInvoiceId && (
-          <Form.Item name="invoiceId" label="Facture liée (optionnel)">
-            <InvoiceSearchSelect
-              key={invoiceSelectKey}
-              initialInvoice={
-                currentExpense?.invoiceId && currentExpense.invoiceNumber
-                  ? { id: currentExpense.invoiceId, number: currentExpense.invoiceNumber }
-                  : null
-              }
-              projectId={linkedProjectId}
-              onSelectInvoice={(id) => { void handleInvoiceSelect(id) }}
-              placeholder="Associer à une facture"
+        {!defaultProjectId && (
+          showProject ? (
+            <Form.Item
+              name="projectId"
+              label="Projet"
+              tooltip={invoiceLinked ? 'Déterminé par la facture — effacez la facture pour modifier' : undefined}
+            >
+              <ProjectSearchSelect
+                key={projectSelectKey}
+                initialProject={projectSelectInitial}
+                onSelectProject={(p) => { void handleProjectSelect(p) }}
+                disabled={invoiceLinked}
+              />
+            </Form.Item>
+          ) : (
+            <Button
+              type="link"
+              icon={<PlusOutlined />}
+              style={{ padding: 0, marginBottom: 16 }}
+              onClick={() => setShowProject(true)}
+            >
+              Lier à un projet
+            </Button>
+          )
+        )}
+
+        {showClient ? (
+          <Form.Item
+            name="clientId"
+            label="Client"
+            tooltip={
+              invoiceLinked || projectLinked
+                ? 'Déterminé par la facture / le projet — effacez-les pour modifier'
+                : undefined
+            }
+          >
+            <ClientSearchSelect
+              key={clientSelectKey}
+              initialClient={clientSelectInitial}
+              disabled={invoiceLinked || projectLinked}
+              onChange={(value) => handleClientSelect(typeof value === 'number' ? value : null)}
             />
           </Form.Item>
+        ) : (
+          <Button
+            type="link"
+            icon={<PlusOutlined />}
+            style={{ padding: 0, marginBottom: 16 }}
+            onClick={() => setShowClient(true)}
+          >
+            Lier à un client
+          </Button>
         )}
 
         <Form.Item name="notes" label="Notes">

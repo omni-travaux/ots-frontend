@@ -77,12 +77,16 @@ const InvoiceDetailsPage: React.FC = () => {
   const invoice = invoiceState.currentInvoice
   const history = invoiceState.invoiceHistory
   const loading = invoiceState.loading
-  const linkedExpenses = useSelector((state: RootState) => state.expenses.items)
+  const invoiceId = Number(id)
+  const linkedExpenses = useSelector((state: RootState) =>
+    state.expenses.items.filter(e => e.invoiceId === invoiceId)
+  )
 
   const currency = settings?.tax?.currency || 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol || 'DH'
 
   const [activeTab, setActiveTab] = useState('details')
+  const [expensesLoaded, setExpensesLoaded] = useState(false)
   const [showAddPayment, setShowAddPayment] = useState(false)
   const [showCreatePartial, setShowCreatePartial] = useState(false)
   const [statusModalOpen, setStatusModalOpen] = useState(false)
@@ -103,8 +107,9 @@ const InvoiceDetailsPage: React.FC = () => {
     if (key === 'history' && history.length === 0 && id) {
       dispatch(fetchInvoiceHistory(Number(id)))
     }
-    if (key === 'costs' && linkedExpenses.length === 0 && id) {
+    if (key === 'costs' && !expensesLoaded && id) {
       dispatch(fetchExpenses({ filters: { invoiceId: Number(id) } }))
+      setExpensesLoaded(true)
     }
   }
 

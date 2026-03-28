@@ -511,6 +511,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           <Button
             type="text"
             icon={<EditOutlined />}
+            style={{ color: '#fa8c16' }}
             onClick={() => handleEditLine(record)}
             size="small"
           />

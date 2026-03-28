@@ -126,6 +126,7 @@ const ProductListPage: React.FC = () => {
             <Button
               type="text"
               icon={<EyeOutlined />}
+              style={{ color: '#1677ff' }}
               onClick={() => handleView(record)}
               size="small"
             />
@@ -134,6 +135,7 @@ const ProductListPage: React.FC = () => {
             <Button
               type="text"
               icon={<EditOutlined />}
+              style={{ color: '#fa8c16' }}
               onClick={() => handleEdit(record)}
               size="small"
             />

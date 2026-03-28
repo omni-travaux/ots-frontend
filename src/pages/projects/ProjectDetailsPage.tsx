@@ -101,6 +101,8 @@ const ProjectDetailsPage: React.FC = () => {
   const navigate = useNavigate()
   const dispatch: AppDispatch = useDispatch()
 
+  const projectId = Number(id)
+
   const { currentProject: project, isLoading } = useSelector(
     (state: RootState) => state.projects
   )
@@ -139,8 +141,6 @@ const ProjectDetailsPage: React.FC = () => {
   const [deletionCheck, setDeletionCheck] = useState<ProjectDeletionCheck | null>(null)
   const [deletionCheckLoading, setDeletionCheckLoading] = useState(false)
   const [deleting, setDeleting] = useState(false)
-
-  const projectId = Number(id)
 
   useEffect(() => {
     if (projectId) {
@@ -477,7 +477,7 @@ const ProjectDetailsPage: React.FC = () => {
     {
       title: '',
       key: 'actions',
-      width: 110,
+      width: 130,
       align: 'center' as const,
       render: (_: unknown, record: ExpenseSummaryDto) => (
         <Space size={4}>
@@ -486,6 +486,7 @@ const ProjectDetailsPage: React.FC = () => {
               type="text"
               size="small"
               icon={<CameraOutlined />}
+              style={{ color: '#1677ff' }}
               onClick={e => { e.stopPropagation(); void handleReceiptPreview(record.id) }}
             />
           </Tooltip>
@@ -494,6 +495,7 @@ const ProjectDetailsPage: React.FC = () => {
               type="text"
               size="small"
               icon={<EditOutlined />}
+              style={{ color: '#fa8c16' }}
               onClick={e => { e.stopPropagation(); handleExpenseEdit(record.id) }}
             />
           </Tooltip>
@@ -804,6 +806,7 @@ const ProjectDetailsPage: React.FC = () => {
                     <Button
                       size="small"
                       icon={<EditOutlined />}
+                      style={{ color: '#fa8c16' }}
                       onClick={() => navigate(`/projects/${projectId}/planning/${p.id}/edit`)}
                     />
                   </Tooltip>

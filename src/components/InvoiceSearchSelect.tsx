@@ -20,12 +20,7 @@ interface Props extends Omit<SelectProps, 'options' | 'onSearch' | 'filterOption
 export function InvoiceSearchSelect({ initialInvoice, projectId, onSelectInvoice, ...rest }: Props) {
   const [options, setOptions] = useState<{ value: number; label: string }[]>(
     initialInvoice
-      ? [{
-          value: initialInvoice.id,
-          label: initialInvoice.clientName
-            ? `${initialInvoice.number} — ${initialInvoice.clientName}`
-            : initialInvoice.number,
-        }]
+      ? [{ value: initialInvoice.id, label: initialInvoice.number }]
       : []
   )
   const [searching, setSearching] = useState(false)
@@ -45,7 +40,7 @@ export function InvoiceSearchSelect({ initialInvoice, projectId, onSelectInvoice
           setOptions(
             res.content.map(inv => ({
               value: inv.id,
-              label: `${inv.number} — ${inv.clientName}`,
+              label: inv.number,
             }))
           )
         })

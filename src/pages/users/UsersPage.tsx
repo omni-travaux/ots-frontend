@@ -146,6 +146,7 @@ export default function UsersPage() {
           <Button
             size="small"
             icon={<MailOutlined />}
+            style={{ color: '#722ed1' }}
             onClick={() => handleResendInvite(u.id)}
           />
         </Tooltip>

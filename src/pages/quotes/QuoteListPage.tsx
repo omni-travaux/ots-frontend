@@ -9,7 +9,7 @@ import {
   Input,
   Select,
   DatePicker,
-  Tooltip,
+
   Row,
   Col,
   Statistic,
@@ -18,9 +18,6 @@ import {
 import type { ResizeCallbackData } from 'react-resizable'
 import {
   PlusOutlined,
-  EyeOutlined,
-  EditOutlined,
-  HistoryOutlined,
   FilterOutlined,
   ReloadOutlined,
   FileTextOutlined,
@@ -77,7 +74,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
     validity: 100,
     total: 150,
     status: 150,
-    actions: 180,
+    actions: 60,
   })
 
   const { filters: localFilters, updateFilter, updateFilters, resetFilters } = useQuoteFilters()
@@ -232,7 +229,7 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
       ),
     },
     {
-      title: 'Actions',
+      title: '',
       key: 'actions',
       width: columnWidths.actions,
       fixed: 'right',
@@ -241,43 +238,16 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('actions'),
       }),
       render: (_, record) => (
-        <Space size="small">
-          <Tooltip title="Voir les détails">
-            <Button
-              type="text"
-              icon={<EyeOutlined />}
-              onClick={() => handleView(record)}
-              size="small"
-            />
-          </Tooltip>
-          <Can do="edit" on="quotes">
-            <Tooltip title="Modifier">
-              <Button
-                type="text"
-                icon={<EditOutlined />}
-                onClick={() => handleEdit(record)}
-                size="small"
-              />
-            </Tooltip>
-          </Can>
-          <Tooltip title="Historique">
-            <Button
-              type="text"
-              icon={<HistoryOutlined />}
-              onClick={() => handleShowHistory(record)}
-              size="small"
-            />
-          </Tooltip>
-          <Can do="edit" on="quotes">
-            <QuoteActions
-              quote={record}
-              compact
-              onSuccess={() =>
-                void dispatch(fetchQuotes({ filters: {}, page: currentPage, limit: 20 }))
-              }
-            />
-          </Can>
-        </Space>
+        <QuoteActions
+          quote={record}
+          compact
+          onView={() => handleView(record)}
+          onEdit={() => handleEdit(record)}
+          onViewHistory={() => handleShowHistory(record)}
+          onSuccess={() =>
+            void dispatch(fetchQuotes({ filters: {}, page: currentPage, limit: 20 }))
+          }
+        />
       ),
     },
   ]

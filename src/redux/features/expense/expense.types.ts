@@ -63,6 +63,8 @@ export interface ExpenseSummaryDto {
   paymentMethod: PaymentMethodExpenseValue
   projectId?: number | null
   projectName?: string | null
+  invoiceId?: number | null
+  invoiceNumber?: string | null
   clientId?: number | null
   clientName?: string | null
   createdAt?: string | null
@@ -146,6 +148,7 @@ export interface ExpenseFilters {
   search?: string
   dateFrom?: string
   dateTo?: string
+  sort?: string // e.g. 'date,desc' | 'amount,asc'
 }
 
 export interface Pagination {

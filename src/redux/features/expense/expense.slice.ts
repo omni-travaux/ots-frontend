@@ -23,7 +23,7 @@ export const initialState: ExpenseState = {
 export const fetchExpenses = createAsyncThunk(
   'expenses/fetchAll',
   async ({ filters, page, limit }: { filters?: ExpenseFilters; page?: number; limit?: number }) => {
-    const response = await expenseApi.getExpenses(filters)
+    const response = await expenseApi.getExpenses(filters, page ?? 0, limit ?? 20)
     return {
       data: response.content || [],
       pagination: {
@@ -142,6 +142,8 @@ const expenseSlice = createSlice({
         paymentMethod: action.payload.paymentMethod,
         projectId: action.payload.projectId,
         projectName: action.payload.projectName,
+        invoiceId: action.payload.invoiceId,
+        invoiceNumber: action.payload.invoiceNumber,
         clientId: action.payload.clientId,
         clientName: action.payload.clientName,
         createdAt: action.payload.createdAt,
@@ -176,6 +178,8 @@ const expenseSlice = createSlice({
           paymentMethod: action.payload.paymentMethod,
           projectId: action.payload.projectId,
           projectName: action.payload.projectName,
+          invoiceId: action.payload.invoiceId,
+          invoiceNumber: action.payload.invoiceNumber,
           clientId: action.payload.clientId,
           clientName: action.payload.clientName,
           createdAt: action.payload.createdAt,

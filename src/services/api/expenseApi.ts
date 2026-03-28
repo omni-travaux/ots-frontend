@@ -9,7 +9,7 @@ import type {
 } from '../../redux/features/expense/expense.types'
 
 const expenseApi = {
-  getExpenses: async (filters?: ExpenseFilters) => {
+  getExpenses: async (filters?: ExpenseFilters, page = 0, size = 20) => {
     const params = new URLSearchParams()
     if (filters?.projectId) params.append('projectId', filters.projectId.toString())
     if (filters?.clientId) params.append('clientId', filters.clientId.toString())
@@ -18,6 +18,9 @@ const expenseApi = {
     if (filters?.search) params.append('search', filters.search)
     if (filters?.dateFrom) params.append('dateFrom', filters.dateFrom)
     if (filters?.dateTo) params.append('dateTo', filters.dateTo)
+    if (filters?.sort) params.append('sort', filters.sort)
+    params.append('page', page.toString())
+    params.append('size', size.toString())
 
     const response = await apiClient.get<{
       content: ExpenseSummary[]
