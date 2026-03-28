@@ -376,6 +376,10 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
           rowKey="id"
           loading={loading}
           scroll={{ x: 1200 }}
+          onRow={record => ({
+            onClick: () => handleView(record),
+            style: { cursor: 'pointer' },
+          })}
           components={{
             header: {
               cell: ResizableTableTitle,
