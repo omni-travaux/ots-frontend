@@ -132,11 +132,15 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
   const [quoteType, setQuoteType] = useState<'client' | 'project'>(
     devis?.projectId ? 'project' : 'client'
   )
+  // In project mode, the client is derived from the selected project.
+  // We track the client name here only for the read-only display in the UI.
+  // The actual clientId is written to the form store via form.setFieldValue('clientId')
+  // and the backend re-derives it from the project anyway (source of truth).
+  const [projectClientName, setProjectClientName] = useState<string | null>(
+    devis?.projectId ? (devis.clientName ?? null) : null
+  )
 
   const settings = useSelector((state: RootState) => state.settings.data)
-  const [selectedProjectClientId, setSelectedProjectClientId] = useState<number | undefined>(
-    devis?.clientId ?? undefined
-  )
 
   const currency = settings?.tax?.currency || 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol || 'DH'
@@ -416,7 +420,9 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       }
 
       const quoteData: Partial<Quote> = {
-        clientId: quoteType === 'client' ? values.clientId : selectedProjectClientId,
+        clientId: quoteType === 'client'
+          ? values.clientId
+          : (form.getFieldValue('clientId') as number | undefined),
         projectId: quoteType === 'project' ? values.projectId : undefined,
         subject: values.subject ?? '',
         description: values.description,
@@ -578,10 +584,11 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 <Radio.Group
                   value={quoteType}
                   onChange={e => {
-                    setQuoteType(e.target.value as 'client' | 'project')
-
-                    if (e.target.value === 'client') {
+                    const next = e.target.value as 'client' | 'project'
+                    setQuoteType(next)
+                    if (next === 'client') {
                       form.setFieldValue('projectId', undefined)
+                      setProjectClientName(null)
                     } else {
                       form.setFieldValue('clientId', undefined)
                     }
@@ -616,24 +623,41 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 </Form.Item>
               </Col>
             ) : (
-              <Col xs={24} md={12}>
-                <Form.Item
-                  name="projectId"
-                  label="Projet"
-                  rules={[{ required: true, message: 'Le projet est requis' }]}
-                >
-                  <ProjectSearchSelect
-                    placeholder="Sélectionnez un projet"
-                    formatLabel={p => `${p.name} — ${p.client.name}`}
-                    initialProject={
-                      devis?.projectId && devis.projectName
-                        ? { id: devis.projectId, name: devis.projectName }
-                        : null
-                    }
-                    onSelectProject={p => setSelectedProjectClientId(p?.client.id)}
-                  />
-                </Form.Item>
-              </Col>
+              <>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name="projectId"
+                    label="Projet"
+                    rules={[{ required: true, message: 'Le projet est requis' }]}
+                  >
+                    <ProjectSearchSelect
+                      placeholder="Sélectionnez un projet"
+                      formatLabel={p => `${p.name} — ${p.client.name}`}
+                      initialProject={
+                        devis?.projectId && devis.projectName
+                          ? { id: devis.projectId, name: devis.projectName }
+                          : null
+                      }
+                      onSelectProject={p => {
+                        // Client is derived from the project — backend enforces this too.
+                        // We write the clientId to the form store so the submit payload
+                        // is self-consistent, and update the display name for the UI.
+                        form.setFieldValue('clientId', p?.client.id ?? undefined)
+                        setProjectClientName(p?.client.name ?? null)
+                      }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item label="Client (lié au projet)">
+                    <Input
+                      value={projectClientName ?? '—'}
+                      disabled
+                      style={{ color: '#595959' }}
+                    />
+                  </Form.Item>
+                </Col>
+              </>
             )}
 
             <Col xs={24} md={quoteType === 'client' ? 12 : 12}>
