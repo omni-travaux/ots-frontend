@@ -52,9 +52,7 @@ const ClientDetailsPage: React.FC = () => {
   const [messageApi, contextHolder] = message.useMessage()
 
   const { currentClient: client, isLoading } = useSelector((state: RootState) => state.clients)
-  const { items: quotes, loading: quotesLoading } = useSelector(
-    (state: RootState) => state.quotes
-  )
+  const { items: quotes, loading: quotesLoading } = useSelector((state: RootState) => state.quotes)
   const { items: invoices, loading: invoicesLoading } = useSelector(
     (state: RootState) => state.invoices
   )
@@ -71,7 +69,6 @@ const ClientDetailsPage: React.FC = () => {
     }
   }, [dispatch, clientId])
 
-  // ─── Metrics ────────────────────────────────────────────────────────────────
   const metrics = useMemo(() => {
     const totalQuoted = quotes.reduce((sum, q) => sum + parseFloat(q.totalTtc || '0'), 0)
     const totalInvoiced = invoices.reduce((sum, i) => sum + parseFloat(i.totalTtc || '0'), 0)
@@ -84,7 +81,6 @@ const ClientDetailsPage: React.FC = () => {
     return { totalQuoted, totalInvoiced, totalPaid, totalOutstanding, overdueCount }
   }, [quotes, invoices])
 
-  // ─── Quote columns ───────────────────────────────────────────────────────────
   const quoteColumns = useMemo(
     () => [
       {
@@ -113,7 +109,9 @@ const ClientDetailsPage: React.FC = () => {
         dataIndex: 'status',
         key: 'status',
         render: (status: string) => (
-          <Tag color={getQuoteStatusColor(status as never)}>{getQuoteStatusLabel(status as never)}</Tag>
+          <Tag color={getQuoteStatusColor(status as never)}>
+            {getQuoteStatusLabel(status as never)}
+          </Tag>
         ),
       },
       {
@@ -133,7 +131,6 @@ const ClientDetailsPage: React.FC = () => {
     [navigate]
   )
 
-  // ─── Invoice columns ─────────────────────────────────────────────────────────
   const invoiceColumns = useMemo(
     () => [
       {
@@ -219,7 +216,7 @@ const ClientDetailsPage: React.FC = () => {
         activePage="Clients"
       />
 
-      {/* Back button */}
+      {}
       <Button
         icon={<ArrowLeftOutlined />}
         onClick={() => navigate(-1)}
@@ -228,7 +225,7 @@ const ClientDetailsPage: React.FC = () => {
         Retour
       </Button>
 
-      {/* Overdue alert */}
+      {}
       {metrics.overdueCount > 0 && (
         <Alert
           type="error"
@@ -238,7 +235,7 @@ const ClientDetailsPage: React.FC = () => {
         />
       )}
 
-      {/* Header card */}
+      {}
       <Card loading={isLoading} style={{ marginBottom: 16 }}>
         <Space size="large" align="start">
           <Avatar
@@ -309,7 +306,7 @@ const ClientDetailsPage: React.FC = () => {
         </Space>
       </Card>
 
-      {/* Metrics strip */}
+      {}
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={12} sm={6}>
           <Card size="small">
@@ -350,7 +347,7 @@ const ClientDetailsPage: React.FC = () => {
         </Col>
       </Row>
 
-      {/* Company details card (if company exists) */}
+      {}
       {client?.company && (
         <Card
           size="small"
@@ -391,7 +388,7 @@ const ClientDetailsPage: React.FC = () => {
         </Card>
       )}
 
-      {/* Tabs: Devis / Factures */}
+      {}
       <Card
         tabList={activeTabList}
         activeTabKey={activeTab}

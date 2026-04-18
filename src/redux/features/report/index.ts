@@ -1,4 +1,9 @@
-export { reportReducer, fetchMonthlySummary, fetchProjectProfitability, fetchAgingReport } from './report.slice'
+export {
+  reportReducer,
+  fetchMonthlySummary,
+  fetchProjectProfitability,
+  fetchAgingReport,
+} from './report.slice'
 export type {
   ReportState,
   MonthlySummaryDto,

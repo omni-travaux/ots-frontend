@@ -11,7 +11,10 @@ export const ExpenseCategory = {
 
 export type ExpenseCategoryValue = (typeof ExpenseCategory)[keyof typeof ExpenseCategory]
 
-export const EXPENSE_CATEGORY_CONFIG: Record<ExpenseCategoryValue, { label: string; color: string }> = {
+export const EXPENSE_CATEGORY_CONFIG: Record<
+  ExpenseCategoryValue,
+  { label: string; color: string }
+> = {
   [ExpenseCategory.MATERIAUX]: { label: 'Matériaux', color: 'blue' },
   [ExpenseCategory.MAIN_OEUVRE]: { label: "Main d'œuvre", color: 'green' },
   [ExpenseCategory.MATERIEL]: { label: 'Matériel', color: 'purple' },
@@ -35,7 +38,8 @@ export const PaymentMethodExpense = {
   OTHER: 'OTHER',
 } as const
 
-export type PaymentMethodExpenseValue = (typeof PaymentMethodExpense)[keyof typeof PaymentMethodExpense]
+export type PaymentMethodExpenseValue =
+  (typeof PaymentMethodExpense)[keyof typeof PaymentMethodExpense]
 
 export const PAYMENT_METHOD_EXPENSE_CONFIG: Record<PaymentMethodExpenseValue, { label: string }> = {
   CASH: { label: 'Espèces' },

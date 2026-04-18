@@ -56,7 +56,15 @@ export const createExpense = createAsyncThunk(
 
 export const updateExpense = createAsyncThunk(
   'expenses/update',
-  async ({ id, data, receiptFile }: { id: number; data: UpdateExpenseRequest; receiptFile?: File }) => {
+  async ({
+    id,
+    data,
+    receiptFile,
+  }: {
+    id: number
+    data: UpdateExpenseRequest
+    receiptFile?: File
+  }) => {
     return await expenseApi.updateExpense(id, data, receiptFile)
   }
 )

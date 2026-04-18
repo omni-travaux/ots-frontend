@@ -141,9 +141,10 @@ const FinanceListPage: React.FC = () => {
 
   const handleTableChange: TableProps<ExpenseSummary>['onChange'] = (_, __, sorter) => {
     const s = sorter as SorterResult<ExpenseSummary>
-    const sort = s.columnKey && s.order
-      ? `${s.columnKey as string},${s.order === 'ascend' ? 'asc' : 'desc'}`
-      : 'date,desc'
+    const sort =
+      s.columnKey && s.order
+        ? `${s.columnKey as string},${s.order === 'ascend' ? 'asc' : 'desc'}`
+        : 'date,desc'
     const newFilters = { ...expenseState.filters, sort }
     dispatch(setFilters(newFilters))
     dispatch(fetchExpenses({ filters: newFilters, page: 0, limit: 20 }))
@@ -267,7 +268,10 @@ const FinanceListPage: React.FC = () => {
     },
     {
       title: (
-        <ResizableTableTitle width={columnWidths.description} onResize={handleResize('description')}>
+        <ResizableTableTitle
+          width={columnWidths.description}
+          onResize={handleResize('description')}
+        >
           Description
         </ResizableTableTitle>
       ),
@@ -275,8 +279,7 @@ const FinanceListPage: React.FC = () => {
       key: 'description',
       width: columnWidths.description,
       ellipsis: true,
-      sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
-        a.description.localeCompare(b.description),
+      sorter: (a: ExpenseSummary, b: ExpenseSummary) => a.description.localeCompare(b.description),
     },
     {
       title: (
@@ -340,7 +343,9 @@ const FinanceListPage: React.FC = () => {
       key: 'paymentMethod',
       width: columnWidths.payment,
       sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
-        getPaymentMethodExpenseLabel(a.paymentMethod).localeCompare(getPaymentMethodExpenseLabel(b.paymentMethod)),
+        getPaymentMethodExpenseLabel(a.paymentMethod).localeCompare(
+          getPaymentMethodExpenseLabel(b.paymentMethod)
+        ),
       render: (v: ExpenseSummary['paymentMethod']) => getPaymentMethodExpenseLabel(v),
     },
     {
@@ -435,10 +440,7 @@ const FinanceListPage: React.FC = () => {
           </Col>
           <Col span={6}>
             <Card>
-              <Statistic
-                title="Nombre de dépenses"
-                value={metrics.expenseCount}
-              />
+              <Statistic title="Nombre de dépenses" value={metrics.expenseCount} />
             </Card>
           </Col>
         </Row>
@@ -506,7 +508,9 @@ const FinanceListPage: React.FC = () => {
               <RangePicker
                 style={{ width: '100%' }}
                 format="DD/MM/YYYY"
-                onChange={dates => handleDateRangeFilter(dates as [dayjs.Dayjs | null, dayjs.Dayjs | null] | null)}
+                onChange={dates =>
+                  handleDateRangeFilter(dates as [dayjs.Dayjs | null, dayjs.Dayjs | null] | null)
+                }
               />
             </Col>
           </Row>
@@ -558,11 +562,7 @@ const FinanceListPage: React.FC = () => {
               title="Justificatif PDF"
             />
           ) : (
-            <Image
-              src={currentExpense.receiptUrl}
-              alt="Justificatif"
-              style={{ width: '100%' }}
-            />
+            <Image src={currentExpense.receiptUrl} alt="Justificatif" style={{ width: '100%' }} />
           )
         ) : (
           <div style={{ textAlign: 'center', padding: 40, color: 'rgba(0,0,0,.45)' }}>

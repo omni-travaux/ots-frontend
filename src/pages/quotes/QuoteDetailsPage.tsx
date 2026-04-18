@@ -95,7 +95,6 @@ const DevisDetailsPage: React.FC = () => {
     }
   }, [id, dispatch, navigate])
 
-  // Lazy-load history only when the history tab is first opened
   const handleTabChange = (tab: string) => {
     setActiveTab(tab)
     if (tab === 'history' && id && quoteHistory.length === 0) {

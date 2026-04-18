@@ -41,14 +41,7 @@ const ProgressCurveChart: React.FC<ProgressCurveChartProps> = ({ data }) => {
     { name: 'Avancement réel', data: data.map(d => d.actualProgress) },
   ]
 
-  return (
-    <ReactApexChart
-      type="area"
-      options={options}
-      series={series}
-      height={260}
-    />
-  )
+  return <ReactApexChart type="area" options={options} series={series} height={260} />
 }
 
 export default ProgressCurveChart

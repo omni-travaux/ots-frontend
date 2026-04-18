@@ -17,17 +17,26 @@ export function humanizeError(err: unknown): string {
     }
 
     switch (status) {
-      case 400: return 'Données invalides. Vérifiez les champs du formulaire.'
-      case 401: return 'Session expirée. Veuillez vous reconnecter.'
-      case 403: return 'Vous n\'avez pas les droits pour effectuer cette action.'
-      case 404: return 'Ressource introuvable.'
-      case 409: return 'Conflit : cette ressource existe déjà.'
-      case 422: return 'Données incorrectes envoyées au serveur.'
-      case 500: return 'Erreur interne du serveur. Réessayez dans quelques instants.'
+      case 400:
+        return 'Données invalides. Vérifiez les champs du formulaire.'
+      case 401:
+        return 'Session expirée. Veuillez vous reconnecter.'
+      case 403:
+        return "Vous n'avez pas les droits pour effectuer cette action."
+      case 404:
+        return 'Ressource introuvable.'
+      case 409:
+        return 'Conflit : cette ressource existe déjà.'
+      case 422:
+        return 'Données incorrectes envoyées au serveur.'
+      case 500:
+        return 'Erreur interne du serveur. Réessayez dans quelques instants.'
       case 502:
       case 503:
-      case 504: return 'Serveur temporairement indisponible. Réessayez plus tard.'
-      default:  return `Erreur serveur (${status ?? 'inconnue'})`
+      case 504:
+        return 'Serveur temporairement indisponible. Réessayez plus tard.'
+      default:
+        return `Erreur serveur (${status ?? 'inconnue'})`
     }
   }
 
@@ -35,5 +44,5 @@ export function humanizeError(err: unknown): string {
     return err.message
   }
 
-  return 'Une erreur inattendue s\'est produite.'
+  return "Une erreur inattendue s'est produite."
 }

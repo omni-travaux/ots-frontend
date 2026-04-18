@@ -17,11 +17,14 @@ interface Props extends Omit<SelectProps, 'options' | 'onSearch' | 'filterOption
  * Debounces input (300 ms) and calls the /invoices?search= API.
  * Pass projectId to scope results to a specific project.
  */
-export function InvoiceSearchSelect({ initialInvoice, projectId, onSelectInvoice, ...rest }: Props) {
+export function InvoiceSearchSelect({
+  initialInvoice,
+  projectId,
+  onSelectInvoice,
+  ...rest
+}: Props) {
   const [options, setOptions] = useState<{ value: number; label: string }[]>(
-    initialInvoice
-      ? [{ value: initialInvoice.id, label: initialInvoice.number }]
-      : []
+    initialInvoice ? [{ value: initialInvoice.id, label: initialInvoice.number }] : []
   )
   const [searching, setSearching] = useState(false)
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null)

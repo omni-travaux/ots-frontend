@@ -97,7 +97,12 @@ interface SortableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
   children: React.ReactNode
 }
 
-const SortableRow: React.FC<SortableRowProps> = ({ id, children, style: externalStyle, ...props }) => {
+const SortableRow: React.FC<SortableRowProps> = ({
+  id,
+  children,
+  style: externalStyle,
+  ...props
+}) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   })
@@ -194,14 +199,18 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         setHasDraft(true)
         setDraftDate(draft.savedAt)
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, [devis])
 
   // ─── Draft: auto-save on every lines change (create mode only) ───────────
   useEffect(() => {
     if (devis) return
     try {
-      const formValues = form.getFieldsValue() as Record<string, unknown> & { validityDate?: { toISOString?: () => string } }
+      const formValues = form.getFieldsValue() as Record<string, unknown> & {
+        validityDate?: { toISOString?: () => string }
+      }
       localStorage.setItem(
         DRAFT_KEY,
         JSON.stringify({
@@ -214,19 +223,26 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 : null,
           },
           lines,
-        }),
+        })
       )
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }, [lines, devis, form])
 
   const handleRestoreDraft = () => {
     try {
       const raw = localStorage.getItem(DRAFT_KEY)
       if (!raw) return
-      const draft = JSON.parse(raw) as { formValues: Record<string, unknown> & { validityDate?: string }; lines: QuoteLine[] }
+      const draft = JSON.parse(raw) as {
+        formValues: Record<string, unknown> & { validityDate?: string }
+        lines: QuoteLine[]
+      }
       form.setFieldsValue({
         ...draft.formValues,
-        validityDate: draft.formValues.validityDate ? dayjs(draft.formValues.validityDate) : undefined,
+        validityDate: draft.formValues.validityDate
+          ? dayjs(draft.formValues.validityDate)
+          : undefined,
       })
       setLines(draft.lines)
       setHasDraft(false)
@@ -298,9 +314,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       lineTotal: '0',
       metadata: null,
     }
-    setLines(prev =>
-      [...prev, newSection].map((l, idx) => ({ ...l, lineOrder: idx })),
-    )
+    setLines(prev => [...prev, newSection].map((l, idx) => ({ ...l, lineOrder: idx })))
     setSectionModalOpen(false)
     setSectionName('')
     void message.success('Section ajoutée')
@@ -420,9 +434,10 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       }
 
       const quoteData: Partial<Quote> = {
-        clientId: quoteType === 'client'
-          ? values.clientId
-          : (form.getFieldValue('clientId') as number | undefined),
+        clientId:
+          quoteType === 'client'
+            ? values.clientId
+            : (form.getFieldValue('clientId') as number | undefined),
         projectId: quoteType === 'project' ? values.projectId : undefined,
         subject: values.subject ?? '',
         description: values.description,
@@ -474,7 +489,9 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       ellipsis: true,
       render: (_: unknown, record: QuoteLine) =>
         record.lineType === 'SECTION' ? (
-          <Text strong style={{ color: '#1890ff' }}>{record.product.designation}</Text>
+          <Text strong style={{ color: '#1890ff' }}>
+            {record.product.designation}
+          </Text>
         ) : (
           record.product.designation
         ),
@@ -485,7 +502,9 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       width: 100,
       align: 'right' as const,
       render: (_: unknown, record: QuoteLine) =>
-        record.lineType === 'SECTION' ? null : `${record.product.quantity} ${record.product.unitLabel}`,
+        record.lineType === 'SECTION'
+          ? null
+          : `${record.product.quantity} ${record.product.unitLabel}`,
     },
     {
       title: 'Prix Unit.',
@@ -545,8 +564,12 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           description={`Un brouillon a été trouvé (${draftDate ? new Date(draftDate).toLocaleString('fr-MA') : ''}). Souhaitez-vous le restaurer ?`}
           action={
             <Space>
-              <Button size="small" type="primary" onClick={handleRestoreDraft}>Restaurer</Button>
-              <Button size="small" onClick={handleDismissDraft}>Ignorer</Button>
+              <Button size="small" type="primary" onClick={handleRestoreDraft}>
+                Restaurer
+              </Button>
+              <Button size="small" onClick={handleDismissDraft}>
+                Ignorer
+              </Button>
             </Space>
           }
         />
@@ -558,7 +581,9 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         onValuesChange={() => {
           if (!devis) {
             try {
-              const formValues = form.getFieldsValue() as Record<string, unknown> & { validityDate?: { toISOString?: () => string } }
+              const formValues = form.getFieldsValue() as Record<string, unknown> & {
+                validityDate?: { toISOString?: () => string }
+              }
               localStorage.setItem(
                 DRAFT_KEY,
                 JSON.stringify({
@@ -566,14 +591,17 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                   formValues: {
                     ...formValues,
                     validityDate:
-                      formValues.validityDate && typeof formValues.validityDate.toISOString === 'function'
+                      formValues.validityDate &&
+                      typeof formValues.validityDate.toISOString === 'function'
                         ? formValues.validityDate.toISOString()
                         : null,
                   },
                   lines,
-                }),
+                })
               )
-            } catch { /* ignore */ }
+            } catch {
+              /* ignore */
+            }
           }
         }}
       >
@@ -650,11 +678,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 </Col>
                 <Col xs={24} md={12}>
                   <Form.Item label="Client (lié au projet)">
-                    <Input
-                      value={projectClientName ?? '—'}
-                      disabled
-                      style={{ color: '#595959' }}
-                    />
+                    <Input value={projectClientName ?? '—'} disabled style={{ color: '#595959' }} />
                   </Form.Item>
                 </Col>
               </>
@@ -746,9 +770,10 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 scroll={{ x: 1200 }}
                 locale={{ emptyText: 'Aucune ligne ajoutée' }}
                 onRow={record => ({
-                  style: record.lineType === 'SECTION'
-                    ? { background: '#f0f5ff', fontWeight: 600 }
-                    : undefined,
+                  style:
+                    record.lineType === 'SECTION'
+                      ? { background: '#f0f5ff', fontWeight: 600 }
+                      : undefined,
                 })}
                 components={{
                   body: {
@@ -874,7 +899,13 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                 label="Quantité"
                 rules={[{ required: true, message: 'La quantité est requise' }]}
               >
-                <InputNumber min={0.01} step={1} precision={2} style={{ width: '100%' }} placeholder="1" />
+                <InputNumber
+                  min={0.01}
+                  step={1}
+                  precision={2}
+                  style={{ width: '100%' }}
+                  placeholder="1"
+                />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -941,9 +972,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         onCancel={() => setImportModalOpen(false)}
         currentLineCount={lines.length}
         onImport={newLines => {
-          setLines(prev =>
-            [...prev, ...newLines].map((l, idx) => ({ ...l, lineOrder: idx })),
-          )
+          setLines(prev => [...prev, ...newLines].map((l, idx) => ({ ...l, lineOrder: idx })))
           setImportModalOpen(false)
           void message.success(`${newLines.length} ligne(s) importée(s)`)
         }}

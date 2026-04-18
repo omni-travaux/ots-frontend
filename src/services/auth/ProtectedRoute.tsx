@@ -8,16 +8,17 @@ interface ProtectedRouteProps {
   fallback?: React.ReactNode
 }
 
-/**
- * Loading spinner component
- */
 const LoadingSpinner: React.FC = () => (
   <div
     className="d-flex justify-content-center align-items-center"
     style={{ height: '100vh', backgroundColor: 'var(--bs-body-bg)' }}
   >
     <div className="text-center">
-      <div className="spinner-border text-primary" role="status" style={{ width: '3rem', height: '3rem' }}>
+      <div
+        className="spinner-border text-primary"
+        role="status"
+        style={{ width: '3rem', height: '3rem' }}
+      >
         <span className="visually-hidden">Loading...</span>
       </div>
       <p className="mt-3 text-muted">Verifying authentication...</p>
@@ -25,9 +26,6 @@ const LoadingSpinner: React.FC = () => (
   </div>
 )
 
-/**
- * Access denied component
- */
 const AccessDenied: React.FC = () => (
   <div
     className="d-flex justify-content-center align-items-center"
@@ -50,10 +48,6 @@ const AccessDenied: React.FC = () => (
   </div>
 )
 
-/**
- * Protected Route Component
- * Wraps routes that require authentication and optionally specific roles
- */
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   requiredRoles,
@@ -62,18 +56,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const { isAuthenticated, isLoading, hasAnyRole } = useAuth()
   const location = useLocation()
 
-  // Show loading state while checking authentication
   if (isLoading) {
     return fallback ?? <LoadingSpinner />
   }
 
-  // Redirect to login if not authenticated
   if (!isAuthenticated) {
-    // Store the attempted URL for redirect after login
     return <Navigate to="/login" state={{ from: location.pathname }} replace />
   }
 
-  // Check role requirements if specified
   if (requiredRoles && requiredRoles.length > 0) {
     if (!hasAnyRole(requiredRoles)) {
       return <AccessDenied />
@@ -83,10 +73,6 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   return <>{children}</>
 }
 
-/**
- * Role-based wrapper component for conditional rendering
- * Usage: <RequireRole roles={['admin', 'manager']}>...</RequireRole>
- */
 interface RequireRoleProps {
   roles: string[]
   children: React.ReactNode
@@ -105,13 +91,6 @@ export const RequireRole: React.FC<RequireRoleProps> = ({ roles, children, fallb
 
 import { type Action, type Resource, getRequiredRoles } from './permissions'
 
-/**
- * Permission-based wrapper with intuitive API
- * Usage: 
- *   <Can do="edit" on="quotes">...</Can>
- *   <Can do="delete" on="clients">...</Can>
- *   <Can do="manage" on="settings">...</Can>
- */
 interface CanProps {
   do: Action
   on: Resource
@@ -119,11 +98,16 @@ interface CanProps {
   fallback?: React.ReactNode
 }
 
-export const Can: React.FC<CanProps> = ({ do: action, on: resource, children, fallback = null }) => {
+export const Can: React.FC<CanProps> = ({
+  do: action,
+  on: resource,
+  children,
+  fallback = null,
+}) => {
   const { hasAnyRole, isAuthenticated } = useAuth()
-  
+
   const requiredRoles = getRequiredRoles(action, resource)
-  
+
   if (!isAuthenticated || !hasAnyRole(requiredRoles)) {
     return <>{fallback}</>
   }
@@ -131,22 +115,20 @@ export const Can: React.FC<CanProps> = ({ do: action, on: resource, children, fa
   return <>{children}</>
 }
 
-/**
- * Admin only wrapper
- */
-export const AdminOnly: React.FC<{ children: React.ReactNode; fallback?: React.ReactNode }> = ({ 
-  children, 
-  fallback = null 
+export const AdminOnly: React.FC<{ children: React.ReactNode; fallback?: React.ReactNode }> = ({
+  children,
+  fallback = null,
 }) => (
-  <RequireRole roles={['admin']} fallback={fallback}>{children}</RequireRole>
+  <RequireRole roles={['admin']} fallback={fallback}>
+    {children}
+  </RequireRole>
 )
 
-/**
- * Manager or Admin wrapper
- */
-export const ManagerOnly: React.FC<{ children: React.ReactNode; fallback?: React.ReactNode }> = ({ 
-  children, 
-  fallback = null 
+export const ManagerOnly: React.FC<{ children: React.ReactNode; fallback?: React.ReactNode }> = ({
+  children,
+  fallback = null,
 }) => (
-  <RequireRole roles={['admin', 'manager']} fallback={fallback}>{children}</RequireRole>
+  <RequireRole roles={['admin', 'manager']} fallback={fallback}>
+    {children}
+  </RequireRole>
 )

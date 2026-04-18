@@ -3,19 +3,13 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import logo from '../../assets/images/brand-logos/toggle-logo.png'
 
-/**
- * Login Page Component
- * Initiates OIDC login flow when user clicks sign in
- */
 export const LoginPage: React.FC = () => {
   const { login, isAuthenticated, isLoading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Get the intended destination from state
   const from = (location.state as { from?: string })?.from ?? '/dashboard'
 
-  // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated && !isLoading) {
       void navigate(from, { replace: true })
@@ -46,7 +40,12 @@ export const LoginPage: React.FC = () => {
   return (
     <div
       className="authentication-background position-relative"
-      style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
     >
       <div className="container">
         <div className="row justify-content-center">

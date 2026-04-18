@@ -6,7 +6,7 @@ import type { Client } from '@redux/features/client/client.types'
 
 interface Props extends Omit<SelectProps, 'options' | 'onSearch' | 'filterOption' | 'showSearch'> {
   /** Pre-populate with a known client */
-  initialClient?: Pick<Client, 'id' | 'name'> & { email?: string } | null
+  initialClient?: (Pick<Client, 'id' | 'name'> & { email?: string }) | null
   /** Called with the full Client object when a client is selected */
   onSelectClient?: (client: Client) => void
 }
@@ -18,12 +18,14 @@ interface Props extends Omit<SelectProps, 'options' | 'onSearch' | 'filterOption
 export function ClientSearchSelect({ initialClient, onSelectClient, ...rest }: Props) {
   const [options, setOptions] = useState<{ value: number; label: string }[]>(
     initialClient
-      ? [{
-          value: initialClient.id,
-          label: initialClient.email
-            ? `${initialClient.name} (${initialClient.email})`
-            : initialClient.name,
-        }]
+      ? [
+          {
+            value: initialClient.id,
+            label: initialClient.email
+              ? `${initialClient.name} (${initialClient.email})`
+              : initialClient.name,
+          },
+        ]
       : []
   )
   const [searching, setSearching] = useState(false)

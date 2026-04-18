@@ -157,7 +157,12 @@ const ClientComponent: React.FC = () => {
         render: (_: string, record: Client) => (
           <Space>
             <Can do="edit" on="clients">
-              <Button type="text" icon={<EditOutlined />} style={{ color: '#fa8c16' }} onClick={() => handleEdit(record)} />
+              <Button
+                type="text"
+                icon={<EditOutlined />}
+                style={{ color: '#fa8c16' }}
+                onClick={() => handleEdit(record)}
+              />
             </Can>
             <Can do="delete" on="clients">
               <Popconfirm

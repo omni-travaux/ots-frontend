@@ -14,17 +14,16 @@ const initialState: ReportState = {
 
 export const fetchMonthlySummary = createAsyncThunk(
   'reports/fetchMonthlySummary',
-  async (year?: number) => reportApi.getMonthlySummary(year),
+  async (year?: number) => reportApi.getMonthlySummary(year)
 )
 
 export const fetchProjectProfitability = createAsyncThunk(
   'reports/fetchProjectProfitability',
-  async () => reportApi.getProjectProfitability(),
+  async () => reportApi.getProjectProfitability()
 )
 
-export const fetchAgingReport = createAsyncThunk(
-  'reports/fetchAgingReport',
-  async () => reportApi.getAgingReport(),
+export const fetchAgingReport = createAsyncThunk('reports/fetchAgingReport', async () =>
+  reportApi.getAgingReport()
 )
 
 const reportSlice = createSlice({

@@ -18,7 +18,12 @@ interface Props extends Omit<SelectProps, 'options' | 'onSearch' | 'filterOption
  * Replaces static dropdowns that loaded the full project list from Redux.
  * Debounces input (300 ms) and calls the /projects/search API.
  */
-export function ProjectSearchSelect({ initialProject, formatLabel, onSelectProject, ...rest }: Props) {
+export function ProjectSearchSelect({
+  initialProject,
+  formatLabel,
+  onSelectProject,
+  ...rest
+}: Props) {
   const [options, setOptions] = useState<{ value: number; label: string }[]>(
     initialProject ? [{ value: initialProject.id, label: initialProject.name }] : []
   )
@@ -26,22 +31,27 @@ export function ProjectSearchSelect({ initialProject, formatLabel, onSelectProje
   const projectCache = useRef<Map<number, Project>>(new Map())
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const handleSearch = useCallback((value: string) => {
-    if (debounce.current) clearTimeout(debounce.current)
-    if (!value || value.length < 2) return
+  const handleSearch = useCallback(
+    (value: string) => {
+      if (debounce.current) clearTimeout(debounce.current)
+      if (!value || value.length < 2) return
 
-    debounce.current = setTimeout(() => {
-      setSearching(true)
-      projectApi
-        .searchProjects(value, 0, 20)
-        .then(res => {
-          res.content.forEach(p => projectCache.current.set(p.id, p))
-          setOptions(res.content.map(p => ({ value: p.id, label: formatLabel ? formatLabel(p) : p.name })))
-        })
-        .catch(() => setOptions([]))
-        .finally(() => setSearching(false))
-    }, 300)
-  }, [formatLabel])
+      debounce.current = setTimeout(() => {
+        setSearching(true)
+        projectApi
+          .searchProjects(value, 0, 20)
+          .then(res => {
+            res.content.forEach(p => projectCache.current.set(p.id, p))
+            setOptions(
+              res.content.map(p => ({ value: p.id, label: formatLabel ? formatLabel(p) : p.name }))
+            )
+          })
+          .catch(() => setOptions([]))
+          .finally(() => setSearching(false))
+      }, 300)
+    },
+    [formatLabel]
+  )
 
   const handleChange: SelectProps['onChange'] = (value, option) => {
     if (onSelectProject) {

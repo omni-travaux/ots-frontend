@@ -17,7 +17,7 @@ export const fetchNotifications = createAsyncThunk(
   async ({ page = 0, size = 20 }: { page?: number; size?: number } = {}) => {
     const res = await notificationApi.getNotifications(page, size)
     return { data: res.content, total: res.totalElements, pages: res.totalPages, page }
-  },
+  }
 )
 
 export const fetchUnreadCount = createAsyncThunk('notifications/fetchUnreadCount', async () => {
@@ -30,15 +30,12 @@ export const markNotificationRead = createAsyncThunk(
   async (id: number) => {
     const res = await notificationApi.markAsRead(id)
     return res
-  },
+  }
 )
 
-export const markAllNotificationsRead = createAsyncThunk(
-  'notifications/markAllRead',
-  async () => {
-    await notificationApi.markAllAsRead()
-  },
-)
+export const markAllNotificationsRead = createAsyncThunk('notifications/markAllRead', async () => {
+  await notificationApi.markAllAsRead()
+})
 
 // ─── Slice ────────────────────────────────────────────────────────────────────
 

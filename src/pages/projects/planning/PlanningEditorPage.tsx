@@ -148,7 +148,12 @@ const PlanningEditorPage: React.FC = () => {
   const { projectId, planningId } = useParams<{ projectId: string; planningId: string }>()
   const navigate = useNavigate()
   const dispatch = useDispatch<AppDispatch>()
-  const [form] = Form.useForm<{ name: string; notes?: string; startDate?: dayjs.Dayjs; endDate?: dayjs.Dayjs }>()
+  const [form] = Form.useForm<{
+    name: string
+    notes?: string
+    startDate?: dayjs.Dayjs
+    endDate?: dayjs.Dayjs
+  }>()
 
   const { current, isSaving, isLoading } = useSelector((s: RootState) => s.plannings)
   const currentProject = useSelector((s: RootState) => s.projects.currentProject)
@@ -217,17 +222,20 @@ const PlanningEditorPage: React.FC = () => {
 
   // ─── Task helpers ─────────────────────────────────────────────────────────
 
-  const addTask = useCallback((phaseIdx: number) => {
-    const newTask: LocalTask = {
-      name: 'Nouvelle tâche',
-      progress: 0,
-      position: phases[phaseIdx]?.tasks.length ?? 0,
-      taskStatus: 'NOT_STARTED',
-    }
-    setPhases(prev =>
-      prev.map((p, i) => (i === phaseIdx ? { ...p, tasks: [...p.tasks, newTask] } : p))
-    )
-  }, [phases])
+  const addTask = useCallback(
+    (phaseIdx: number) => {
+      const newTask: LocalTask = {
+        name: 'Nouvelle tâche',
+        progress: 0,
+        position: phases[phaseIdx]?.tasks.length ?? 0,
+        taskStatus: 'NOT_STARTED',
+      }
+      setPhases(prev =>
+        prev.map((p, i) => (i === phaseIdx ? { ...p, tasks: [...p.tasks, newTask] } : p))
+      )
+    },
+    [phases]
+  )
 
   const updateTask = useCallback(
     (phaseIdx: number, taskIdx: number, updates: Partial<LocalTask>) => {
@@ -297,7 +305,7 @@ const PlanningEditorPage: React.FC = () => {
         void message.success('Planning enregistré')
       }
     } catch {
-      void message.error('Erreur lors de l\'enregistrement')
+      void message.error("Erreur lors de l'enregistrement")
     }
   }
 
@@ -352,7 +360,9 @@ const PlanningEditorPage: React.FC = () => {
             type="primary"
             icon={<SaveOutlined />}
             loading={isSaving}
-            onClick={() => { void handleSave() }}
+            onClick={() => {
+              void handleSave()
+            }}
           >
             Enregistrer
           </Button>
@@ -382,12 +392,20 @@ const PlanningEditorPage: React.FC = () => {
                 <Row gutter={8}>
                   <Col span={12}>
                     <Form.Item name="startDate" label="Date de début">
-                      <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" disabledDate={disabledDate} />
+                      <DatePicker
+                        style={{ width: '100%' }}
+                        format="DD/MM/YYYY"
+                        disabledDate={disabledDate}
+                      />
                     </Form.Item>
                   </Col>
                   <Col span={12}>
                     <Form.Item name="endDate" label="Date de fin">
-                      <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" disabledDate={disabledDate} />
+                      <DatePicker
+                        style={{ width: '100%' }}
+                        format="DD/MM/YYYY"
+                        disabledDate={disabledDate}
+                      />
                     </Form.Item>
                   </Col>
                 </Row>
@@ -402,7 +420,9 @@ const PlanningEditorPage: React.FC = () => {
               title={
                 <Space>
                   <span>Phases & Tâches</span>
-                  <Tag>{phases.length} phase{phases.length > 1 ? 's' : ''}</Tag>
+                  <Tag>
+                    {phases.length} phase{phases.length > 1 ? 's' : ''}
+                  </Tag>
                   <Tag>
                     {phases.flatMap(p => p.tasks).length} tâche
                     {phases.flatMap(p => p.tasks).length > 1 ? 's' : ''}
@@ -443,19 +463,22 @@ const PlanningEditorPage: React.FC = () => {
                   }
                   extra={
                     <Space>
-                      {current?.baselineSnapshot && (() => {
-                        const basePhase = current.baselineSnapshot.phases.find(bp => bp.id === phase.id)
-                        if (!basePhase || !phase.endDate) return null
-                        const sorted = basePhase.tasks
-                          .map(t => t.endDate)
-                          .filter((d): d is string => !!d)
-                          .sort()
-                        const baselineEnd = sorted[sorted.length - 1]
-                        if (!baselineEnd) return null
-                        const slipDays = dayjs(phase.endDate).diff(dayjs(baselineEnd), 'day')
-                        if (slipDays <= 0) return null
-                        return <Tag color="orange">+{slipDays} j</Tag>
-                      })()}
+                      {current?.baselineSnapshot &&
+                        (() => {
+                          const basePhase = current.baselineSnapshot.phases.find(
+                            bp => bp.id === phase.id
+                          )
+                          if (!basePhase || !phase.endDate) return null
+                          const sorted = basePhase.tasks
+                            .map(t => t.endDate)
+                            .filter((d): d is string => !!d)
+                            .sort()
+                          const baselineEnd = sorted[sorted.length - 1]
+                          if (!baselineEnd) return null
+                          const slipDays = dayjs(phase.endDate).diff(dayjs(baselineEnd), 'day')
+                          if (slipDays <= 0) return null
+                          return <Tag color="orange">+{slipDays} j</Tag>
+                        })()}
                       <Tooltip title="Importer tâches depuis Excel">
                         <Button
                           size="small"
@@ -470,10 +493,7 @@ const PlanningEditorPage: React.FC = () => {
                           onClick={() => setExpandedPhase(expandedPhase === pi ? null : pi)}
                         />
                       </Tooltip>
-                      <Popconfirm
-                        title="Supprimer cette phase ?"
-                        onConfirm={() => removePhase(pi)}
-                      >
+                      <Popconfirm title="Supprimer cette phase ?" onConfirm={() => removePhase(pi)}>
                         <Button size="small" danger icon={<DeleteOutlined />} />
                       </Popconfirm>
                     </Space>
@@ -522,10 +542,7 @@ const PlanningEditorPage: React.FC = () => {
                               />
                             </Col>
                             <Col span={4} style={{ textAlign: 'right' }}>
-                              <Popconfirm
-                                title="Supprimer ?"
-                                onConfirm={() => removeTask(pi, ti)}
-                              >
+                              <Popconfirm title="Supprimer ?" onConfirm={() => removeTask(pi, ti)}>
                                 <Button size="small" danger icon={<DeleteOutlined />} />
                               </Popconfirm>
                             </Col>
@@ -593,7 +610,9 @@ const PlanningEditorPage: React.FC = () => {
                                 size="small"
                                 style={{ width: '100%' }}
                                 value={task.taskStatus}
-                                onChange={val => updateTask(pi, ti, { taskStatus: val as TaskStatus })}
+                                onChange={val =>
+                                  updateTask(pi, ti, { taskStatus: val as TaskStatus })
+                                }
                                 options={[
                                   { value: 'NOT_STARTED', label: <Tag>Non démarré</Tag> },
                                   { value: 'IN_PROGRESS', label: <Tag color="blue">En cours</Tag> },
@@ -604,9 +623,7 @@ const PlanningEditorPage: React.FC = () => {
                             </Col>
                             <Col span={12}>
                               <Space style={{ width: '100%' }}>
-                                <Text style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-                                  Avanc. :
-                                </Text>
+                                <Text style={{ fontSize: 12, whiteSpace: 'nowrap' }}>Avanc. :</Text>
                                 <InputNumber
                                   size="small"
                                   min={0}
@@ -624,7 +641,13 @@ const PlanningEditorPage: React.FC = () => {
                                 size="small"
                                 style={{ margin: 0 }}
                                 showInfo={false}
-                                strokeColor={task.taskStatus === 'COMPLETED' ? '#52c41a' : task.taskStatus === 'BLOCKED' ? '#ff4d4f' : '#1677ff'}
+                                strokeColor={
+                                  task.taskStatus === 'COMPLETED'
+                                    ? '#52c41a'
+                                    : task.taskStatus === 'BLOCKED'
+                                      ? '#ff4d4f'
+                                      : '#1677ff'
+                                }
                               />
                             </Col>
                           </Row>

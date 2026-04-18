@@ -1,16 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import {
-  Card,
-  Col,
-  Row,
-  Statistic,
-  Select,
-  Table,
-  Tag,
-  Spin,
-  Space,
-  Typography,
-} from 'antd'
+import { Card, Col, Row, Statistic, Select, Table, Tag, Spin, Space, Typography } from 'antd'
 import {
   BarChartOutlined,
   FundOutlined,
@@ -62,10 +51,14 @@ const ReportsPage: React.FC = () => {
   const dispatch = useAppDispatch()
   const settings = useSelector((state: RootState) => state.settings.data)
   const monthlySummary = useSelector((state: RootState) => state.reports.monthlySummary)
-  const projectProfitability = useSelector((state: RootState): ProjectProfitabilityDto[] => state.reports.projectProfitability)
+  const projectProfitability = useSelector(
+    (state: RootState): ProjectProfitabilityDto[] => state.reports.projectProfitability
+  )
   const agingReport = useSelector((state: RootState) => state.reports.agingReport)
   const loadingMonthly = useSelector((state: RootState): boolean => state.reports.loadingMonthly)
-  const loadingProfitability = useSelector((state: RootState): boolean => state.reports.loadingProfitability)
+  const loadingProfitability = useSelector(
+    (state: RootState): boolean => state.reports.loadingProfitability
+  )
   const loadingAging = useSelector((state: RootState): boolean => state.reports.loadingAging)
 
   const currency = settings?.tax?.currency || 'MAD'
@@ -92,8 +85,6 @@ const ReportsPage: React.FC = () => {
     }
   }
 
-  // ─── Overview tab ─────────────────────────────────────────────────────────
-
   const months = monthlySummary?.months ?? []
   const totals = monthlySummary?.totals
   const statusBreakdown = monthlySummary?.invoiceStatusBreakdown ?? {}
@@ -105,7 +96,9 @@ const ReportsPage: React.FC = () => {
     colors: ['#1890ff', '#52c41a', '#ff4d4f'],
     fill: { type: 'gradient', gradient: { opacityFrom: 0.3, opacityTo: 0.05 } },
     xaxis: { categories: months.map(m => m.monthLabel) },
-    yaxis: { labels: { formatter: (v: number) => `${v.toLocaleString('fr-MA')} ${currencySymbol}` } },
+    yaxis: {
+      labels: { formatter: (v: number) => `${v.toLocaleString('fr-MA')} ${currencySymbol}` },
+    },
     tooltip: {
       y: { formatter: (v: number) => `${v.toLocaleString('fr-MA')} ${currencySymbol}` },
     },
@@ -133,8 +126,6 @@ const ReportsPage: React.FC = () => {
   }
   const donutSeries = statusKeys.map(k => parseFloat(statusBreakdown[k] ?? '0'))
 
-  // ─── Projects tab ─────────────────────────────────────────────────────────
-
   const top10Projects = [...projectProfitability].slice(0, 10)
 
   const profitBarOptions: ApexOptions = {
@@ -161,7 +152,12 @@ const ReportsPage: React.FC = () => {
 
   const projectColumns: ColumnsType<ProjectProfitabilityDto> = [
     { title: 'Projet', dataIndex: 'projectName', key: 'projectName', ellipsis: true },
-    { title: 'Client', dataIndex: 'clientName', key: 'clientName', render: (v: string | null) => v ?? '—' },
+    {
+      title: 'Client',
+      dataIndex: 'clientName',
+      key: 'clientName',
+      render: (v: string | null) => v ?? '—',
+    },
     {
       title: 'Facturé',
       dataIndex: 'invoiced',
@@ -181,7 +177,11 @@ const ReportsPage: React.FC = () => {
       dataIndex: 'expenses',
       key: 'expenses',
       align: 'right',
-      render: (v: string) => <span style={{ color: '#ff4d4f' }}>{formatMoney(parseFloat(v), currency, currencySymbol)}</span>,
+      render: (v: string) => (
+        <span style={{ color: '#ff4d4f' }}>
+          {formatMoney(parseFloat(v), currency, currencySymbol)}
+        </span>
+      ),
     },
     {
       title: 'Marge',
@@ -206,15 +206,11 @@ const ReportsPage: React.FC = () => {
       render: (v: string) => {
         const val = parseFloat(v)
         return (
-          <Tag color={val >= 20 ? 'green' : val >= 0 ? 'orange' : 'red'}>
-            {val.toFixed(1)}%
-          </Tag>
+          <Tag color={val >= 20 ? 'green' : val >= 0 ? 'orange' : 'red'}>{val.toFixed(1)}%</Tag>
         )
       },
     },
   ]
-
-  // ─── Aging tab ────────────────────────────────────────────────────────────
 
   const agingTotals = agingReport?.totals
   const agingClients = agingReport?.clients ?? []
@@ -258,7 +254,11 @@ const ReportsPage: React.FC = () => {
       align: 'right',
       render: (v: string) => {
         const val = parseFloat(v)
-        return val > 0 ? <span style={{ color: '#faad14' }}>{formatMoney(val, currency, currencySymbol)}</span> : '—'
+        return val > 0 ? (
+          <span style={{ color: '#faad14' }}>{formatMoney(val, currency, currencySymbol)}</span>
+        ) : (
+          '—'
+        )
       },
     },
     {
@@ -268,7 +268,11 @@ const ReportsPage: React.FC = () => {
       align: 'right',
       render: (v: string) => {
         const val = parseFloat(v)
-        return val > 0 ? <span style={{ color: '#fa8c16' }}>{formatMoney(val, currency, currencySymbol)}</span> : '—'
+        return val > 0 ? (
+          <span style={{ color: '#fa8c16' }}>{formatMoney(val, currency, currencySymbol)}</span>
+        ) : (
+          '—'
+        )
       },
     },
     {
@@ -278,7 +282,13 @@ const ReportsPage: React.FC = () => {
       align: 'right',
       render: (v: string) => {
         const val = parseFloat(v)
-        return val > 0 ? <span style={{ color: '#ff4d4f', fontWeight: 600 }}>{formatMoney(val, currency, currencySymbol)}</span> : '—'
+        return val > 0 ? (
+          <span style={{ color: '#ff4d4f', fontWeight: 600 }}>
+            {formatMoney(val, currency, currencySymbol)}
+          </span>
+        ) : (
+          '—'
+        )
       },
     },
     {
@@ -286,7 +296,9 @@ const ReportsPage: React.FC = () => {
       dataIndex: 'total',
       key: 'total',
       align: 'right',
-      render: (v: string) => <strong>{formatMoney(parseFloat(v), currency, currencySymbol)}</strong>,
+      render: (v: string) => (
+        <strong>{formatMoney(parseFloat(v), currency, currencySymbol)}</strong>
+      ),
     },
     {
       title: 'Factures',
@@ -295,8 +307,6 @@ const ReportsPage: React.FC = () => {
       align: 'center',
     },
   ]
-
-  // ─── Tabs items ───────────────────────────────────────────────────────────
 
   const tabItems = [
     {
@@ -308,7 +318,7 @@ const ReportsPage: React.FC = () => {
       ),
       children: (
         <Spin spinning={loadingMonthly}>
-          {/* KPI row */}
+          {}
           <Row gutter={16} style={{ marginBottom: 24 }}>
             <Col span={5}>
               <Card>
@@ -339,7 +349,9 @@ const ReportsPage: React.FC = () => {
                   value={parseFloat(totals?.collectionRate ?? '0')}
                   precision={1}
                   suffix="%"
-                  valueStyle={{ color: parseFloat(totals?.collectionRate ?? '0') >= 80 ? '#52c41a' : '#faad14' }}
+                  valueStyle={{
+                    color: parseFloat(totals?.collectionRate ?? '0') >= 80 ? '#52c41a' : '#faad14',
+                  }}
                 />
               </Card>
             </Col>
@@ -361,13 +373,15 @@ const ReportsPage: React.FC = () => {
                   value={parseFloat(totals?.margin ?? '0')}
                   precision={2}
                   suffix={currencySymbol}
-                  valueStyle={{ color: parseFloat(totals?.margin ?? '0') >= 0 ? '#722ed1' : '#ff4d4f' }}
+                  valueStyle={{
+                    color: parseFloat(totals?.margin ?? '0') >= 0 ? '#722ed1' : '#ff4d4f',
+                  }}
                 />
               </Card>
             </Col>
           </Row>
 
-          {/* Charts row */}
+          {}
           <Row gutter={16}>
             <Col span={16}>
               <Card title="Évolution mensuelle" style={{ marginBottom: 16 }}>
@@ -437,14 +451,14 @@ const ReportsPage: React.FC = () => {
                       {formatMoney(
                         projectProfitability.reduce((acc, p) => acc + parseFloat(p.invoiced), 0),
                         currency,
-                        currencySymbol,
+                        currencySymbol
                       )}
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={3} align="right">
                       {formatMoney(
                         projectProfitability.reduce((acc, p) => acc + parseFloat(p.collected), 0),
                         currency,
-                        currencySymbol,
+                        currencySymbol
                       )}
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={4} align="right">
@@ -452,7 +466,7 @@ const ReportsPage: React.FC = () => {
                         {formatMoney(
                           projectProfitability.reduce((acc, p) => acc + parseFloat(p.expenses), 0),
                           currency,
-                          currencySymbol,
+                          currencySymbol
                         )}
                       </span>
                     </Table.Summary.Cell>
@@ -460,7 +474,7 @@ const ReportsPage: React.FC = () => {
                       {formatMoney(
                         projectProfitability.reduce((acc, p) => acc + parseFloat(p.margin), 0),
                         currency,
-                        currencySymbol,
+                        currencySymbol
                       )}
                     </Table.Summary.Cell>
                     <Table.Summary.Cell index={6} />
@@ -481,7 +495,7 @@ const ReportsPage: React.FC = () => {
       ),
       children: (
         <Spin spinning={loadingAging}>
-          {/* DSO + totals */}
+          {}
           {agingTotals && (
             <Row gutter={16} style={{ marginBottom: 24 }}>
               <Col span={4}>
@@ -490,7 +504,9 @@ const ReportsPage: React.FC = () => {
                     title="DSO (jours)"
                     value={parseFloat(agingReport?.dso ?? '0')}
                     precision={1}
-                    valueStyle={{ color: parseFloat(agingReport?.dso ?? '0') > 60 ? '#ff4d4f' : '#52c41a' }}
+                    valueStyle={{
+                      color: parseFloat(agingReport?.dso ?? '0') > 60 ? '#ff4d4f' : '#52c41a',
+                    }}
                   />
                   <Text type="secondary" style={{ fontSize: 11 }}>
                     Délai moyen recouvrement
@@ -555,7 +571,10 @@ const ReportsPage: React.FC = () => {
             </Card>
           )}
 
-          <Card title="Détail par client" extra={agingReport ? <Text type="secondary">Au {agingReport.asOf}</Text> : null}>
+          <Card
+            title="Détail par client"
+            extra={agingReport ? <Text type="secondary">Au {agingReport.asOf}</Text> : null}
+          >
             <Table<AgingClientDto>
               rowKey="clientId"
               dataSource={agingClients}
@@ -601,7 +620,14 @@ const ReportsPage: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <div style={{ marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div
+        style={{
+          marginBottom: 24,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <Title level={4} style={{ margin: 0 }}>
           Rapports & Analyses
         </Title>

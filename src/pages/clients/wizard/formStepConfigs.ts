@@ -103,8 +103,8 @@ export const companyInfoFields: FormFieldConfig[] = [
     helpText: '15 chiffres',
     colSize: 12,
     rules: [
-      { required: true, message: 'Veuillez saisir l\'ICE' },
-      { pattern: /^\d{15}$/, message: 'L\'ICE doit comporter exactement 15 chiffres' },
+      { required: true, message: "Veuillez saisir l'ICE" },
+      { pattern: /^\d{15}$/, message: "L'ICE doit comporter exactement 15 chiffres" },
     ],
   },
   {

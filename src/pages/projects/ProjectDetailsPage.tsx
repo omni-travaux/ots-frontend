@@ -82,7 +82,13 @@ import type { ProjectDeletionCheck } from '@redux/features/project/project.types
 import ExpenseModal from '@pages/finance/ExpenseModal'
 import Seo from '@/shared/layouts-components/seo/seo'
 import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
-import { fetchPlannings, clearPlannings, activatePlanning, duplicatePlanning, deletePlanning } from '@redux/features/planning'
+import {
+  fetchPlannings,
+  clearPlannings,
+  activatePlanning,
+  duplicatePlanning,
+  deletePlanning,
+} from '@redux/features/planning'
 import type { PlanningSummaryDto } from '@redux/features/planning/planning.types'
 import { planningApi } from '@/services/api/planningApi'
 
@@ -103,28 +109,23 @@ const ProjectDetailsPage: React.FC = () => {
 
   const projectId = Number(id)
 
-  const { currentProject: project, isLoading } = useSelector(
-    (state: RootState) => state.projects
-  )
-  const { items: quotes, loading: quotesLoading } = useSelector(
-    (state: RootState) => state.quotes
-  )
+  const { currentProject: project, isLoading } = useSelector((state: RootState) => state.projects)
+  const { items: quotes, loading: quotesLoading } = useSelector((state: RootState) => state.quotes)
   const { items: invoices, loading: invoicesLoading } = useSelector(
     (state: RootState) => state.invoices
   )
-  const projectExpenses = useSelector(
-    (state: RootState): ExpenseSummaryDto[] =>
-      state.expenses.items.filter(e => e.projectId === projectId)
+  const projectExpenses = useSelector((state: RootState): ExpenseSummaryDto[] =>
+    state.expenses.items.filter(e => e.projectId === projectId)
   )
   const expensesLoading = useSelector((state: RootState): boolean => state.expenses.loading)
   const expenseMetrics = useSelector(
     (state: RootState): ExpenseMetricsDto | null => state.expenses.metrics
   )
-  const currentExpense = useSelector(
-    (state: RootState) => state.expenses.currentExpense
-  )
+  const currentExpense = useSelector((state: RootState) => state.expenses.currentExpense)
   const settings = useSelector((state: RootState) => state.settings.data)
-  const plannings = useSelector((state: RootState): PlanningSummaryDto[] => state.plannings.summaries)
+  const plannings = useSelector(
+    (state: RootState): PlanningSummaryDto[] => state.plannings.summaries
+  )
   const planningsLoading = useSelector((state: RootState): boolean => state.plannings.isLoading)
 
   const currency = settings?.tax?.currency || 'MAD'
@@ -155,20 +156,10 @@ const ProjectDetailsPage: React.FC = () => {
     }
   }, [projectId])
 
-  // Metrics derived from summary lists
   const metrics = useMemo(() => {
-    const totalQuoted = quotes.reduce(
-      (sum, q) => sum + parseFloat(q.totalTtc ?? '0'),
-      0
-    )
-    const totalInvoiced = invoices.reduce(
-      (sum, inv) => sum + parseFloat(inv.totalTtc ?? '0'),
-      0
-    )
-    const totalPaid = invoices.reduce(
-      (sum, inv) => sum + parseFloat(inv.paidAmount ?? '0'),
-      0
-    )
+    const totalQuoted = quotes.reduce((sum, q) => sum + parseFloat(q.totalTtc ?? '0'), 0)
+    const totalInvoiced = invoices.reduce((sum, inv) => sum + parseFloat(inv.totalTtc ?? '0'), 0)
+    const totalPaid = invoices.reduce((sum, inv) => sum + parseFloat(inv.paidAmount ?? '0'), 0)
     const balance = totalInvoiced - totalPaid
     const paidPercent =
       totalInvoiced > 0 ? Math.min(100, Math.round((totalPaid / totalInvoiced) * 100)) : 0
@@ -176,21 +167,28 @@ const ProjectDetailsPage: React.FC = () => {
     return { totalQuoted, totalInvoiced, totalPaid, balance, paidPercent, overdueInvoices }
   }, [quotes, invoices])
 
-  // Status summary helpers
   const quoteStatusCounts = useMemo(() => {
     const counts: Record<string, number> = {}
-    quotes.forEach(q => { counts[q.status] = (counts[q.status] ?? 0) + 1 })
+    quotes.forEach(q => {
+      counts[q.status] = (counts[q.status] ?? 0) + 1
+    })
     return counts
   }, [quotes])
 
   const invoiceStatusCounts = useMemo(() => {
     const counts: Record<string, number> = {}
-    invoices.forEach(inv => { counts[inv.status] = (counts[inv.status] ?? 0) + 1 })
+    invoices.forEach(inv => {
+      counts[inv.status] = (counts[inv.status] ?? 0) + 1
+    })
     return counts
   }, [invoices])
 
   const totalExpenses = useMemo(
-    () => projectExpenses.reduce((sum: number, e: ExpenseSummaryDto) => sum + parseFloat(e.amount ?? '0'), 0),
+    () =>
+      projectExpenses.reduce(
+        (sum: number, e: ExpenseSummaryDto) => sum + parseFloat(e.amount ?? '0'),
+        0
+      ),
     [projectExpenses]
   )
 
@@ -309,16 +307,12 @@ const ProjectDetailsPage: React.FC = () => {
 
   const availableTransitions = getAvailableTransitions(project.status)
 
-  // ─── Columns ──────────────────────────────────────────────────────────────
-
   const quoteColumns = [
     {
       title: 'Numéro',
       dataIndex: 'number',
       key: 'number',
-      render: (n: string, r: QuoteSummary) => (
-        <a onClick={() => navigate(`/devis/${r.id}`)}>{n}</a>
-      ),
+      render: (n: string, r: QuoteSummary) => <a onClick={() => navigate(`/devis/${r.id}`)}>{n}</a>,
     },
     {
       title: 'Objet',
@@ -459,7 +453,9 @@ const ProjectDetailsPage: React.FC = () => {
       dataIndex: 'amount',
       key: 'amount',
       align: 'right' as const,
-      render: (v: string) => <strong>{formatMoney(parseFloat(v ?? '0'), currency, currencySymbol)}</strong>,
+      render: (v: string) => (
+        <strong>{formatMoney(parseFloat(v ?? '0'), currency, currencySymbol)}</strong>
+      ),
     },
     {
       title: 'TVA',
@@ -487,7 +483,10 @@ const ProjectDetailsPage: React.FC = () => {
               size="small"
               icon={<CameraOutlined />}
               style={{ color: '#1677ff' }}
-              onClick={e => { e.stopPropagation(); void handleReceiptPreview(record.id) }}
+              onClick={e => {
+                e.stopPropagation()
+                void handleReceiptPreview(record.id)
+              }}
             />
           </Tooltip>
           <Tooltip title="Modifier">
@@ -496,12 +495,17 @@ const ProjectDetailsPage: React.FC = () => {
               size="small"
               icon={<EditOutlined />}
               style={{ color: '#fa8c16' }}
-              onClick={e => { e.stopPropagation(); handleExpenseEdit(record.id) }}
+              onClick={e => {
+                e.stopPropagation()
+                handleExpenseEdit(record.id)
+              }}
             />
           </Tooltip>
           <Popconfirm
             title="Supprimer cette dépense ?"
-            onConfirm={() => { void handleExpenseDelete(record.id) }}
+            onConfirm={() => {
+              void handleExpenseDelete(record.id)
+            }}
             okText="Oui"
             cancelText="Non"
           >
@@ -518,8 +522,6 @@ const ProjectDetailsPage: React.FC = () => {
     },
   ]
 
-  // ─── Tabs ─────────────────────────────────────────────────────────────────
-
   const tabs = [
     {
       key: 'quotes',
@@ -533,8 +535,12 @@ const ProjectDetailsPage: React.FC = () => {
           {quotes.length > 0 && (
             <Space wrap style={{ marginBottom: 12 }}>
               {Object.entries(quoteStatusCounts).map(([status, count]) => (
-                <Tag key={status} color={getQuoteStatusColor(status as Parameters<typeof getQuoteStatusColor>[0])}>
-                  {getQuoteStatusLabel(status as Parameters<typeof getQuoteStatusLabel>[0])} : {count}
+                <Tag
+                  key={status}
+                  color={getQuoteStatusColor(status as Parameters<typeof getQuoteStatusColor>[0])}
+                >
+                  {getQuoteStatusLabel(status as Parameters<typeof getQuoteStatusLabel>[0])} :{' '}
+                  {count}
                 </Tag>
               ))}
             </Space>
@@ -590,7 +596,7 @@ const ProjectDetailsPage: React.FC = () => {
       ),
       content: (
         <>
-          {/* Over-budget alert */}
+          {}
           {project.budget != null && project.budget > 0 && totalExpenses > project.budget && (
             <Alert
               type="error"
@@ -601,7 +607,7 @@ const ProjectDetailsPage: React.FC = () => {
             />
           )}
 
-          {/* Budget progress bar */}
+          {}
           {project.budget != null && project.budget > 0 && (
             <Card size="small" style={{ marginBottom: 12 }}>
               <div style={{ fontSize: 12, color: 'rgba(0,0,0,.45)', marginBottom: 6 }}>
@@ -632,7 +638,7 @@ const ProjectDetailsPage: React.FC = () => {
             </Card>
           )}
 
-          {/* Profitability strip */}
+          {}
           {(metrics.totalPaid > 0 || totalExpenses > 0) && (
             <Row gutter={[12, 12]} style={{ marginBottom: 12 }}>
               <Col xs={24} sm={8}>
@@ -674,7 +680,7 @@ const ProjectDetailsPage: React.FC = () => {
             </Row>
           )}
 
-          {/* Category breakdown */}
+          {}
           {expenseMetrics && Object.keys(expenseMetrics.byCategory).length > 0 && (
             <Space wrap style={{ marginBottom: 12 }}>
               {Object.entries(expenseMetrics.byCategory).map(([cat, total]) => (
@@ -686,7 +692,7 @@ const ProjectDetailsPage: React.FC = () => {
             </Space>
           )}
 
-          {/* Add button */}
+          {}
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
             <Button
               type="primary"
@@ -738,9 +744,15 @@ const ProjectDetailsPage: React.FC = () => {
               title={
                 <Space>
                   <Tag
-                    color={p.status === 'ACTIVE' ? 'green' : p.status === 'ARCHIVED' ? 'default' : 'blue'}
+                    color={
+                      p.status === 'ACTIVE' ? 'green' : p.status === 'ARCHIVED' ? 'default' : 'blue'
+                    }
                   >
-                    {p.status === 'ACTIVE' ? 'Actif' : p.status === 'ARCHIVED' ? 'Archivé' : 'Brouillon'}
+                    {p.status === 'ACTIVE'
+                      ? 'Actif'
+                      : p.status === 'ARCHIVED'
+                        ? 'Archivé'
+                        : 'Brouillon'}
                   </Tag>
                   {p.overdueTaskCount > 0 && (
                     <Tag color="red" icon={<ExclamationCircleOutlined />}>
@@ -762,10 +774,12 @@ const ProjectDetailsPage: React.FC = () => {
                         ghost
                         onClick={async () => {
                           try {
-                            await dispatch(activatePlanning({ projectId, planningId: p.id })).unwrap()
+                            await dispatch(
+                              activatePlanning({ projectId, planningId: p.id })
+                            ).unwrap()
                             void message.success('Planning activé')
                           } catch {
-                            void message.error('Erreur lors de l\'activation')
+                            void message.error("Erreur lors de l'activation")
                           }
                         }}
                       >
@@ -792,7 +806,9 @@ const ProjectDetailsPage: React.FC = () => {
                       size="small"
                       onClick={async () => {
                         try {
-                          await dispatch(duplicatePlanning({ projectId, planningId: p.id })).unwrap()
+                          await dispatch(
+                            duplicatePlanning({ projectId, planningId: p.id })
+                          ).unwrap()
                           void message.success('Planning dupliqué')
                         } catch {
                           void message.error('Erreur lors de la duplication')
@@ -833,10 +849,13 @@ const ProjectDetailsPage: React.FC = () => {
                   <Space direction="vertical" size={2}>
                     {p.startDate && (
                       <Typography.Text style={{ fontSize: 12 }}>
-                        <CalendarOutlined /> {formatDate(p.startDate)} → {p.endDate ? formatDate(p.endDate) : '?'}
+                        <CalendarOutlined /> {formatDate(p.startDate)} →{' '}
+                        {p.endDate ? formatDate(p.endDate) : '?'}
                       </Typography.Text>
                     )}
-                    <Typography.Text style={{ fontSize: 12 }}>{p.taskCount} tâche{p.taskCount > 1 ? 's' : ''}</Typography.Text>
+                    <Typography.Text style={{ fontSize: 12 }}>
+                      {p.taskCount} tâche{p.taskCount > 1 ? 's' : ''}
+                    </Typography.Text>
                   </Space>
                 </Col>
                 <Col span={16}>
@@ -866,14 +885,14 @@ const ProjectDetailsPage: React.FC = () => {
       />
 
       <div style={{ paddingBottom: 24 }}>
-        {/* Back */}
+        {}
         <Space style={{ marginBottom: 16 }}>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>
             Retour
           </Button>
         </Space>
 
-        {/* Overdue alert */}
+        {}
         {metrics.overdueInvoices.length > 0 && (
           <Alert
             type="warning"
@@ -889,7 +908,7 @@ const ProjectDetailsPage: React.FC = () => {
           />
         )}
 
-        {/* Header card */}
+        {}
         <Card
           style={{ marginBottom: 16 }}
           title={
@@ -963,7 +982,7 @@ const ProjectDetailsPage: React.FC = () => {
           </Descriptions>
         </Card>
 
-        {/* Metrics strip */}
+        {}
         <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
           <Col xs={24} sm={12} lg={5}>
             <Card size="small">
@@ -1034,7 +1053,7 @@ const ProjectDetailsPage: React.FC = () => {
           </Col>
         </Row>
 
-        {/* Quick actions */}
+        {}
         <Card size="small" style={{ marginBottom: 16 }}>
           <Space wrap>
             <Button
@@ -1059,7 +1078,7 @@ const ProjectDetailsPage: React.FC = () => {
           </Space>
         </Card>
 
-        {/* Tabs */}
+        {}
         <Card
           tabList={tabs.map(t => ({ key: t.key, tab: t.tab }))}
           activeTabKey={activeTab}
@@ -1069,7 +1088,7 @@ const ProjectDetailsPage: React.FC = () => {
         </Card>
       </div>
 
-      {/* Edit modal */}
+      {}
       <ProjectModal
         open={editModalOpen}
         onClose={() => setEditModalOpen(false)}
@@ -1080,10 +1099,13 @@ const ProjectDetailsPage: React.FC = () => {
         }}
       />
 
-      {/* Receipt preview modal */}
+      {}
       <Modal
         open={receiptPreviewOpen}
-        onCancel={() => { setReceiptPreviewOpen(false); dispatch(clearCurrentExpense()) }}
+        onCancel={() => {
+          setReceiptPreviewOpen(false)
+          dispatch(clearCurrentExpense())
+        }}
         footer={null}
         title="Justificatif de dépense"
         width={700}
@@ -1110,12 +1132,15 @@ const ProjectDetailsPage: React.FC = () => {
         )}
       </Modal>
 
-      {/* Expense modal */}
+      {}
       <ExpenseModal
         open={expenseModalOpen}
         editingId={editingExpenseId}
         defaultProjectId={editingExpenseId ? null : projectId}
-        onClose={() => { setExpenseModalOpen(false); setEditingExpenseId(null) }}
+        onClose={() => {
+          setExpenseModalOpen(false)
+          setEditingExpenseId(null)
+        }}
         onSaved={() => {
           setExpenseModalOpen(false)
           setEditingExpenseId(null)

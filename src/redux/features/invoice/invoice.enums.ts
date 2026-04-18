@@ -56,7 +56,7 @@ export const INVOICE_STATUS_CONFIG: Record<InvoiceStatusValue, StatusConfig> = {
   [InvoiceStatus.OVERDUE]: {
     label: 'En retard',
     color: 'error',
-    description: 'Date d\'échéance dépassée',
+    description: "Date d'échéance dépassée",
   },
   [InvoiceStatus.CANCELLED]: {
     label: 'Annulée',
@@ -100,9 +100,22 @@ export function getPaymentMethodLabel(method: PaymentMethodValue): string {
 
 export const ALLOWED_INVOICE_TRANSITIONS: Record<InvoiceStatusValue, InvoiceStatusValue[]> = {
   [InvoiceStatus.DRAFT]: [InvoiceStatus.SENT, InvoiceStatus.CANCELLED],
-  [InvoiceStatus.SENT]: [InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.CANCELLED],
-  [InvoiceStatus.PARTIALLY_PAID]: [InvoiceStatus.PAID, InvoiceStatus.OVERDUE, InvoiceStatus.CANCELLED],
-  [InvoiceStatus.OVERDUE]: [InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID, InvoiceStatus.CANCELLED],
+  [InvoiceStatus.SENT]: [
+    InvoiceStatus.PARTIALLY_PAID,
+    InvoiceStatus.PAID,
+    InvoiceStatus.OVERDUE,
+    InvoiceStatus.CANCELLED,
+  ],
+  [InvoiceStatus.PARTIALLY_PAID]: [
+    InvoiceStatus.PAID,
+    InvoiceStatus.OVERDUE,
+    InvoiceStatus.CANCELLED,
+  ],
+  [InvoiceStatus.OVERDUE]: [
+    InvoiceStatus.PARTIALLY_PAID,
+    InvoiceStatus.PAID,
+    InvoiceStatus.CANCELLED,
+  ],
   [InvoiceStatus.PAID]: [],
   [InvoiceStatus.CANCELLED]: [],
 }

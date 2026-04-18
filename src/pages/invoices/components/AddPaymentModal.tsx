@@ -1,48 +1,118 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Modal, Form, InputNumber, DatePicker, Select, Input, Upload, Button, message } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import type { UploadFile } from 'antd/es/upload'
 import dayjs from 'dayjs'
 import { useAppDispatch } from '@redux/store.tsx'
-import { addPayment, type AddPaymentRequest, type PaymentMethodValue } from '@redux/features/invoice'
+import {
+  addPayment,
+  updatePayment,
+  type AddPaymentRequest,
+  type InvoicePayment,
+  type PaymentMethodValue,
+  type UpdatePaymentRequest,
+} from '@redux/features/invoice'
+
+interface PaymentFormValues {
+  amount: number
+  paymentDate: dayjs.Dayjs
+  paymentMethod: PaymentMethodValue
+  reference?: string
+  notes?: string
+}
 
 interface Props {
   open: boolean
   invoiceId: number
   remainingAmount: number
+  maxAmount?: number
+  initialPayment?: InvoicePayment | null
   currencySymbol: string
   onClose: () => void
 }
 
-const AddPaymentModal: React.FC<Props> = ({ open, invoiceId, remainingAmount, currencySymbol, onClose }) => {
+const AddPaymentModal: React.FC<Props> = ({
+  open,
+  invoiceId,
+  remainingAmount,
+  maxAmount,
+  initialPayment,
+  currencySymbol,
+  onClose,
+}) => {
   const dispatch = useAppDispatch()
-  const [form] = Form.useForm()
+  const [form] = Form.useForm<PaymentFormValues>()
   const [saving, setSaving] = useState(false)
   const [fileList, setFileList] = useState<UploadFile[]>([])
+  const allowedMaxAmount = Math.max(0, Number(maxAmount ?? remainingAmount ?? 0))
+  const isEditMode = !!initialPayment
+
+  useEffect(() => {
+    if (!open) return
+    if (initialPayment) {
+      form.setFieldsValue({
+        amount: Number(initialPayment.amount),
+        paymentDate: dayjs(initialPayment.paymentDate),
+        paymentMethod: initialPayment.paymentMethod,
+        reference: initialPayment.reference ?? undefined,
+        notes: initialPayment.notes ?? undefined,
+      })
+      return
+    }
+    form.setFieldsValue({ paymentDate: dayjs(), paymentMethod: 'BANK_TRANSFER' })
+  }, [open, initialPayment, form])
 
   const handleOk = async () => {
     try {
       const values = await form.validateFields()
+
+      // Defensive guard in case value slips through browser/form edge-cases.
+      if (Number(values.amount) > allowedMaxAmount) {
+        message.error(
+          `Le montant ne peut pas depasser ${allowedMaxAmount.toFixed(2)} ${currencySymbol}`
+        )
+        return
+      }
+
       setSaving(true)
 
-      const data: AddPaymentRequest = {
+      const data: AddPaymentRequest | UpdatePaymentRequest = {
         amount: values.amount.toString(),
         paymentDate: values.paymentDate.format('YYYY-MM-DD'),
-        paymentMethod: values.paymentMethod as PaymentMethodValue,
-        reference: values.reference || undefined,
-        notes: values.notes || undefined,
+        paymentMethod: values.paymentMethod,
+        reference: values.reference ?? undefined,
+        notes: values.notes ?? undefined,
       }
 
       const receiptFile = fileList[0]?.originFileObj as File | undefined
 
-      await dispatch(addPayment({ id: invoiceId, data, receiptFile })).unwrap()
-      message.success('Paiement ajouté avec succès')
+      if (isEditMode && initialPayment) {
+        await dispatch(
+          updatePayment({
+            invoiceId,
+            paymentId: initialPayment.id,
+            data: data as UpdatePaymentRequest,
+            receiptFile,
+          })
+        ).unwrap()
+        message.success('Paiement modifie avec succes')
+      } else {
+        await dispatch(
+          addPayment({ id: invoiceId, data: data as AddPaymentRequest, receiptFile })
+        ).unwrap()
+        message.success('Paiement ajoute avec succes')
+      }
       form.resetFields()
       setFileList([])
       onClose()
-    } catch (err: any) {
-      if (err?.errorFields) return // form validation error
-      message.error(err?.message ?? 'Erreur lors de l\'ajout du paiement')
+    } catch (err: unknown) {
+      if (typeof err === 'object' && err !== null && 'errorFields' in err) return
+      const rawMessage =
+        typeof err === 'object' && err !== null && 'message' in err
+          ? (err as { message?: unknown }).message
+          : undefined
+      const errorMessage = typeof rawMessage === 'string' ? rawMessage : undefined
+      message.error(errorMessage ?? "Erreur lors de l'ajout du paiement")
     } finally {
       setSaving(false)
     }
@@ -56,7 +126,7 @@ const AddPaymentModal: React.FC<Props> = ({ open, invoiceId, remainingAmount, cu
 
   return (
     <Modal
-      title="Ajouter un paiement"
+      title={isEditMode ? 'Modifier le paiement' : 'Ajouter un paiement'}
       open={open}
       onOk={handleOk}
       onCancel={handleClose}
@@ -65,22 +135,42 @@ const AddPaymentModal: React.FC<Props> = ({ open, invoiceId, remainingAmount, cu
       confirmLoading={saving}
       width={480}
     >
-      <Form form={form} layout="vertical" initialValues={{ paymentDate: dayjs(), paymentMethod: 'BANK_TRANSFER' }}>
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={{ paymentDate: dayjs(), paymentMethod: 'BANK_TRANSFER' }}
+      >
         <Form.Item
           name="amount"
           label={`Montant (${currencySymbol})`}
           rules={[
             { required: true, message: 'Le montant est requis' },
-            { type: 'number', min: 0.01, message: 'Le montant doit être supérieur à 0' },
-            { type: 'number', max: remainingAmount, message: `Le montant ne peut pas dépasser ${remainingAmount.toFixed(2)} ${currencySymbol}` },
+            {
+              validator: (_, value: number | undefined) => {
+                if (value == null) {
+                  return Promise.reject(new Error('Le montant est requis'))
+                }
+                if (value < 0.01) {
+                  return Promise.reject(new Error('Le montant doit etre superieur a 0'))
+                }
+                if (value > allowedMaxAmount) {
+                  return Promise.reject(
+                    new Error(
+                      `Le montant ne peut pas depasser ${allowedMaxAmount.toFixed(2)} ${currencySymbol}`
+                    )
+                  )
+                }
+                return Promise.resolve()
+              },
+            },
           ]}
         >
           <InputNumber
             style={{ width: '100%' }}
             precision={2}
             min={0.01}
-            max={remainingAmount}
-            placeholder={`Max: ${remainingAmount.toFixed(2)} ${currencySymbol}`}
+            max={allowedMaxAmount}
+            placeholder={`Max: ${allowedMaxAmount.toFixed(2)} ${currencySymbol}`}
             suffix={currencySymbol}
           />
         </Form.Item>
@@ -124,7 +214,9 @@ const AddPaymentModal: React.FC<Props> = ({ open, invoiceId, remainingAmount, cu
             accept="image/*,application/pdf"
             maxCount={1}
           >
-            <Button icon={<UploadOutlined />}>Joindre un justificatif</Button>
+            <Button icon={<UploadOutlined />}>
+              {isEditMode ? 'Remplacer le justificatif' : 'Joindre un justificatif'}
+            </Button>
           </Upload>
         </Form.Item>
       </Form>

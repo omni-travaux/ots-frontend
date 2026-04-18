@@ -72,7 +72,7 @@ export const activatePlanning = createAsyncThunk<
   try {
     return await planningApi.activatePlanning(projectId, planningId)
   } catch (err) {
-    return rejectWithValue(err instanceof Error ? err.message : 'Erreur lors de l\'activation')
+    return rejectWithValue(err instanceof Error ? err.message : "Erreur lors de l'activation")
   }
 })
 

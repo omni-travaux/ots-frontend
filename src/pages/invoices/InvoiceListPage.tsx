@@ -13,6 +13,7 @@ import {
   Col,
   Statistic,
   Badge,
+  DatePicker,
 } from 'antd'
 import type { ResizeCallbackData } from 'react-resizable'
 import {
@@ -38,12 +39,13 @@ import {
   getInvoiceTypeLabel,
   getInvoiceTypeColor,
   setFilters,
+  clearFilters,
   type InvoiceSummary,
   type InvoiceFilters,
 } from '@redux/features/invoice'
 import { formatMoney } from './utils/formatters'
-
 const { Search } = Input
+const { RangePicker } = DatePicker
 
 const InvoiceListPage: React.FC = () => {
   const dispatch = useAppDispatch()
@@ -56,8 +58,8 @@ const InvoiceListPage: React.FC = () => {
   const currentPage = invoiceState.pagination?.page ?? 0
   const metrics = invoiceState.metrics
 
-  const currency = settings?.tax?.currency || 'MAD'
-  const currencySymbol = settings?.tax?.currencySymbol || 'DH'
+  const currency = settings?.tax?.currency ?? 'MAD'
+  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
 
   const [showFilters, setShowFilters] = useState(false)
   const [columnWidths, setColumnWidths] = useState<Record<string, number>>({
@@ -74,44 +76,63 @@ const InvoiceListPage: React.FC = () => {
   })
 
   useEffect(() => {
-    dispatch(fetchInvoices({ filters: invoiceState.filters, page: currentPage, limit: 20 }))
-    dispatch(fetchInvoiceMetrics())
+    void dispatch(fetchInvoices({ filters: invoiceState.filters, page: currentPage, limit: 20 }))
+    void dispatch(fetchInvoiceMetrics())
   }, [])
 
   const handleSearch = (value: string) => {
     const newFilters: InvoiceFilters = { ...invoiceState.filters, search: value || undefined }
     dispatch(setFilters(newFilters))
-    dispatch(fetchInvoices({ filters: newFilters, page: 0 }))
+    void dispatch(fetchInvoices({ filters: newFilters, page: 0 }))
   }
 
   const handleStatusFilter = (value: string | undefined) => {
-    const newFilters: InvoiceFilters = { ...invoiceState.filters, status: value as InvoiceFilters['status'] }
+    const newFilters: InvoiceFilters = {
+      ...invoiceState.filters,
+      status: value as InvoiceFilters['status'],
+    }
     dispatch(setFilters(newFilters))
-    dispatch(fetchInvoices({ filters: newFilters, page: 0 }))
+    void dispatch(fetchInvoices({ filters: newFilters, page: 0 }))
   }
 
   const handleTypeFilter = (value: string | undefined) => {
-    const newFilters: InvoiceFilters = { ...invoiceState.filters, invoiceType: value as InvoiceFilters['invoiceType'] }
-    dispatch(setFilters(newFilters))
-    dispatch(fetchInvoices({ filters: newFilters, page: 0 }))
-  }
-
-  const handleOverdueToggle = () => {
     const newFilters: InvoiceFilters = {
       ...invoiceState.filters,
-      overdueOnly: !invoiceState.filters.overdueOnly || undefined,
+      invoiceType: value as InvoiceFilters['invoiceType'],
     }
     dispatch(setFilters(newFilters))
-    dispatch(fetchInvoices({ filters: newFilters, page: 0 }))
+    void dispatch(fetchInvoices({ filters: newFilters, page: 0 }))
   }
 
+  const handleDateRangeFilter = (dates: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null) => {
+    const newFilters: InvoiceFilters = {
+      ...invoiceState.filters,
+      startDate: dates?.[0]?.format('YYYY-MM-DD') ?? undefined,
+      endDate: dates?.[1]?.format('YYYY-MM-DD') ?? undefined,
+    }
+    dispatch(setFilters(newFilters))
+    void dispatch(fetchInvoices({ filters: newFilters, page: 0 }))
+  }
+
+  const handleClearFilters = () => {
+    dispatch(clearFilters())
+    void dispatch(fetchInvoices({ filters: {}, page: 0 }))
+  }
+
+  const hasActiveFilters =
+    !!invoiceState.filters.search ||
+    !!invoiceState.filters.status ||
+    !!invoiceState.filters.invoiceType ||
+    !!invoiceState.filters.startDate ||
+    !!invoiceState.filters.overdueOnly
+
   const handleRefresh = () => {
-    dispatch(fetchInvoices({ filters: invoiceState.filters, page: currentPage }))
-    dispatch(fetchInvoiceMetrics())
+    void dispatch(fetchInvoices({ filters: invoiceState.filters, page: currentPage }))
+    void dispatch(fetchInvoiceMetrics())
   }
 
   const handlePageChange = (page: number) => {
-    dispatch(fetchInvoices({ filters: invoiceState.filters, page: page - 1, limit: 20 }))
+    void dispatch(fetchInvoices({ filters: invoiceState.filters, page: page - 1, limit: 20 }))
   }
 
   const handleResize =
@@ -216,7 +237,9 @@ const InvoiceListPage: React.FC = () => {
       width: columnWidths.paidAmount,
       align: 'right',
       render: (v: string) => (
-        <span style={{ color: '#52c41a' }}>{formatMoney(parseFloat(v), currency, currencySymbol)}</span>
+        <span style={{ color: '#52c41a' }}>
+          {formatMoney(parseFloat(v), currency, currencySymbol)}
+        </span>
       ),
     },
     {
@@ -232,7 +255,9 @@ const InvoiceListPage: React.FC = () => {
       render: (v: string, record: InvoiceSummary) => {
         const amount = parseFloat(v)
         return (
-          <span style={{ color: amount > 0 && record.status !== 'CANCELLED' ? '#faad14' : 'inherit' }}>
+          <span
+            style={{ color: amount > 0 && record.status !== 'CANCELLED' ? '#faad14' : 'inherit' }}
+          >
             {formatMoney(amount, currency, currencySymbol)}
           </span>
         )
@@ -250,9 +275,7 @@ const InvoiceListPage: React.FC = () => {
       render: (date: string | null, record: InvoiceSummary) => {
         if (!date) return '—'
         const isLate =
-          dayjs(date).isBefore(dayjs()) &&
-          record.status !== 'PAID' &&
-          record.status !== 'CANCELLED'
+          dayjs(date).isBefore(dayjs()) && record.status !== 'PAID' && record.status !== 'CANCELLED'
         return (
           <span style={{ color: isLate ? '#ff4d4f' : 'inherit' }}>
             {dayjs(date).format('DD/MM/YYYY')}
@@ -273,7 +296,7 @@ const InvoiceListPage: React.FC = () => {
             style={{ color: '#1677ff' }}
             onClick={e => {
               e.stopPropagation()
-              navigate(`/factures/${record.id}`)
+              void navigate(`/factures/${record.id}`)
             }}
           />
         </Tooltip>
@@ -354,60 +377,79 @@ const InvoiceListPage: React.FC = () => {
         }
       >
         {showFilters && (
-          <Row gutter={12} style={{ marginBottom: 16 }}>
-            <Col span={6}>
-              <Search
-                placeholder="Numéro, objet, client..."
-                allowClear
-                onSearch={handleSearch}
-                defaultValue={invoiceState.filters.search}
-              />
-            </Col>
-            <Col span={4}>
-              <Select
-                placeholder="Statut"
-                allowClear
-                style={{ width: '100%' }}
-                onChange={handleStatusFilter}
-                value={invoiceState.filters.status}
-                options={[
-                  { value: 'DRAFT', label: 'Brouillon' },
-                  { value: 'SENT', label: 'Envoyée' },
-                  { value: 'PARTIALLY_PAID', label: 'Partiellement payée' },
-                  { value: 'PAID', label: 'Payée' },
-                  { value: 'OVERDUE', label: 'En retard' },
-                  { value: 'CANCELLED', label: 'Annulée' },
-                ]}
-              />
-            </Col>
-            <Col span={4}>
-              <Select
-                placeholder="Type"
-                allowClear
-                style={{ width: '100%' }}
-                onChange={handleTypeFilter}
-                value={invoiceState.filters.invoiceType}
-                options={[
-                  { value: 'STANDARD', label: 'Facture' },
-                  { value: 'PARENT', label: 'Facture globale' },
-                  { value: 'PARTIAL', label: 'Acompte' },
-                ]}
-              />
-            </Col>
-            <Col span={4}>
-              <Button
-                icon={<WarningOutlined />}
-                danger={!!invoiceState.filters.overdueOnly}
-                type={invoiceState.filters.overdueOnly ? 'primary' : 'default'}
-                onClick={handleOverdueToggle}
-              >
-                En retard uniquement
-              </Button>
-            </Col>
-          </Row>
+          <div style={{ marginBottom: 16 }}>
+            <Row gutter={[12, 12]}>
+              <Col span={6}>
+                <Search
+                  placeholder="Numéro, objet, client..."
+                  allowClear
+                  onSearch={handleSearch}
+                  value={invoiceState.filters.search}
+                />
+              </Col>
+              <Col span={4}>
+                <Select
+                  placeholder="Statut"
+                  allowClear
+                  style={{ width: '100%' }}
+                  onChange={handleStatusFilter}
+                  value={invoiceState.filters.status}
+                  options={[
+                    { value: 'DRAFT', label: 'Brouillon' },
+                    { value: 'SENT', label: 'Envoyée' },
+                    { value: 'PARTIALLY_PAID', label: 'Partiellement payée' },
+                    { value: 'PAID', label: 'Payée' },
+                    { value: 'OVERDUE', label: 'En retard' },
+                    { value: 'CANCELLED', label: 'Annulée' },
+                  ]}
+                />
+              </Col>
+              <Col span={4}>
+                <Select
+                  placeholder="Type"
+                  allowClear
+                  style={{ width: '100%' }}
+                  onChange={handleTypeFilter}
+                  value={invoiceState.filters.invoiceType}
+                  options={[
+                    { value: 'STANDARD', label: 'Facture' },
+                    { value: 'PARENT', label: 'Facture globale' },
+                    { value: 'PARTIAL', label: 'Acompte' },
+                  ]}
+                />
+              </Col>
+              <Col>
+                <RangePicker
+                  format="DD/MM/YYYY"
+                  placeholder={['Date début', 'Date fin']}
+                  value={
+                    invoiceState.filters.startDate && invoiceState.filters.endDate
+                      ? [dayjs(invoiceState.filters.startDate), dayjs(invoiceState.filters.endDate)]
+                      : null
+                  }
+                  onChange={handleDateRangeFilter}
+                />
+              </Col>
+              {}
+              {}
+              {}
+              {}
+              {}
+              {}
+              {}
+              {}
+              {}
+              {}
+              {hasActiveFilters && (
+                <Col>
+                  <Button onClick={handleClearFilters}>Réinitialiser les filtres</Button>
+                </Col>
+              )}
+            </Row>
+          </div>
         )}
 
-        <Table<InvoiceSummary>
+        <Table
           rowKey="id"
           dataSource={invoiceList}
           columns={columns}
@@ -424,7 +466,7 @@ const InvoiceListPage: React.FC = () => {
             onChange: handlePageChange,
           }}
           onRow={record => ({
-            onClick: () => navigate(`/factures/${record.id}`),
+            onClick: () => void navigate(`/factures/${record.id}`),
             style: { cursor: 'pointer' },
           })}
         />

@@ -26,7 +26,12 @@ const Footer: React.FC<FooterProps> = () => {
           <div className="row mt-3">
             <div className="col-12 text-center">
               <small className="text-muted">
-                Built with <span className="bi bi-heart-fill text-danger" style={{ fontSize: '0.8rem' }}></span> for better business management
+                Built with{' '}
+                <span
+                  className="bi bi-heart-fill text-danger"
+                  style={{ fontSize: '0.8rem' }}
+                ></span>{' '}
+                for better business management
               </small>
             </div>
           </div>

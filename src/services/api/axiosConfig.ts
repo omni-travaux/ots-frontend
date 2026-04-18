@@ -46,7 +46,6 @@ axiosInstance.interceptors.response.use(
     return response
   },
   (error: unknown) => {
-    // 401 → clear token and redirect; return immediately so nothing else runs
     if (axios.isAxiosError(error) && error.response?.status === 401) {
       localStorage.removeItem('auth_token')
       window.location.href = '/login'
@@ -57,7 +56,6 @@ axiosInstance.interceptors.response.use(
       console.error('[API Error]', error)
     }
 
-    // All other errors get a human-readable French message
     return Promise.reject(new Error(humanizeError(error)))
   }
 )

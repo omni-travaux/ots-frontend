@@ -21,10 +21,23 @@ const initialState: UserState = {
 
 export const fetchUsers = createAsyncThunk(
   'users/fetchAll',
-  async (params: { page?: number; size?: number; search?: string; role?: string; isActive?: boolean } = {}) => {
+  async (
+    params: {
+      page?: number
+      size?: number
+      search?: string
+      role?: string
+      isActive?: boolean
+    } = {}
+  ) => {
     const res = await axiosInstance.get('/users', { params: { page: 0, size: 20, ...params } })
-    return res.data as { content: UserSummaryDto[]; totalElements: number; number: number; size: number }
-  },
+    return res.data as {
+      content: UserSummaryDto[]
+      totalElements: number
+      number: number
+      size: number
+    }
+  }
 )
 
 export const fetchUserById = createAsyncThunk('users/fetchById', async (id: number) => {
@@ -47,7 +60,7 @@ export const updateUser = createAsyncThunk(
   async ({ id, request }: { id: number; request: UpdateUserRequest }) => {
     const res = await axiosInstance.put(`/users/${id}`, request)
     return res.data as UserDto
-  },
+  }
 )
 
 export const setUserStatus = createAsyncThunk(
@@ -55,7 +68,7 @@ export const setUserStatus = createAsyncThunk(
   async ({ id, isActive }: { id: number; isActive: boolean }) => {
     const res = await axiosInstance.patch(`/users/${id}/status`, null, { params: { isActive } })
     return res.data as UserDto
-  },
+  }
 )
 
 export const assignUserRole = createAsyncThunk(
@@ -63,7 +76,7 @@ export const assignUserRole = createAsyncThunk(
   async ({ id, role }: { id: number; role: string }) => {
     const res = await axiosInstance.put(`/users/${id}/roles`, { role })
     return res.data as UserDto
-  },
+  }
 )
 
 export const resendUserInvite = createAsyncThunk('users/resendInvite', async (id: number) => {
@@ -83,7 +96,10 @@ const userSlice = createSlice({
   },
   extraReducers: builder => {
     builder
-      .addCase(fetchUsers.pending, state => { state.loading = true; state.error = null })
+      .addCase(fetchUsers.pending, state => {
+        state.loading = true
+        state.error = null
+      })
       .addCase(fetchUsers.fulfilled, (state, action) => {
         state.loading = false
         state.items = action.payload.content
@@ -98,8 +114,12 @@ const userSlice = createSlice({
         state.error = action.error.message ?? 'Error fetching users'
       })
 
-      .addCase(fetchUserById.fulfilled, (state, action) => { state.currentUser = action.payload })
-      .addCase(fetchMe.fulfilled, (state, action) => { state.me = action.payload })
+      .addCase(fetchUserById.fulfilled, (state, action) => {
+        state.currentUser = action.payload
+      })
+      .addCase(fetchMe.fulfilled, (state, action) => {
+        state.me = action.payload
+      })
 
       .addCase(createUser.fulfilled, (state, action) => {
         const summary: UserSummaryDto = {

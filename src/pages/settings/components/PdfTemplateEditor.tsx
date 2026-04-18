@@ -422,7 +422,7 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
     const newConfig = isFlatSettings(data)
       ? settingsToConfig(data)
       : isNestedConfig(data)
-        ? (data as PdfTemplateConfig)
+        ? data
         : null
     if (!newConfig) return
 
@@ -626,7 +626,8 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
         },
         items: [
           {
-            description: 'Décapage complet du sol dégradé et application d\'une résine époxy RAL 7005',
+            description:
+              "Décapage complet du sol dégradé et application d'une résine époxy RAL 7005",
             unit: 'm²',
             quantity: 60,
             unitPrice: 100.0,
@@ -640,14 +641,16 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
             discount: 0,
           },
           {
-            description: 'Réfection complète de la douche et du placard du local BT (sanitaire complet)',
+            description:
+              'Réfection complète de la douche et du placard du local BT (sanitaire complet)',
             unit: 'Forfait',
             quantity: 1,
             unitPrice: 12000.0,
             discount: 0,
           },
           {
-            description: 'Application de peinture acrylique blanche satinée RAL 9016 sur murs et plafonds',
+            description:
+              'Application de peinture acrylique blanche satinée RAL 9016 sur murs et plafonds',
             unit: 'm²',
             quantity: 80,
             unitPrice: 60.0,

@@ -49,10 +49,10 @@ const CompanySettingsForm: React.FC = () => {
 
   const { handleFetch, handleCreate, handleUpdate } = useSettingsActions()
   const { form, logoFile, logoPreviewUrl, handleLogoUpload } = useSettingsForm(settings)
-  
+
   // Check permission to edit settings
   const canEdit = usePermission('edit', 'settings')
-  
+
   // DEBUG: Log user roles
   const { roles, isAdmin } = useRoles()
   console.log('[SettingsForm] User roles:', roles, 'isAdmin:', isAdmin, 'canEdit:', canEdit)
@@ -63,7 +63,7 @@ const CompanySettingsForm: React.FC = () => {
 
   const handleSubmit = async (values: typeof settings) => {
     if (!canEdit) return // Extra safety check
-    
+
     if (values) {
       if (!logoFile && settings?.info?.logoUrl) {
         values.info = {
@@ -424,7 +424,7 @@ const CompanySettingsForm: React.FC = () => {
                                     src={logoPreviewUrl}
                                     alt="Logo"
                                     style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                                    onError={(e) => {
+                                    onError={e => {
                                       // Hide broken image and show upload prompt
                                       e.currentTarget.style.display = 'none'
                                       console.warn('Logo failed to load, file may not exist')

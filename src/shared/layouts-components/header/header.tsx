@@ -10,14 +10,7 @@ import {
 } from '../../../redux/features/notification'
 import type { RootState } from '../../../redux/store'
 import type { NotificationTypeValue } from '../../../redux/features/notification'
-import {
-  Dropdown,
-  DropdownMenu,
-  DropdownToggle,
-  Form,
-  Image,
-  Modal,
-} from 'react-bootstrap'
+import { Dropdown, DropdownMenu, DropdownToggle, Form, Image, Modal } from 'react-bootstrap'
 import { getState, setState } from '../services/switcherServices'
 import { Link, useNavigate } from 'react-router-dom'
 import logo1 from '../../../assets/images/brand-logos/desktop-logo.png'
@@ -39,7 +32,6 @@ import uae_flag from '../../../assets/images/flags/uae_flag.jpg'
 import germany_flag from '../../../assets/images/flags/germany_flag.jpg'
 import china_flag from '../../../assets/images/flags/china_flag.jpg'
 import SpkButton from '../../@spk-reusable-components/general-reusable/reusable-uielements/spk-buttons'
-import Switcher from '../switcher/switcher'
 import { useAuth } from '../../../services/auth'
 const NOTIFICATION_ICON: Record<NotificationTypeValue, string> = {
   INVOICE_OVERDUE: '⚠️',
@@ -89,7 +81,7 @@ const Header = () => {
       if (entityType === 'INVOICE' && entityId) navigate(`/factures/${entityId}`)
       else if (entityType === 'QUOTE' && entityId) navigate(`/devis/${entityId}`)
     },
-    [dispatch, navigate],
+    [dispatch, navigate]
   )
 
   const handleMarkAllRead = useCallback(() => {
@@ -243,14 +235,6 @@ const Header = () => {
         setState({ toggled: 'close' })
       }
     }
-  }
-
-  const [show, setShow] = useState(false)
-  const handleClose = () => {
-    setShow(false)
-  }
-  const handleShow = () => {
-    setShow(true)
   }
 
   const [isFullscreen, setIsFullscreen] = useState(false)
@@ -496,22 +480,34 @@ const Header = () => {
               <button
                 onClick={() => setSearchOpen(true)}
                 style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
-                  padding: '6px 14px', border: '1px solid var(--default-border)',
-                  borderRadius: 8, background: 'var(--custom-white)',
-                  cursor: 'pointer', color: 'var(--text-muted)', fontSize: 13,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '6px 14px',
+                  border: '1px solid var(--default-border)',
+                  borderRadius: 8,
+                  background: 'var(--custom-white)',
+                  cursor: 'pointer',
+                  color: 'var(--text-muted)',
+                  fontSize: 13,
                   minWidth: 200,
                 }}
               >
                 <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor">
-                  <path d="M229.66,218.34l-50.06-50.07a88.21,88.21,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.31-11.31ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/>
+                  <path d="M229.66,218.34l-50.06-50.07a88.21,88.21,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.31-11.31ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z" />
                 </svg>
                 <span style={{ flex: 1, textAlign: 'left' }}>Rechercher…</span>
-                <kbd style={{
-                  padding: '1px 5px', borderRadius: 4, fontSize: 11,
-                  border: '1px solid var(--default-border)',
-                  background: 'var(--default-body-bg-color)',
-                }}>⌘K</kbd>
+                <kbd
+                  style={{
+                    padding: '1px 5px',
+                    borderRadius: 4,
+                    fontSize: 11,
+                    border: '1px solid var(--default-border)',
+                    background: 'var(--default-body-bg-color)',
+                  }}
+                >
+                  ⌘K
+                </kbd>
               </button>
               <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
             </div>
@@ -803,32 +799,83 @@ const Header = () => {
             {/* <!-- End::header-element --> */}
 
             {/* ── Notifications ── */}
-            <Dropdown className="header-element" onToggle={open => { if (open) handleOpenNotifications() }}>
-              <DropdownToggle as="a" variant="" className="header-link dropdown-toggle" style={{ cursor: 'pointer', position: 'relative' }}>
-                <svg xmlns="http://www.w3.org/2000/svg" className={`header-link-icon${unreadCount > 0 ? ' animate-bell' : ''}`} viewBox="0 0 256 256">
-                  <path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.63-16h45.26A24,24,0,0,1,128,216Z" fill="currentColor" />
+            <Dropdown
+              className="header-element"
+              onToggle={open => {
+                if (open) handleOpenNotifications()
+              }}
+            >
+              <DropdownToggle
+                as="a"
+                variant=""
+                className="header-link dropdown-toggle"
+                style={{ cursor: 'pointer', position: 'relative' }}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className={`header-link-icon${unreadCount > 0 ? ' animate-bell' : ''}`}
+                  viewBox="0 0 256 256"
+                >
+                  <path
+                    d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.63-16h45.26A24,24,0,0,1,128,216Z"
+                    fill="currentColor"
+                  />
                 </svg>
                 {unreadCount > 0 && (
-                  <span className="badge bg-danger rounded-pill header-icon-badge" style={{ fontSize: 9, minWidth: 16, padding: '0.15rem 0.3rem' }}>
+                  <span
+                    className="badge bg-danger rounded-pill header-icon-badge"
+                    style={{ fontSize: 9, minWidth: 16, padding: '0.15rem 0.3rem' }}
+                  >
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </DropdownToggle>
-              <DropdownMenu align="end" className="main-header-dropdown" style={{ width: 360, maxHeight: 480, overflowY: 'auto', padding: 0 }}>
+              <DropdownMenu
+                align="end"
+                className="main-header-dropdown"
+                style={{ width: 360, maxHeight: 480, overflowY: 'auto', padding: 0 }}
+              >
                 {/* Header */}
-                <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--default-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontWeight: 700, fontSize: 15, color: 'var(--default-text-color)' }}>
-                    Notifications {unreadCount > 0 && <span className="badge bg-danger rounded-pill" style={{ fontSize: 11 }}>{unreadCount}</span>}
+                <div
+                  style={{
+                    padding: '12px 16px',
+                    borderBottom: '1px solid var(--default-border)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
+                >
+                  <span
+                    style={{ fontWeight: 700, fontSize: 15, color: 'var(--default-text-color)' }}
+                  >
+                    Notifications{' '}
+                    {unreadCount > 0 && (
+                      <span className="badge bg-danger rounded-pill" style={{ fontSize: 11 }}>
+                        {unreadCount}
+                      </span>
+                    )}
                   </span>
                   {unreadCount > 0 && (
-                    <button onClick={handleMarkAllRead} style={{ background: 'none', border: 'none', color: 'var(--primary-color)', cursor: 'pointer', fontSize: 12, padding: 0 }}>
+                    <button
+                      onClick={handleMarkAllRead}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--primary-color)',
+                        cursor: 'pointer',
+                        fontSize: 12,
+                        padding: 0,
+                      }}
+                    >
                       Tout marquer lu
                     </button>
                   )}
                 </div>
                 {/* List */}
                 {notifLoading ? (
-                  <div style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>Chargement…</div>
+                  <div style={{ textAlign: 'center', padding: 24, color: 'var(--text-muted)' }}>
+                    Chargement…
+                  </div>
                 ) : notifications.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: 32, color: 'var(--text-muted)' }}>
                     <div style={{ fontSize: 32 }}>🔔</div>
@@ -838,7 +885,9 @@ const Header = () => {
                   notifications.map(n => (
                     <div
                       key={n.id}
-                      onClick={() => handleNotificationClick(n.id, n.isRead, n.entityType, n.entityId)}
+                      onClick={() =>
+                        handleNotificationClick(n.id, n.isRead, n.entityType, n.entityId)
+                      }
                       style={{
                         padding: '12px 16px',
                         borderBottom: '1px solid var(--default-border)',
@@ -849,15 +898,51 @@ const Header = () => {
                         alignItems: 'flex-start',
                       }}
                     >
-                      <span style={{ fontSize: 20, lineHeight: 1 }}>{NOTIFICATION_ICON[n.type]}</span>
+                      <span style={{ fontSize: 20, lineHeight: 1 }}>
+                        {NOTIFICATION_ICON[n.type]}
+                      </span>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: n.isRead ? 400 : 600, fontSize: 13, color: 'var(--default-text-color)', marginBottom: 2 }}>{n.title}</div>
-                        <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>{n.message}</div>
-                        <div style={{ fontSize: 11, color: 'var(--text-muted)', opacity: 0.7, marginTop: 4 }}>
-                          {new Date(n.createdAt).toLocaleDateString('fr-MA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                        <div
+                          style={{
+                            fontWeight: n.isRead ? 400 : 600,
+                            fontSize: 13,
+                            color: 'var(--default-text-color)',
+                            marginBottom: 2,
+                          }}
+                        >
+                          {n.title}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+                          {n.message}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 11,
+                            color: 'var(--text-muted)',
+                            opacity: 0.7,
+                            marginTop: 4,
+                          }}
+                        >
+                          {new Date(n.createdAt).toLocaleDateString('fr-MA', {
+                            day: 'numeric',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
                         </div>
                       </div>
-                      {!n.isRead && <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--primary-color)', marginTop: 4, flexShrink: 0 }} />}
+                      {!n.isRead && (
+                        <div
+                          style={{
+                            width: 8,
+                            height: 8,
+                            borderRadius: '50%',
+                            background: 'var(--primary-color)',
+                            marginTop: 4,
+                            flexShrink: 0,
+                          }}
+                        />
+                      )}
                     </div>
                   ))
                 )}
@@ -986,14 +1071,19 @@ const Header = () => {
                       src={user.picture}
                       alt="Profile"
                       className="header-link-icon rounded-circle"
-                      onError={(e) => {
+                      onError={e => {
                         ;(e.target as HTMLImageElement).src = face12
                       }}
                     />
                   ) : user?.name ? (
                     <span className="avatar avatar-sm bg-primary-transparent avatar-rounded header-link-icon d-flex align-items-center justify-content-center">
                       <span className="avatar-initials fs-12">
-                        {user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                        {user.name
+                          .split(' ')
+                          .map(n => n[0])
+                          .join('')
+                          .toUpperCase()
+                          .slice(0, 2)}
                       </span>
                     </span>
                   ) : (
@@ -1026,13 +1116,18 @@ const Header = () => {
                             src={user.picture}
                             alt="Profile"
                             className="rounded-circle"
-                            onError={(e) => {
+                            onError={e => {
                               ;(e.target as HTMLImageElement).src = face12
                             }}
                           />
                         ) : user?.name ? (
                           <span className="avatar-initials bg-primary-transparent w-100 h-100 d-flex align-items-center justify-content-center">
-                            {user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                            {user.name
+                              .split(' ')
+                              .map(n => n[0])
+                              .join('')
+                              .toUpperCase()
+                              .slice(0, 2)}
                           </span>
                         ) : (
                           <Image src={face12} alt="" />
@@ -1073,51 +1168,6 @@ const Header = () => {
             {}
 
             {}
-
-            <li className="header-element">
-              {}
-
-              <Link
-                to="#!"
-                className="header-link switcher-icon"
-                data-bs-toggle="offcanvas"
-                data-bs-target="#switcher-canvas"
-                onClick={handleShow}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="header-link-icon"
-                  viewBox="0 0 256 256"
-                >
-                  <rect width="256" height="256" fill="none" />
-                  <path
-                    d="M207.86,123.18l16.78-21a99.14,99.14,0,0,0-10.07-24.29l-26.7-3a81,81,0,0,0-6.81-6.81l-3-26.71a99.43,99.43,0,0,0-24.3-10l-21,16.77a81.59,81.59,0,0,0-9.64,0l-21-16.78A99.14,99.14,0,0,0,77.91,41.43l-3,26.7a81,81,0,0,0-6.81,6.81l-26.71,3a99.43,99.43,0,0,0-10,24.3l16.77,21a81.59,81.59,0,0,0,0,9.64l-16.78,21a99.14,99.14,0,0,0,10.07,24.29l26.7,3a81,81,0,0,0,6.81,6.81l3,26.71a99.43,99.43,0,0,0,24.3,10l21-16.77a81.59,81.59,0,0,0,9.64,0l21,16.78a99.14,99.14,0,0,0,24.29-10.07l3-26.7a81,81,0,0,0,6.81-6.81l26.71-3a99.43,99.43,0,0,0,10-24.3l-16.77-21A81.59,81.59,0,0,0,207.86,123.18ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"
-                    opacity="0.2"
-                  />
-                  <circle
-                    cx="128"
-                    cy="128"
-                    r="40"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="16"
-                  />
-                  <path
-                    d="M41.43,178.09A99.14,99.14,0,0,1,31.36,153.8l16.78-21a81.59,81.59,0,0,1,0-9.64l-16.77-21a99.43,99.43,0,0,1,10.05-24.3l26.71-3a81,81,0,0,1,6.81-6.81l3-26.7A99.14,99.14,0,0,1,102.2,31.36l21,16.78a81.59,81.59,0,0,1,9.64,0l21-16.77a99.43,99.43,0,0,1,24.3,10.05l3,26.71a81,81,0,0,1,6.81,6.81l26.7,3a99.14,99.14,0,0,1,10.07,24.29l-16.78,21a81.59,81.59,0,0,1,0,9.64l16.77,21a99.43,99.43,0,0,1-10,24.3l-26.71,3a81,81,0,0,1-6.81,6.81l-3,26.7a99.14,99.14,0,0,1-24.29,10.07l-21-16.78a81.59,81.59,0,0,1-9.64,0l-21,16.77a99.43,99.43,0,0,1-24.3-10l-3-26.71a81,81,0,0,1-6.81-6.81Z"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="16"
-                  />
-                </svg>
-              </Link>
-              <Switcher show={show} handleClose={handleClose} />
-
-              {}
-            </li>
 
             {}
           </ul>

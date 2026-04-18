@@ -50,7 +50,12 @@ function parseSheet(data: (string | number | null | undefined)[][]): ParsedTaskR
   let headerRowIndex = -1
   for (let i = 0; i < Math.min(data.length, 15); i++) {
     const colA = String(data[i][0] ?? '').toUpperCase()
-    if (colA.includes('NOM') || colA.includes('NAME') || colA.includes('TÂCHE') || colA.includes('TACHE')) {
+    if (
+      colA.includes('NOM') ||
+      colA.includes('NAME') ||
+      colA.includes('TÂCHE') ||
+      colA.includes('TACHE')
+    ) {
       headerRowIndex = i
       break
     }
@@ -64,7 +69,8 @@ function parseSheet(data: (string | number | null | undefined)[][]): ParsedTaskR
     const name = String(row[0] ?? '').trim()
     if (!name) continue
     const colAUpper = name.toUpperCase()
-    if (colAUpper.includes('TOTAL') || colAUpper.includes('TVA') || colAUpper.includes('TTC')) continue
+    if (colAUpper.includes('TOTAL') || colAUpper.includes('TVA') || colAUpper.includes('TTC'))
+      continue
 
     const description = row[1] ? String(row[1]).trim() : undefined
     const startDate = parseDate(row[2])
@@ -78,7 +84,11 @@ function parseSheet(data: (string | number | null | undefined)[][]): ParsedTaskR
   return result
 }
 
-const TaskExcelImportModal: React.FC<TaskExcelImportModalProps> = ({ open, onCancel, onImport }) => {
+const TaskExcelImportModal: React.FC<TaskExcelImportModalProps> = ({
+  open,
+  onCancel,
+  onImport,
+}) => {
   const [parsed, setParsed] = useState<ParsedTaskRow[]>([])
   const [fileName, setFileName] = useState<string>('')
   const [warning, setWarning] = useState<string>('')
@@ -114,8 +124,18 @@ const TaskExcelImportModal: React.FC<TaskExcelImportModalProps> = ({ open, onCan
   const columns = [
     { title: 'Nom', dataIndex: 'name', key: 'name', ellipsis: true },
     { title: 'Description', dataIndex: 'description', key: 'description', ellipsis: true },
-    { title: 'Début', dataIndex: 'startDate', key: 'startDate', render: (v: string) => v ?? <Text type="secondary">—</Text> },
-    { title: 'Fin', dataIndex: 'endDate', key: 'endDate', render: (v: string) => v ?? <Text type="secondary">—</Text> },
+    {
+      title: 'Début',
+      dataIndex: 'startDate',
+      key: 'startDate',
+      render: (v: string) => v ?? <Text type="secondary">—</Text>,
+    },
+    {
+      title: 'Fin',
+      dataIndex: 'endDate',
+      key: 'endDate',
+      render: (v: string) => v ?? <Text type="secondary">—</Text>,
+    },
     { title: 'Responsable', dataIndex: 'responsible', key: 'responsible' },
     { title: 'Avanc.', dataIndex: 'progress', key: 'progress', render: (v: number) => `${v}%` },
   ]
@@ -124,14 +144,29 @@ const TaskExcelImportModal: React.FC<TaskExcelImportModalProps> = ({ open, onCan
     <Modal
       title="Importer des tâches depuis Excel"
       open={open}
-      onCancel={() => { setParsed([]); setFileName(''); setWarning(''); onCancel() }}
+      onCancel={() => {
+        setParsed([])
+        setFileName('')
+        setWarning('')
+        onCancel()
+      }}
       destroyOnHidden
       width={800}
       footer={
         <Space>
-          <Button onClick={() => { setParsed([]); setFileName(''); setWarning(''); onCancel() }}>Annuler</Button>
+          <Button
+            onClick={() => {
+              setParsed([])
+              setFileName('')
+              setWarning('')
+              onCancel()
+            }}
+          >
+            Annuler
+          </Button>
           <Button type="primary" disabled={parsed.length === 0} onClick={handleImport}>
-            Importer {parsed.length > 0 ? `(${parsed.length} tâche${parsed.length > 1 ? 's' : ''})` : ''}
+            Importer{' '}
+            {parsed.length > 0 ? `(${parsed.length} tâche${parsed.length > 1 ? 's' : ''})` : ''}
           </Button>
         </Space>
       }
@@ -153,7 +188,9 @@ const TaskExcelImportModal: React.FC<TaskExcelImportModalProps> = ({ open, onCan
           showUploadList={false}
           style={{ marginBottom: 12 }}
         >
-          <p className="ant-upload-drag-icon"><InboxOutlined /></p>
+          <p className="ant-upload-drag-icon">
+            <InboxOutlined />
+          </p>
           <p className="ant-upload-text">Cliquez ou glissez un fichier Excel ici</p>
           <p className="ant-upload-hint">.xlsx, .xls, .csv</p>
         </Dragger>

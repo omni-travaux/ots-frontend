@@ -186,7 +186,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
         typeof error === 'string'
           ? error
           : ((error as Error)?.message ?? 'Failed to save client information')
-      messageApi.error(description ?? 'Erreur lors de l\'enregistrement du client')
+      messageApi.error(description ?? "Erreur lors de l'enregistrement du client")
     }
   }
 

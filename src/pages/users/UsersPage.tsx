@@ -1,7 +1,25 @@
 import { useEffect, useState } from 'react'
-import { Table, Button, Tag, Switch, Tooltip, Input, Select, Space, Avatar, Popconfirm, message } from 'antd'
+import {
+  Table,
+  Button,
+  Tag,
+  Switch,
+  Tooltip,
+  Input,
+  Select,
+  Space,
+  Avatar,
+  Popconfirm,
+  message,
+} from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { UserAddOutlined, MailOutlined, SearchOutlined, ReloadOutlined, SyncOutlined } from '@ant-design/icons'
+import {
+  UserAddOutlined,
+  MailOutlined,
+  SearchOutlined,
+  ReloadOutlined,
+  SyncOutlined,
+} from '@ant-design/icons'
 import { useAppDispatch } from '@redux/store'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store'
@@ -36,10 +54,14 @@ export default function UsersPage() {
   const [syncing, setSyncing] = useState(false)
 
   const load = (p = page) => {
-    void dispatch(fetchUsers({ page: p, search: search || undefined, role: roleFilter, isActive: activeFilter }))
+    void dispatch(
+      fetchUsers({ page: p, search: search || undefined, role: roleFilter, isActive: activeFilter })
+    )
   }
 
-  useEffect(() => { load(0) }, [search, roleFilter, activeFilter])
+  useEffect(() => {
+    load(0)
+  }, [search, roleFilter, activeFilter])
 
   const handleToggleStatus = async (user: UserSummaryDto) => {
     await dispatch(setUserStatus({ id: user.id, isActive: !user.isActive })).unwrap()
@@ -49,9 +71,16 @@ export default function UsersPage() {
   const handleSync = async () => {
     setSyncing(true)
     try {
-      const res = await axiosInstance.post<{ created: number; updated: number; skipped: number; errors: number }>('/users/sync')
+      const res = await axiosInstance.post<{
+        created: number
+        updated: number
+        skipped: number
+        errors: number
+      }>('/users/sync')
       const { created, updated, skipped, errors } = res.data
-      message.success(`Sync terminé — ${created} créés, ${updated} mis à jour, ${skipped} inchangés${errors ? `, ${errors} erreurs` : ''}`)
+      message.success(
+        `Sync terminé — ${created} créés, ${updated} mis à jour, ${skipped} inchangés${errors ? `, ${errors} erreurs` : ''}`
+      )
       load(0)
     } catch {
       message.error('Erreur lors de la synchronisation Keycloak')
@@ -62,7 +91,7 @@ export default function UsersPage() {
 
   const handleResendInvite = async (id: number) => {
     await dispatch(resendUserInvite(id)).unwrap()
-    message.success('Email d\'invitation renvoyé')
+    message.success("Email d'invitation renvoyé")
   }
 
   const columns: ColumnsType<UserSummaryDto> = [
@@ -103,16 +132,20 @@ export default function UsersPage() {
     {
       title: 'Rôle',
       dataIndex: 'role',
-      render: (role: string | null) => role
-        ? <Tag color={ROLE_COLORS[role] ?? 'default'}>{ROLE_LABELS[role] ?? role}</Tag>
-        : <Tag>—</Tag>,
+      render: (role: string | null) =>
+        role ? (
+          <Tag color={ROLE_COLORS[role] ?? 'default'}>{ROLE_LABELS[role] ?? role}</Tag>
+        ) : (
+          <Tag>—</Tag>
+        ),
     },
     {
       title: 'Clients',
       key: 'clientRoles',
-      render: (_: unknown, u: UserSummaryDto) => u.clientRoles.length === 0
-        ? <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>—</span>
-        : (
+      render: (_: unknown, u: UserSummaryDto) =>
+        u.clientRoles.length === 0 ? (
+          <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>—</span>
+        ) : (
           <Space size={4} wrap>
             {u.clientRoles.map(cr => (
               <Tooltip key={cr.clientId} title={cr.clientId}>
@@ -175,7 +208,7 @@ export default function UsersPage() {
         </Space>
       </div>
 
-      {/* Filters */}
+      {}
       <div className="card custom-card mb-3">
         <div className="card-body py-2">
           <Space wrap>
@@ -226,19 +259,25 @@ export default function UsersPage() {
               current: (pagination?.page ?? 0) + 1,
               pageSize: pagination?.size ?? 20,
               total: pagination?.total ?? 0,
-              onChange: p => { setPage(p - 1); load(p - 1) },
+              onChange: p => {
+                setPage(p - 1)
+                load(p - 1)
+              },
               showSizeChanger: false,
             }}
           />
         </div>
       </div>
 
-      <CreateUserModal open={createOpen} onClose={() => { setCreateOpen(false); load(0) }} />
+      <CreateUserModal
+        open={createOpen}
+        onClose={() => {
+          setCreateOpen(false)
+          load(0)
+        }}
+      />
       {selectedUserId && (
-        <UserDetailDrawer
-          userId={selectedUserId}
-          onClose={() => setSelectedUserId(null)}
-        />
+        <UserDetailDrawer userId={selectedUserId} onClose={() => setSelectedUserId(null)} />
       )}
     </div>
   )

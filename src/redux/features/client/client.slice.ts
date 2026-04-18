@@ -24,18 +24,17 @@ export const createClient = createAsyncThunk<Client, ClientRequest, { rejectValu
   }
 )
 
-export const updateClient = createAsyncThunk<
-  Client,
-  UpdateClient,
-  { rejectValue: string }
->('clients/updateClient', async (payload, { rejectWithValue }) => {
-  try {
-    return await clientApi.updateClient(payload)
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unable to update client'
-    return rejectWithValue(message)
+export const updateClient = createAsyncThunk<Client, UpdateClient, { rejectValue: string }>(
+  'clients/updateClient',
+  async (payload, { rejectWithValue }) => {
+    try {
+      return await clientApi.updateClient(payload)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to update client'
+      return rejectWithValue(message)
+    }
   }
-})
+)
 
 export const fetchClients = createAsyncThunk<
   Client[],

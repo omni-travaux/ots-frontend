@@ -1,10 +1,7 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react'
+import React, { createContext, use, useEffect, useState, useCallback, useMemo } from 'react'
 import { authService, type UserProfile, type AuthState } from './oidcService'
 import { type Action, type Resource, getRequiredRoles } from './permissions'
 
-/**
- * Auth context type with all authentication methods
- */
 interface AuthContextType extends AuthState {
   login: (returnUrl?: string) => Promise<void>
   logout: () => Promise<void>
@@ -19,10 +16,6 @@ interface AuthProviderProps {
   children: React.ReactNode
 }
 
-/**
- * Authentication Provider Component
- * Wraps the application and provides authentication state and methods
- */
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [state, setState] = useState<AuthState>({
     isAuthenticated: false,
@@ -31,9 +24,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     error: null,
   })
 
-  /**
-   * Initialize authentication state on mount
-   */
   useEffect(() => {
     const initAuth = async () => {
       try {
@@ -58,9 +48,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     void initAuth()
   }, [])
 
-  /**
-   * Login - redirects to OIDC provider
-   */
   const login = useCallback(async (returnUrl?: string) => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }))
@@ -74,15 +61,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [])
 
-  /**
-   * Logout - clears session and redirects to OIDC provider
-   */
   const logout = useCallback(async () => {
     try {
       setState(prev => ({ ...prev, isLoading: true }))
       await authService.logout()
     } catch (error) {
-      // Still clear local state even if remote logout fails
       setState({
         isAuthenticated: false,
         isLoading: false,
@@ -92,9 +75,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [])
 
-  /**
-   * Refresh user data
-   */
   const refreshUser = useCallback(async () => {
     try {
       const user = await authService.getUser()
@@ -109,9 +89,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [])
 
-  /**
-   * Check if current user has a specific role
-   */
   const hasRole = useCallback(
     (role: string): boolean => {
       if (!state.user) return false
@@ -120,9 +97,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     [state.user]
   )
 
-  /**
-   * Check if current user has any of the specified roles
-   */
   const hasAnyRole = useCallback(
     (roles: string[]): boolean => {
       if (!state.user) return false
@@ -143,32 +117,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     [state, login, logout, hasRole, hasAnyRole, refreshUser]
   )
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return <AuthContext value={value}>{children}</AuthContext>
 }
 
-/**
- * Hook to access authentication context
- * @throws Error if used outside of AuthProvider
- */
 export const useAuth = (): AuthContextType => {
-  const context = useContext(AuthContext)
+  const context = use(AuthContext)
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider')
   }
   return context
 }
 
-/**
- * Hook to get current user profile
- */
 export const useUser = (): UserProfile | null => {
   const { user } = useAuth()
   return user
 }
 
-/**
- * Hook to check if user has required roles
- */
 export const useRoles = () => {
   const { hasRole, hasAnyRole, user } = useAuth()
   return {
@@ -182,19 +146,14 @@ export const useRoles = () => {
   }
 }
 
-// Re-export types and utilities from permissions module
 export type { Action, Resource } from './permissions'
 export { permissionMatrix, getRequiredRoles } from './permissions'
 
-/**
- * Hook to check if user can perform an action on a resource
- * Usage: const canEdit = usePermission('edit', 'settings')
- */
 export const usePermission = (action: Action, resource: Resource): boolean => {
   const { hasAnyRole, isAuthenticated } = useAuth()
-  
+
   if (!isAuthenticated) return false
-  
+
   const requiredRoles = getRequiredRoles(action, resource)
   return hasAnyRole(requiredRoles)
 }

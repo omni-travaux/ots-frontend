@@ -1,5 +1,16 @@
 import React, { useState } from 'react'
-import { Modal, Form, DatePicker, InputNumber, Input, Table, Checkbox, message, Typography, Space } from 'antd'
+import {
+  Modal,
+  Form,
+  DatePicker,
+  InputNumber,
+  Input,
+  Table,
+  Checkbox,
+  message,
+  Typography,
+  Space,
+} from 'antd'
 import { useAppDispatch } from '@redux/store.tsx'
 import { createPartialInvoice, type Invoice, type InvoiceLineDto } from '@redux/features/invoice'
 
@@ -25,7 +36,9 @@ const CreatePartialInvoiceModal: React.FC<Props> = ({
   const [saving, setSaving] = useState(false)
   const [selectedLineIds, setSelectedLineIds] = useState<number[]>([])
 
-  const billableLines = parentInvoice.lines.filter(l => l.lineType === 'PRODUCT' || l.lineType === 'SERVICE')
+  const billableLines = parentInvoice.lines.filter(
+    l => l.lineType === 'PRODUCT' || l.lineType === 'SERVICE'
+  )
 
   const selectedTotal = billableLines
     .filter(l => l.id && selectedLineIds.includes(l.id))
@@ -60,7 +73,7 @@ const CreatePartialInvoiceModal: React.FC<Props> = ({
       onCreated(result.id)
     } catch (err: any) {
       if (err?.errorFields) return
-      message.error(err?.message ?? 'Erreur lors de la création de l\'acompte')
+      message.error(err?.message ?? "Erreur lors de la création de l'acompte")
     } finally {
       setSaving(false)
     }
@@ -90,7 +103,13 @@ const CreatePartialInvoiceModal: React.FC<Props> = ({
         ) : null,
     },
     { title: 'Désignation', dataIndex: ['product', 'designation'], key: 'designation' },
-    { title: 'Qté', dataIndex: ['product', 'quantity'], key: 'qty', width: 70, align: 'right' as const },
+    {
+      title: 'Qté',
+      dataIndex: ['product', 'quantity'],
+      key: 'qty',
+      width: 70,
+      align: 'right' as const,
+    },
     { title: 'Unité', dataIndex: ['product', 'unitLabel'], key: 'unit', width: 60 },
     {
       title: `Montant HT (${currencySymbol})`,

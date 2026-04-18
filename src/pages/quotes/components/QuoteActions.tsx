@@ -14,7 +14,13 @@ import {
   SyncOutlined,
 } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
-import { generatePdf, regeneratePdf, updateQuoteStatus, duplicateQuote, deleteQuote } from '@redux/features/quote'
+import {
+  generatePdf,
+  regeneratePdf,
+  updateQuoteStatus,
+  duplicateQuote,
+  deleteQuote,
+} from '@redux/features/quote'
 import type { QuoteSummary } from '@redux/features/quote'
 import type { QuoteStatusValue } from '@redux/features/quote/quote.enums'
 import { type AppDispatch, useAppDispatch } from '@redux/store.tsx'
@@ -206,7 +212,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
     const actions: NonNullable<MenuProps['items']> = []
     const allowedTransitions = ALLOWED_STATUS_TRANSITIONS[quote.status] || []
 
-    allowedTransitions.forEach((targetStatus) => {
+    allowedTransitions.forEach(targetStatus => {
       let label = getStatusActionLabel(targetStatus)
       let onClick = () => openStatusModal(targetStatus)
 
@@ -348,7 +354,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
         key="send"
         type="default"
         icon={<SendOutlined />}
-        onClick={() => canSend ? handleQuickStatusChange('SENT', 'Devis envoyé au client') : null}
+        onClick={() => (canSend ? handleQuickStatusChange('SENT', 'Devis envoyé au client') : null)}
         loading={loading}
         disabled={!canSend}
         title={!canSend ? `Cannot send from ${quote.status} status` : 'Send to client'}
@@ -357,7 +363,10 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       </Button>
     )
 
-    if ((quote.status === 'SENT' || quote.status === 'PENDING') && allowedTransitions.includes('ACCEPTED')) {
+    if (
+      (quote.status === 'SENT' || quote.status === 'PENDING') &&
+      allowedTransitions.includes('ACCEPTED')
+    ) {
       buttons.push(
         <Button
           key="accept"
@@ -372,7 +381,10 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       )
     }
 
-    if ((quote.status === 'SENT' || quote.status === 'PENDING') && allowedTransitions.includes('REJECTED')) {
+    if (
+      (quote.status === 'SENT' || quote.status === 'PENDING') &&
+      allowedTransitions.includes('REJECTED')
+    ) {
       buttons.push(
         <Button
           key="reject"
@@ -386,7 +398,10 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       )
     }
 
-    if ((quote.status === 'REJECTED' || quote.status === 'EXPIRED' || quote.status === 'CANCELLED') && allowedTransitions.includes('DRAFT')) {
+    if (
+      (quote.status === 'REJECTED' || quote.status === 'EXPIRED' || quote.status === 'CANCELLED') &&
+      allowedTransitions.includes('DRAFT')
+    ) {
       buttons.push(
         <Button
           key="reactivate"
@@ -399,7 +414,10 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       )
     }
 
-    if (onEdit && (allowedTransitions.includes('DRAFT') || ['DRAFT', 'SENT', 'REJECTED'].includes(quote.status))) {
+    if (
+      onEdit &&
+      (allowedTransitions.includes('DRAFT') || ['DRAFT', 'SENT', 'REJECTED'].includes(quote.status))
+    ) {
       buttons.push(
         <Button key="edit" icon={<EditOutlined />} onClick={onEdit}>
           Modifier

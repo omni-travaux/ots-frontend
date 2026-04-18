@@ -54,8 +54,7 @@ const ProjectsPage: React.FC = () => {
     isLoading,
     pagination,
   } = useSelector((state: RootState) => state.projects)
-  const { handleFetchProjects, handleSearchProjects, handleUpdateStatus } =
-    useProjectActions()
+  const { handleFetchProjects, handleSearchProjects, handleUpdateStatus } = useProjectActions()
   const stats = useProjectStats(projects)
 
   const [modalOpen, setModalOpen] = useState(false)
@@ -115,7 +114,7 @@ const ProjectsPage: React.FC = () => {
       page: 0,
       size: 10,
       status: newFilters.status as ProjectStatus | undefined,
-      clientId: newFilters.clientId as number | undefined,
+      clientId: newFilters.clientId,
     })
   }
 

@@ -9,6 +9,7 @@ import type {
   UpdateInvoiceRequest,
   UpdateInvoiceStatusRequest,
   AddPaymentRequest,
+  UpdatePaymentRequest,
 } from './invoice.types'
 import invoiceApi from '@/services/api/invoiceApi'
 
@@ -102,7 +103,15 @@ export const updateInvoiceStatus = createAsyncThunk(
 
 export const addPayment = createAsyncThunk(
   'invoices/addPayment',
-  async ({ id, data, receiptFile }: { id: number; data: AddPaymentRequest; receiptFile?: File }) => {
+  async ({
+    id,
+    data,
+    receiptFile,
+  }: {
+    id: number
+    data: AddPaymentRequest
+    receiptFile?: File
+  }) => {
     return await invoiceApi.addPayment(id, data, receiptFile)
   }
 )
@@ -114,15 +123,35 @@ export const removePayment = createAsyncThunk(
   }
 )
 
+export const updatePayment = createAsyncThunk(
+  'invoices/updatePayment',
+  async ({
+    invoiceId,
+    paymentId,
+    data,
+    receiptFile,
+  }: {
+    invoiceId: number
+    paymentId: number
+    data: UpdatePaymentRequest
+    receiptFile?: File
+  }) => {
+    return await invoiceApi.updatePayment(invoiceId, paymentId, data, receiptFile)
+  }
+)
+
 export const generateInvoicePdf = createAsyncThunk('invoices/generatePDF', async (id: number) => {
   const url = await invoiceApi.generatePdf(id)
   return { id, url }
 })
 
-export const regenerateInvoicePdf = createAsyncThunk('invoices/regeneratePDF', async (id: number) => {
-  const url = await invoiceApi.regeneratePdf(id)
-  return { id, url }
-})
+export const regenerateInvoicePdf = createAsyncThunk(
+  'invoices/regeneratePDF',
+  async (id: number) => {
+    const url = await invoiceApi.regeneratePdf(id)
+    return { id, url }
+  }
+)
 
 export const deleteInvoice = createAsyncThunk('invoices/delete', async (id: number) => {
   await invoiceApi.deleteInvoice(id)
@@ -185,7 +214,9 @@ const invoiceSlice = createSlice({
     })
 
     // fetchInvoiceHistory
-    builder.addCase(fetchInvoiceHistory.pending, state => { state.loading = true })
+    builder.addCase(fetchInvoiceHistory.pending, state => {
+      state.loading = true
+    })
     builder.addCase(fetchInvoiceHistory.fulfilled, (state, action) => {
       state.loading = false
       state.invoiceHistory = action.payload
@@ -201,7 +232,10 @@ const invoiceSlice = createSlice({
     })
 
     // convertQuoteToInvoice / createPartialInvoice
-    builder.addCase(convertQuoteToInvoice.pending, state => { state.saving = true; state.error = null })
+    builder.addCase(convertQuoteToInvoice.pending, state => {
+      state.saving = true
+      state.error = null
+    })
     builder.addCase(convertQuoteToInvoice.fulfilled, (state, action) => {
       state.saving = false
       state.currentInvoice = action.payload
@@ -212,7 +246,10 @@ const invoiceSlice = createSlice({
       state.error = action.error.message ?? 'Erreur lors de la conversion'
     })
 
-    builder.addCase(createPartialInvoice.pending, state => { state.saving = true; state.error = null })
+    builder.addCase(createPartialInvoice.pending, state => {
+      state.saving = true
+      state.error = null
+    })
     builder.addCase(createPartialInvoice.fulfilled, (state, action) => {
       state.saving = false
       state.currentInvoice = action.payload
@@ -224,7 +261,10 @@ const invoiceSlice = createSlice({
     })
 
     // updateInvoice
-    builder.addCase(updateInvoice.pending, state => { state.saving = true; state.error = null })
+    builder.addCase(updateInvoice.pending, state => {
+      state.saving = true
+      state.error = null
+    })
     builder.addCase(updateInvoice.fulfilled, (state, action) => {
       state.saving = false
       state.currentInvoice = action.payload
@@ -236,7 +276,7 @@ const invoiceSlice = createSlice({
       state.error = action.error.message ?? 'Erreur lors de la mise à jour'
     })
 
-    // updateInvoiceStatus / addPayment / removePayment — all update currentInvoice + list
+    // updateInvoiceStatus / addPayment / updatePayment / removePayment — all update currentInvoice + list
     const updateCurrentAndList = (state: InvoiceState, invoice: Invoice) => {
       if (state.currentInvoice?.id === invoice.id) state.currentInvoice = invoice
       const idx = state.items.findIndex(i => i.id === invoice.id)
@@ -246,16 +286,22 @@ const invoiceSlice = createSlice({
     builder.addCase(updateInvoiceStatus.fulfilled, (state, action) => {
       updateCurrentAndList(state, action.payload)
     })
-    builder.addCase(addPayment.pending, state => { state.saving = true; state.error = null })
+    builder.addCase(addPayment.pending, state => {
+      state.saving = true
+      state.error = null
+    })
     builder.addCase(addPayment.fulfilled, (state, action) => {
       state.saving = false
       updateCurrentAndList(state, action.payload)
     })
     builder.addCase(addPayment.rejected, (state, action) => {
       state.saving = false
-      state.error = action.error.message ?? 'Erreur lors de l\'ajout du paiement'
+      state.error = action.error.message ?? "Erreur lors de l'ajout du paiement"
     })
     builder.addCase(removePayment.fulfilled, (state, action) => {
+      updateCurrentAndList(state, action.payload)
+    })
+    builder.addCase(updatePayment.fulfilled, (state, action) => {
       updateCurrentAndList(state, action.payload)
     })
 
@@ -279,12 +325,7 @@ const invoiceSlice = createSlice({
   },
 })
 
-export const {
-  setFilters,
-  clearFilters,
-  clearCurrentInvoice,
-  clearInvoiceHistory,
-  clearError,
-} = invoiceSlice.actions
+export const { setFilters, clearFilters, clearCurrentInvoice, clearInvoiceHistory, clearError } =
+  invoiceSlice.actions
 
 export const invoiceReducer = invoiceSlice.reducer

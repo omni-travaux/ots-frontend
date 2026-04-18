@@ -1,8 +1,26 @@
 import React, { useState } from 'react'
-import { Modal, Form, Radio, DatePicker, InputNumber, Input, Table, Checkbox, message, Typography, Space, Divider, Alert } from 'antd'
+import {
+  Modal,
+  Form,
+  Radio,
+  DatePicker,
+  InputNumber,
+  Input,
+  Table,
+  Checkbox,
+  message,
+  Typography,
+  Space,
+  Divider,
+  Alert,
+} from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { useAppDispatch } from '@redux/store.tsx'
-import { convertQuoteToInvoice, type ConvertQuoteToInvoiceRequest, type InvoiceTypeValue } from '@redux/features/invoice'
+import {
+  convertQuoteToInvoice,
+  type ConvertQuoteToInvoiceRequest,
+  type InvoiceTypeValue,
+} from '@redux/features/invoice'
 import type { Quote, QuoteLineDto } from '@redux/features/quote/quote.types'
 
 const { Text } = Typography
@@ -22,7 +40,9 @@ const ConvertToInvoiceModal: React.FC<Props> = ({ open, quote, currencySymbol, o
   const [invoiceType, setInvoiceType] = useState<InvoiceTypeValue>('STANDARD')
   const [selectedLineIds, setSelectedLineIds] = useState<number[]>([])
 
-  const billableLines = quote.lines.filter(l => l.lineType === 'PRODUCT' || l.lineType === 'SERVICE')
+  const billableLines = quote.lines.filter(
+    l => l.lineType === 'PRODUCT' || l.lineType === 'SERVICE'
+  )
   const isPartialMode = invoiceType === 'PARTIAL'
 
   const linesToUse = isPartialMode
@@ -90,7 +110,13 @@ const ConvertToInvoiceModal: React.FC<Props> = ({ open, quote, currencySymbol, o
         ) : null,
     },
     { title: 'Désignation', dataIndex: ['product', 'designation'], key: 'designation' },
-    { title: 'Qté', dataIndex: ['product', 'quantity'], key: 'qty', width: 70, align: 'right' as const },
+    {
+      title: 'Qté',
+      dataIndex: ['product', 'quantity'],
+      key: 'qty',
+      width: 70,
+      align: 'right' as const,
+    },
     { title: 'Unité', dataIndex: ['product', 'unitLabel'], key: 'unit', width: 60 },
     {
       title: `Montant HT (${currencySymbol})`,
@@ -126,7 +152,8 @@ const ConvertToInvoiceModal: React.FC<Props> = ({ open, quote, currencySymbol, o
                 <strong>Facture globale avec acomptes</strong>
                 <br />
                 <Text type="secondary">
-                  Crée une facture de référence depuis laquelle vous pourrez générer des acomptes progressifs
+                  Crée une facture de référence depuis laquelle vous pourrez générer des acomptes
+                  progressifs
                 </Text>
               </Radio>
               <Radio value="PARTIAL">
@@ -177,7 +204,10 @@ const ConvertToInvoiceModal: React.FC<Props> = ({ open, quote, currencySymbol, o
           <InputNumber style={{ width: '100%' }} min={0} placeholder="Ex: 30" />
         </Form.Item>
 
-        <Form.Item name="dueDate" label="Date d'échéance (optionnel — calculée automatiquement si délai renseigné)">
+        <Form.Item
+          name="dueDate"
+          label="Date d'échéance (optionnel — calculée automatiquement si délai renseigné)"
+        >
           <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
         </Form.Item>
 
@@ -194,7 +224,9 @@ const ConvertToInvoiceModal: React.FC<Props> = ({ open, quote, currencySymbol, o
           <Text type="secondary">Devis :</Text>
           <Text strong>{quote.number}</Text>
           <Text type="secondary">Total TTC :</Text>
-          <Text strong>{parseFloat(quote.totals.totalTtc).toFixed(2)} {currencySymbol}</Text>
+          <Text strong>
+            {parseFloat(quote.totals.totalTtc).toFixed(2)} {currencySymbol}
+          </Text>
         </Space>
       </Form>
     </Modal>

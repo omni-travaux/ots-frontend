@@ -24,10 +24,23 @@ export default function CreateUserModal({ open, onClose }: Props) {
     <Modal
       title="Nouvel utilisateur"
       open={open}
-      onCancel={() => { form.resetFields(); onClose() }}
+      onCancel={() => {
+        form.resetFields()
+        onClose()
+      }}
       footer={[
-        <Button key="cancel" onClick={() => { form.resetFields(); onClose() }}>Annuler</Button>,
-        <Button key="submit" type="primary" onClick={handleSubmit}>Créer et envoyer l'invitation</Button>,
+        <Button
+          key="cancel"
+          onClick={() => {
+            form.resetFields()
+            onClose()
+          }}
+        >
+          Annuler
+        </Button>,
+        <Button key="submit" type="primary" onClick={handleSubmit}>
+          Créer et envoyer l'invitation
+        </Button>,
       ]}
       destroyOnHidden
       width={560}
@@ -35,7 +48,11 @@ export default function CreateUserModal({ open, onClose }: Props) {
       <Form form={form} layout="vertical" initialValues={{ role: 'USER' }}>
         <Row gutter={12}>
           <Col span={12}>
-            <Form.Item name="firstName" label="Prénom" rules={[{ required: true, message: 'Requis' }]}>
+            <Form.Item
+              name="firstName"
+              label="Prénom"
+              rules={[{ required: true, message: 'Requis' }]}
+            >
               <Input />
             </Form.Item>
           </Col>
@@ -46,7 +63,11 @@ export default function CreateUserModal({ open, onClose }: Props) {
           </Col>
         </Row>
 
-        <Form.Item name="username" label="Identifiant" rules={[{ required: true, message: 'Requis' }]}>
+        <Form.Item
+          name="username"
+          label="Identifiant"
+          rules={[{ required: true, message: 'Requis' }]}
+        >
           <Input placeholder="ex: ahmed.benali" />
         </Form.Item>
 

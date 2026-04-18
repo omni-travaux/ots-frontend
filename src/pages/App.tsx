@@ -66,17 +66,33 @@ function App() {
         <Initialload value={{ pageloading, setpageloading }}>
           <div style={{ display: lateLoad ? 'block' : 'none' }}>
             {!isOnline && (
-              <div style={{
-                position: 'fixed', top: 0, left: 0, right: 0, zIndex: 9999,
-                background: '#ff4d4f', color: '#fff',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                gap: 8, padding: '8px 16px', fontSize: 13, fontWeight: 500,
-              }}>
+              <div
+                style={{
+                  position: 'fixed',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  zIndex: 9999,
+                  background: '#ff4d4f',
+                  color: '#fff',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  padding: '8px 16px',
+                  fontSize: 13,
+                  fontWeight: 500,
+                }}
+              >
                 <WifiOutlined style={{ fontSize: 16 }} />
                 Pas de connexion internet — certaines fonctionnalités sont indisponibles
               </div>
             )}
-            <div ref={progressRef} className="progress-top-bar" style={{ top: isOnline ? 0 : 36 }}></div>
+            <div
+              ref={progressRef}
+              className="progress-top-bar"
+              style={{ top: isOnline ? 0 : 36 }}
+            ></div>
             <Switcher />
             <div className="page">
               <Header />

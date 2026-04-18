@@ -115,10 +115,7 @@ const GanttChart: React.FC<GanttChartProps> = ({ phases, viewMode = 'Week' }) =>
   }
 
   return (
-    <div
-      ref={containerRef}
-      style={{ overflowX: 'auto', overflowY: 'hidden', minHeight: 200 }}
-    />
+    <div ref={containerRef} style={{ overflowX: 'auto', overflowY: 'hidden', minHeight: 200 }} />
   )
 }
 

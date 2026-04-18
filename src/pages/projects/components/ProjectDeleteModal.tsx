@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import { Alert, Button, Checkbox, Modal, Space, Spin, Typography } from 'antd'
-import {
-  ExclamationCircleOutlined,
-  StopOutlined,
-  WarningOutlined,
-} from '@ant-design/icons'
+import { ExclamationCircleOutlined, StopOutlined, WarningOutlined } from '@ant-design/icons'
 import type { ProjectDeletionCheck } from '@/redux/features/project/project.types'
 
 const { Text } = Typography
@@ -55,9 +51,7 @@ export function ProjectDeleteModal({
             message="Suppression impossible"
             description={`Ce projet a ${check.paidInvoices} facture(s) payée(s) pour un total de ${check.paidInvoicesTotal.toLocaleString('fr-MA')} MAD. Les factures payées sont des documents comptables et ne peuvent pas être supprimées.`}
           />
-          <Text type="secondary">
-            Pour archiver ce projet, changez son statut en "Annulé".
-          </Text>
+          <Text type="secondary">Pour archiver ce projet, changez son statut en "Annulé".</Text>
         </Space>
       )
     }
@@ -92,10 +86,7 @@ export function ProjectDeleteModal({
               Montant total des factures : {check.totalInvoicesAmount.toLocaleString('fr-MA')} MAD
             </Text>
           )}
-          <Checkbox
-            checked={acknowledged}
-            onChange={e => setAcknowledged(e.target.checked)}
-          >
+          <Checkbox checked={acknowledged} onChange={e => setAcknowledged(e.target.checked)}>
             Je comprends que toutes ces données seront définitivement supprimées
           </Checkbox>
         </Space>
@@ -105,8 +96,8 @@ export function ProjectDeleteModal({
     // SAFE
     return (
       <Text>
-        Êtes-vous sûr de vouloir supprimer le projet <strong>"{projectName}"</strong> ?
-        Cette action est irréversible.
+        Êtes-vous sûr de vouloir supprimer le projet <strong>"{projectName}"</strong> ? Cette action
+        est irréversible.
       </Text>
     )
   }
@@ -114,9 +105,7 @@ export function ProjectDeleteModal({
   const footer = () => {
     if (loading || !check) return null
     if (check.tier === 'BLOCKED') {
-      return (
-        <Button onClick={handleClose}>Fermer</Button>
-      )
+      return <Button onClick={handleClose}>Fermer</Button>
     }
     return (
       <Space>
@@ -135,9 +124,13 @@ export function ProjectDeleteModal({
   }
 
   const icon =
-    check?.tier === 'BLOCKED'
-      ? <StopOutlined style={{ color: '#ff4d4f' }} />
-      : <ExclamationCircleOutlined style={{ color: check?.tier === 'WARN' ? '#faad14' : '#ff4d4f' }} />
+    check?.tier === 'BLOCKED' ? (
+      <StopOutlined style={{ color: '#ff4d4f' }} />
+    ) : (
+      <ExclamationCircleOutlined
+        style={{ color: check?.tier === 'WARN' ? '#faad14' : '#ff4d4f' }}
+      />
+    )
 
   return (
     <Modal

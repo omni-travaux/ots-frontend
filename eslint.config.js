@@ -2,6 +2,7 @@ import js from '@eslint/js'
 import globals from 'globals'
 import reactX from 'eslint-plugin-react-x'
 import reactDom from 'eslint-plugin-react-dom'
+import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
@@ -28,11 +29,13 @@ export default tseslint.config(
         plugins: {
             'react-x': reactX,
             'react-dom': reactDom,
+            'react-hooks': reactHooks,
             'react-refresh': reactRefresh,
         },
         rules: {
             ...reactX.configs.recommended.rules,
             ...reactDom.configs.recommended.rules,
+            ...reactHooks.configs.recommended.rules,
             'react-refresh/only-export-components': [
                 'warn',
                 { allowConstantExport: true },
@@ -48,9 +51,24 @@ export default tseslint.config(
                 { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
             ],
             '@typescript-eslint/no-misused-promises': [
-                'error',
+                'warn',
                 { checksVoidReturn: { attributes: false } },
             ],
+
+            // Error-to-warning softening for incremental cleanup of legacy files.
+            '@typescript-eslint/no-floating-promises': 'warn',
+            '@typescript-eslint/prefer-nullish-coalescing': 'warn',
+            '@typescript-eslint/no-explicit-any': 'warn',
+            '@typescript-eslint/no-unsafe-member-access': 'warn',
+            '@typescript-eslint/no-unsafe-call': 'warn',
+            '@typescript-eslint/no-unsafe-return': 'warn',
+            '@typescript-eslint/no-unsafe-argument': 'warn',
+            '@typescript-eslint/prefer-optional-chain': 'warn',
+            '@typescript-eslint/no-unnecessary-type-assertion': 'warn',
+            '@typescript-eslint/no-unused-expressions': 'warn',
+            '@typescript-eslint/dot-notation': 'warn',
+            '@typescript-eslint/no-empty-function': 'warn',
+            'no-empty': 'warn',
 
             // Relaxations to reduce noise and allow gradual typing improvements:
             // '@typescript-eslint/no-explicit-any': 'off',

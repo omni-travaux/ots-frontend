@@ -1,4 +1,8 @@
-export function formatMoney(amount: number | string | null | undefined, currency = 'MAD', currencySymbol = 'DH'): string {
+export function formatMoney(
+  amount: number | string | null | undefined,
+  currency = 'MAD',
+  currencySymbol = 'DH'
+): string {
   const n = Number(amount) || 0
   if (!currency || currency === 'MAD') {
     return `${n.toFixed(2)} ${currencySymbol}`
@@ -12,7 +16,10 @@ export function formatMoney(amount: number | string | null | undefined, currency
   }).format(n)
 }
 
-export function formatMoneySimple(amount: number | string | null | undefined, currencySymbol = 'DH'): string {
+export function formatMoneySimple(
+  amount: number | string | null | undefined,
+  currencySymbol = 'DH'
+): string {
   const n = Number(amount) || 0
   return `${n.toFixed(2)} ${currencySymbol}`
 }

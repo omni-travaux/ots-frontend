@@ -1,14 +1,32 @@
 import { useEffect, useState } from 'react'
-import { Drawer, Descriptions, Tag, Button, Select, message, Spin, Avatar, Divider, Space } from 'antd'
+import {
+  Drawer,
+  Descriptions,
+  Tag,
+  Button,
+  Select,
+  message,
+  Spin,
+  Avatar,
+  Divider,
+  Space,
+} from 'antd'
 import { MailOutlined } from '@ant-design/icons'
 import { useAppDispatch } from '@redux/store'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store'
-import { fetchUserById, assignUserRole, resendUserInvite, clearCurrentUser } from '@redux/features/user'
+import {
+  fetchUserById,
+  assignUserRole,
+  resendUserInvite,
+  clearCurrentUser,
+} from '@redux/features/user'
 
 const ROLE_COLORS: Record<string, string> = { ADMIN: 'red', MANAGER: 'blue', USER: 'green' }
 const ROLE_LABELS: Record<string, string> = {
-  ADMIN: 'Administrateur', MANAGER: 'Manager', USER: 'Utilisateur',
+  ADMIN: 'Administrateur',
+  MANAGER: 'Manager',
+  USER: 'Utilisateur',
 }
 
 interface Props {
@@ -24,7 +42,9 @@ export default function UserDetailDrawer({ userId, onClose }: Props) {
   useEffect(() => {
     setLoading(true)
     void dispatch(fetchUserById(userId)).finally(() => setLoading(false))
-    return () => { dispatch(clearCurrentUser()) }
+    return () => {
+      dispatch(clearCurrentUser())
+    }
   }, [userId])
 
   const handleRoleChange = async (role: string) => {
@@ -34,7 +54,7 @@ export default function UserDetailDrawer({ userId, onClose }: Props) {
 
   const handleResend = async () => {
     await dispatch(resendUserInvite(userId)).unwrap()
-    message.success('Email d\'invitation renvoyé')
+    message.success("Email d'invitation renvoyé")
   }
 
   return (
@@ -50,15 +70,13 @@ export default function UserDetailDrawer({ userId, onClose }: Props) {
       }
     >
       {loading || !user ? (
-        <div className="d-flex justify-content-center p-4"><Spin /></div>
+        <div className="d-flex justify-content-center p-4">
+          <Spin />
+        </div>
       ) : (
         <>
           <div className="text-center mb-4">
-            <Avatar
-              src={user.avatarUrl}
-              size={80}
-              style={{ background: '#722ED1', fontSize: 28 }}
-            >
+            <Avatar src={user.avatarUrl} size={80} style={{ background: '#722ED1', fontSize: 28 }}>
               {user.fullName.slice(0, 2).toUpperCase()}
             </Avatar>
             <div style={{ fontWeight: 700, fontSize: 18, marginTop: 8 }}>{user.fullName}</div>
@@ -81,20 +99,27 @@ export default function UserDetailDrawer({ userId, onClose }: Props) {
 
           <div style={{ fontWeight: 600, marginBottom: 10 }}>Rôles par client</div>
           {user.clientRoles.length === 0 ? (
-            <div style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 12 }}>Aucun rôle assigné</div>
+            <div style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 12 }}>
+              Aucun rôle assigné
+            </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
               {user.clientRoles.map(cr => (
                 <div
                   key={cr.clientId}
                   style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    padding: '6px 12px', borderRadius: 8,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '6px 12px',
+                    borderRadius: 8,
                     border: '1px solid var(--default-border)',
                     background: 'var(--default-body-bg-color)',
                   }}
                 >
-                  <span style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                  <span
+                    style={{ fontSize: 13, color: 'var(--text-muted)', fontFamily: 'monospace' }}
+                  >
                     {cr.clientId}
                   </span>
                   <Tag color={ROLE_COLORS[cr.role] ?? 'default'} style={{ margin: 0 }}>

@@ -10,6 +10,7 @@ import type {
   UpdateInvoiceRequest,
   UpdateInvoiceStatusRequest,
   AddPaymentRequest,
+  UpdatePaymentRequest,
 } from '../../redux/features/invoice/invoice.types'
 
 const invoiceApi = {
@@ -22,6 +23,8 @@ const invoiceApi = {
     if (filters?.overdueOnly) params.append('overdueOnly', 'true')
     if (filters?.search) params.append('search', filters.search)
     if (filters?.quoteId) params.append('quoteId', filters.quoteId.toString())
+    if (filters?.startDate) params.append('startDate', filters.startDate)
+    if (filters?.endDate) params.append('endDate', filters.endDate)
 
     const response = await apiClient.get<{
       content: InvoiceSummary[]
@@ -75,6 +78,23 @@ const invoiceApi = {
 
   removePayment: async (invoiceId: number, paymentId: number) => {
     const response = await apiClient.delete<Invoice>(`/invoices/${invoiceId}/payments/${paymentId}`)
+    return response.data
+  },
+
+  updatePayment: async (
+    invoiceId: number,
+    paymentId: number,
+    data: UpdatePaymentRequest,
+    receiptFile?: File
+  ) => {
+    const formData = new FormData()
+    formData.append('payment', new Blob([JSON.stringify(data)], { type: 'application/json' }))
+    if (receiptFile) {
+      formData.append('receipt', receiptFile)
+    }
+    const response = await apiClient.put<Invoice>(`/invoices/${invoiceId}/payments/${paymentId}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
     return response.data
   },
 

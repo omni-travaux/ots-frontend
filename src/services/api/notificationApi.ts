@@ -1,5 +1,9 @@
 import axiosInstance from './axiosConfig'
-import type { NotificationDto, NotificationCountDto, PaginatedNotifications } from '@redux/features/notification/notification.types'
+import type {
+  NotificationDto,
+  NotificationCountDto,
+  PaginatedNotifications,
+} from '@redux/features/notification/notification.types'
 
 const BASE = '/notifications'
 

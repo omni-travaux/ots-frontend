@@ -10,4 +10,11 @@ export {
   resendUserInvite,
   clearCurrentUser,
 } from './user.slice'
-export type { UserDto, UserSummaryDto, ClientRoleDto, CreateUserRequest, UpdateUserRequest, UserState } from './user.types'
+export type {
+  UserDto,
+  UserSummaryDto,
+  ClientRoleDto,
+  CreateUserRequest,
+  UpdateUserRequest,
+  UserState,
+} from './user.types'

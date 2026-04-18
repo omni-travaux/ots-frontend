@@ -699,11 +699,7 @@ export const Applicationicon = (
 )
 
 export const Chaticon = (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    className="side-menu__icon"
-    viewBox="0 0 256 256"
-  >
+  <svg xmlns="http://www.w3.org/2000/svg" className="side-menu__icon" viewBox="0 0 256 256">
     <rect width="256" height="256" fill="none"></rect>
     <circle cx="128" cy="128" r="12"></circle>
     <circle cx="84" cy="128" r="12"></circle>

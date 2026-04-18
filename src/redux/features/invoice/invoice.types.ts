@@ -153,6 +153,14 @@ export interface AddPaymentRequest {
   notes?: string | null
 }
 
+export interface UpdatePaymentRequest {
+  amount: string
+  paymentDate: string
+  paymentMethod: PaymentMethodValue
+  reference?: string | null
+  notes?: string | null
+}
+
 // ─── State types ──────────────────────────────────────────────────────────────
 
 export interface InvoiceFilters {

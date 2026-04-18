@@ -52,14 +52,15 @@ function parseSheet(data: (string | number | null | undefined)[][]): ParsedRow[]
 
     // Skip totals/summary rows
     const colAStr = String(colA ?? '').toUpperCase()
-    if (colAStr.includes('TOTAL') || colAStr.includes('TVA') || colAStr.includes('TTC') || colAStr.includes('ARRÊT')) continue
+    if (
+      colAStr.includes('TOTAL') ||
+      colAStr.includes('TVA') ||
+      colAStr.includes('TTC') ||
+      colAStr.includes('ARRÊT')
+    )
+      continue
 
-    const isSection =
-      colA &&
-      typeof colA === 'string' &&
-      isNaN(Number(colA)) &&
-      !colB &&
-      !colD
+    const isSection = colA && typeof colA === 'string' && isNaN(Number(colA)) && !colB && !colD
 
     if (isSection) {
       result.push({
@@ -109,14 +110,14 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         const rows = XLSX.utils.sheet_to_json<(string | number | null)[]>(ws, {
           header: 1,
           defval: null,
-        }) as (string | number | null)[][]
+        })
         const parsed = parseSheet(rows)
         if (parsed.length === 0) {
           setError('Aucune ligne détectée. Vérifiez le format du fichier.')
         }
         setParsedRows(parsed)
       } catch {
-        setError('Impossible de lire le fichier. Vérifiez qu\'il s\'agit d\'un fichier Excel valide.')
+        setError("Impossible de lire le fichier. Vérifiez qu'il s'agit d'un fichier Excel valide.")
       }
     }
     reader.readAsArrayBuffer(file)
@@ -137,9 +138,7 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
         discountAmount: null,
       },
       lineTotal:
-        row.lineType === 'SECTION'
-          ? '0'
-          : ((row.quantity ?? 1) * (row.unitPrice ?? 0)).toFixed(2),
+        row.lineType === 'SECTION' ? '0' : ((row.quantity ?? 1) * (row.unitPrice ?? 0)).toFixed(2),
       metadata: null,
     }))
     onImport(newLines)
@@ -160,11 +159,7 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
       dataIndex: 'lineType',
       width: 90,
       render: (t: string) =>
-        t === 'SECTION' ? (
-          <Tag color="orange">Section</Tag>
-        ) : (
-          <Tag color="blue">Produit</Tag>
-        ),
+        t === 'SECTION' ? <Tag color="orange">Section</Tag> : <Tag color="blue">Produit</Tag>,
     },
     {
       title: 'Désignation',
@@ -268,7 +263,8 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
             pagination={false}
             scroll={{ y: 350 }}
             onRow={row => ({
-              style: row.lineType === 'SECTION' ? { background: '#f0f5ff', fontWeight: 600 } : undefined,
+              style:
+                row.lineType === 'SECTION' ? { background: '#f0f5ff', fontWeight: 600 } : undefined,
             })}
           />
         </>
