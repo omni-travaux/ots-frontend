@@ -10,7 +10,7 @@ import {
   ThemePrimaryColor,
   LocalStorageBackup,
 } from '../../data/switcherdata/switcherdata'
-import { Initialload, type InitialLoadContextType } from '@/contextapi'
+import { Initialload } from '@/contextapi'
 
 interface LandingswitcherProps {
   show?: () => void
@@ -28,13 +28,13 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
       subscription.unsubscribe()
     }
   }, [])
-  const theme: InitialLoadContextType = use(Initialload)!
+  const theme = use(Initialload)
 
   useEffect(() => {
-    if (!theme.pageloading) {
+    if (theme && !theme.pageloading) {
       LocalStorageBackup(theme.setpageloading)
     }
-  }, [])
+  }, [theme])
   return (
     <Fragment>
       {}
@@ -75,7 +75,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                     name="theme-style"
                     id="switcher-light-theme"
                     checked={variable.dataThemeMode === 'light'}
-                    onChange={_e => {
+                    onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                       console.log(_e)
                     }}
                     onClick={() => {
@@ -95,7 +95,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                     name="theme-style"
                     id="switcher-dark-theme"
                     checked={variable.dataThemeMode === 'dark'}
-                    onChange={_e => {
+                    onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                       console.log(_e)
                     }}
                     onClick={() => {
@@ -120,7 +120,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                     name="direction"
                     id="switcher-ltr"
                     checked={variable.dir === 'ltr'}
-                    onChange={_e => {
+                    onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                       console.log(_e)
                     }}
                     onClick={() => {
@@ -140,7 +140,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                     name="direction"
                     id="switcher-rtl"
                     checked={variable.dir === 'rtl'}
-                    onChange={_e => {
+                    onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                       console.log(_e)
                     }}
                     onClick={() => {
@@ -161,7 +161,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                   name="theme-primary"
                   id="switcher-primary"
                   checked={variable.colorPrimaryRgb === ' 42 ,16, 164'}
-                  onChange={_e => {
+                  onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                     console.log(_e)
                   }}
                   onClick={() => {
@@ -176,7 +176,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                   name="theme-primary"
                   id="switcher-primary1"
                   checked={variable.colorPrimaryRgb === '125 ,0, 189'}
-                  onChange={_e => {
+                  onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                     console.log(_e)
                   }}
                   onClick={() => {
@@ -191,7 +191,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                   name="theme-primary"
                   id="switcher-primary2"
                   checked={variable.colorPrimaryRgb === '4, 118, 141'}
-                  onChange={_e => {
+                  onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                     console.log(_e)
                   }}
                   onClick={() => {
@@ -206,7 +206,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                   name="theme-primary"
                   id="switcher-primary3"
                   checked={variable.colorPrimaryRgb === '138, 0, 32'}
-                  onChange={_e => {
+                  onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                     console.log(_e)
                   }}
                   onClick={() => {
@@ -221,7 +221,7 @@ const Landingswitcher: React.FC<LandingswitcherProps> = ({ show, handleClose }) 
                   name="theme-primary"
                   id="switcher-primary4"
                   checked={variable.colorPrimaryRgb === '9 ,124, 103'}
-                  onChange={_e => {
+                  onChange={(_e: React.ChangeEvent<HTMLInputElement>) => {
                     console.log(_e)
                   }}
                   onClick={() => {

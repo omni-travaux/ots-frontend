@@ -5,7 +5,6 @@ export type SortKey = 'recent' | 'name' | 'company'
 
 export interface ClientFilters {
   search?: string
-  source?: string
   hasCompany?: boolean
 }
 
@@ -50,7 +49,7 @@ export function useClientFilters(clients: Client[], initialFilters: ClientFilter
 
     // Then, filter
     const query = filters.search?.trim().toLowerCase()
-    if (!query && !filters.source && filters.hasCompany === undefined) {
+    if (!query && filters.hasCompany === undefined) {
       return sorted
     }
 

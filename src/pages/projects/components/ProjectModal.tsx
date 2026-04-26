@@ -13,6 +13,8 @@ import {
   Card,
   Tag,
   Divider,
+  Typography,
+  theme,
 } from 'antd'
 import {
   ProjectOutlined,
@@ -36,6 +38,7 @@ import dayjs from 'dayjs'
 
 const { TextArea } = Input
 const { RangePicker } = DatePicker
+const { Text } = Typography
 
 interface ProjectModalProps {
   open: boolean
@@ -54,9 +57,11 @@ interface ProjectFormValues {
 }
 
 const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject, onSuccess }) => {
+  const { token } = theme.useToken()
   const [form] = Form.useForm<ProjectFormValues>()
   const { handleCreate, handleUpdate } = useProjectActions()
   const { isSaving } = useSelector((state: RootState) => state.projects)
+  const iconMuted = token.colorTextQuaternary ?? token.colorTextTertiary
 
   const isEditMode = !!editProject
   const isClientChangeable = !isEditMode || editProject?.status === ProjectStatus.DRAFT
@@ -114,23 +119,25 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
         <Space>
           <div
             style={{
-              background: isEditMode ? '#e6f7ff' : '#f6ffed',
+              background: isEditMode ? token.colorPrimaryBg : token.colorSuccessBg,
               padding: 8,
-              borderRadius: 8,
+              borderRadius: token.borderRadiusLG,
               display: 'flex',
             }}
           >
-            <ProjectOutlined style={{ color: isEditMode ? '#1890ff' : '#52c41a', fontSize: 18 }} />
+            <ProjectOutlined
+              style={{ color: isEditMode ? token.colorPrimary : token.colorSuccess, fontSize: 18 }}
+            />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontWeight: 600, fontSize: 16 }}>
+            <Text strong style={{ fontSize: 16 }}>
               {isEditMode ? editProject?.name : 'Nouveau Projet'}
-            </span>
-            <span style={{ fontSize: 12, color: '#8c8c8c', fontWeight: 'normal' }}>
+            </Text>
+            <Text type="secondary" style={{ fontSize: 12 }}>
               {isEditMode && editProject
                 ? `#${editProject.id}...`
-                : 'Remplissez les détails ci-dessous'}
-            </span>
+                : 'Client d’abord, puis nom et détails du projet'}
+            </Text>
           </div>
         </Space>
       }
@@ -164,12 +171,51 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
           type="inner"
           title={
             <Space>
-              <FileTextOutlined style={{ color: '#1890ff' }} />
+              <FileTextOutlined style={{ color: token.colorPrimary }} />
               <span>Détails Généraux</span>
             </Space>
           }
-          style={{ background: '#fafafa', marginBottom: 24 }}
+          style={{ background: token.colorFillAlter, marginBottom: 24 }}
         >
+          <Row gutter={16}>
+            <Col span={isEditMode ? 12 : 24}>
+              <Form.Item
+                name="clientId"
+                label="Client"
+                rules={[{ required: true, message: 'Veuillez sélectionner un client' }]}
+                tooltip={
+                  !isClientChangeable
+                    ? 'Le client ne peut être modifié que lorsque le projet est en statut Brouillon'
+                    : undefined
+                }
+              >
+                <ClientSearchSelect
+                  key={editProject?.id ?? 'create'}
+                  size="large"
+                  disabled={!isClientChangeable}
+                  initialClient={editProject?.client ?? null}
+                  autoFocus={!isEditMode}
+                />
+              </Form.Item>
+            </Col>
+
+            {isEditMode && (
+              <Col span={12}>
+                <Form.Item name="status" label="État actuel">
+                  <Select
+                    options={PROJECT_STATUS_OPTIONS}
+                    size="large"
+                    suffixIcon={<TagOutlined style={{ color: iconMuted }} />}
+                  />
+                </Form.Item>
+              </Col>
+            )}
+          </Row>
+
+          <Divider plain style={{ margin: '16px 0' }}>
+            Projet
+          </Divider>
+
           <Form.Item
             name="name"
             label="Nom du projet"
@@ -180,9 +226,8 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
           >
             <Input
               size="large"
-              placeholder="Ex: Refonte Site E-commerce"
-              prefix={<ProjectOutlined style={{ color: '#bfbfbf' }} />}
-              autoFocus
+              placeholder="Ex. : Rénovation complète — Immeuble Atlas"
+              prefix={<ProjectOutlined style={{ color: iconMuted }} />}
               maxLength={200}
               showCount
             />
@@ -197,56 +242,16 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
               showCount
             />
           </Form.Item>
-
-          <Divider plain style={{ margin: '16px 0' }}>
-            Client & Statut
-          </Divider>
-
-          <Row gutter={16}>
-            <Col span={isEditMode ? 12 : 24}>
-              <Form.Item
-                name="clientId"
-                label="Client associé"
-                rules={[{ required: true, message: 'Veuillez sélectionner un client' }]}
-                tooltip={
-                  !isClientChangeable
-                    ? 'Le client ne peut être modifié que lorsque le projet est en statut Brouillon'
-                    : undefined
-                }
-              >
-                <ClientSearchSelect
-                  key={editProject?.id ?? 'create'}
-                  size="large"
-                  disabled={!isClientChangeable}
-                  initialClient={editProject?.client ?? null}
-                />
-              </Form.Item>
-            </Col>
-
-            {isEditMode && (
-              <Col span={12}>
-                <Form.Item name="status" label="État actuel">
-                  <Select
-                    options={PROJECT_STATUS_OPTIONS}
-                    size="large"
-                    suffixIcon={<TagOutlined style={{ color: '#bfbfbf' }} />}
-                  />
-                </Form.Item>
-              </Col>
-            )}
-          </Row>
         </Card>
-
-        {}
         <Card
           type="inner"
           title={
             <Space>
-              <DollarCircleOutlined style={{ color: '#faad14' }} />
+              <DollarCircleOutlined style={{ color: token.colorWarning }} />
               <span>Budget & Planning</span>
             </Space>
           }
-          style={{ background: '#fafafa' }}
+          style={{ background: token.colorFillAlter }}
         >
           <Form.Item
             label="Budget Prévisionnel (MAD)"
@@ -258,7 +263,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
               size="large"
               min={0}
               precision={2}
-              prefix={<DollarCircleOutlined style={{ color: '#bfbfbf' }} />}
+              prefix={<DollarCircleOutlined style={{ color: iconMuted }} />}
               addonAfter="MAD"
               formatter={value => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               placeholder="Ex: 150,000.00"
@@ -275,7 +280,7 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ open, onClose, editProject,
               size="large"
               format="DD/MM/YYYY"
               placeholder={['Date de début', 'Date de fin']}
-              suffixIcon={<CalendarOutlined style={{ color: '#bfbfbf' }} />}
+              suffixIcon={<CalendarOutlined style={{ color: iconMuted }} />}
             />
           </Form.Item>
         </Card>

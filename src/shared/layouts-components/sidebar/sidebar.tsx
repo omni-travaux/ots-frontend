@@ -4,20 +4,27 @@ import Menuloop from './menuloop'
 import SimpleBar from 'simplebar-react'
 import { data$, getState, setState } from '../services/switcherServices'
 import { Link, useLocation } from 'react-router-dom'
-import logo1 from '../../../assets/images/brand-logos/desktop-logo.png'
-import logo2 from '../../../assets/images/brand-logos/toggle-dark.png'
-import logo3 from '../../../assets/images/brand-logos/desktop-dark.png'
-import logo4 from '../../../assets/images/brand-logos/toggle-logo.png'
-import background13 from '../../../assets/images/media/backgrounds/13.png'
-import media80 from '../../../assets/images/media/media-80.png'
-import face10 from '../../../assets/images/faces/10.jpg'
+import { getErpLogoUrl } from '../../../constants/erpBrand'
 import { Image } from 'react-bootstrap'
 import SpkTooltips from '../../@spk-reusable-components/general-reusable/reusable-uielements/spk-tooltips'
-import Switcher from '../switcher/switcher'
+import { useThemeSwitcher } from '../theme/ThemeSwitcherContext'
+import { useAuth } from '../../../services/auth'
+
+const erpLogoUrl = getErpLogoUrl()
 
 const Sidebar = () => {
+  const { openThemeSwitcher } = useThemeSwitcher()
+  const { logout } = useAuth()
+
+  const handleDoubleMenuLogout = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    try {
+      await logout()
+    } catch (error) {
+      console.error('Logout failed:', error)
+    }
+  }
   const [variable, setVariable] = useState(getState())
-  const [showSwitcher, setShowSwitcher] = useState(false)
   const local_varaiable = variable
 
   useEffect(() => {
@@ -719,10 +726,10 @@ const Sidebar = () => {
 
         <div className="main-sidebar-header">
           <Link to={`${import.meta.env.BASE_URL}dashboard/`} className="header-logo">
-            <Image src={logo1} alt="logo" className="desktop-logo" />
-            <Image src={logo2} alt="logo" className="toggle-dark" />
-            <Image src={logo3} alt="logo" className="desktop-dark" />
-            <Image src={logo4} alt="logo" className="toggle-logo" />
+            <Image src={erpLogoUrl} alt="Omni Travaux & Solution" className="desktop-logo" />
+            <Image src={erpLogoUrl} alt="" className="toggle-dark" aria-hidden />
+            <Image src={erpLogoUrl} alt="" className="desktop-dark" aria-hidden />
+            <Image src={erpLogoUrl} alt="" className="toggle-logo" aria-hidden />
           </Link>
         </div>
         {}
@@ -745,22 +752,32 @@ const Sidebar = () => {
               </svg>
             </div>
             <ul className="main-menu">
-              {}
-
               {MENUITEMS.map((menuItem: MenuItem, index: number) => (
                 <Fragment key={index}>
                   <li
                     className={` ${menuItem.menutitle ? 'slide__category' : ''} ${menuItem.type === 'link' ? 'slide' : ''} ${menuItem.type === 'sub' ? 'slide has-sub' : ''} ${menuItem.active ? 'open' : ''}  ${menuItem?.selected ? 'active' : ''}  `}
                   >
                     {menuItem.menutitle ? (
-                      <span className="category-name">{menuItem.menutitle}</span>
-                    ) : (
-                      ''
-                    )}
+                      <div
+                        className="d-flex align-items-center gap-2 app-sidebar-menutitle"
+                        role="group"
+                        aria-label={menuItem.menutitle}
+                      >
+                        {menuItem.icon ? (
+                          <span className="app-sidebar-menutitle__icon" aria-hidden>
+                            {menuItem.icon}
+                          </span>
+                        ) : null}
+                        <span className="category-name flex-grow-1 min-w-0">
+                          {menuItem.menutitle}
+                        </span>
+                      </div>
+                    ) : null}
                     {menuItem.type === 'link' ? (
                       <Link
                         to={menuItem.path!}
                         className={`side-menu__item  ${menuItem.selected ? 'active' : ''}`}
+                        title={menuItem.title}
                       >
                         <span
                           className={
@@ -771,27 +788,22 @@ const Sidebar = () => {
                             <div>{menuItem.icon}</div>
                           </SpkTooltips>
                         </span>
-                        {local_varaiable.dataVerticalStyle != 'doublemenu' ? menuItem.icon : ''}
+                        {local_varaiable.dataVerticalStyle != 'doublemenu' ? menuItem.icon : null}
                         <span className="side-menu__label">
                           {menuItem.title}{' '}
                           {menuItem.badgetxt ? <span>{menuItem.badgetxt}</span> : ''}
                         </span>
                       </Link>
-                    ) : (
-                      ''
-                    )}
+                    ) : null}
                     {menuItem.type === 'empty' ? (
                       <Link to="#!" className="side-menu__item" onClick={handleClick}>
                         {menuItem.icon}
                         <span className="">
-                          {' '}
                           {menuItem.title}{' '}
-                          {menuItem.badgetxt ? <span>{menuItem.badgetxt} </span> : ''}
+                          {menuItem.badgetxt ? <span>{menuItem.badgetxt} </span> : null}
                         </span>
                       </Link>
-                    ) : (
-                      ''
-                    )}
+                    ) : null}
                     {menuItem.children && (
                       <Menuloop
                         MenuItems={menuItem}
@@ -803,29 +815,6 @@ const Sidebar = () => {
                   </li>
                 </Fragment>
               ))}
-
-              <li>
-                <ul className="slide-menu child1 doublemenu_slide-menu">
-                  <li className="text-center p-3 text-fixed-white">
-                    <div className="doublemenu_slide-menu-background">
-                      <Image src={background13} alt="" className="" />
-                    </div>
-                    <div className="d-flex flex-column align-items-center justify-content-between h-100">
-                      <div className="fs-15 fw-medium">Dashboard AI Helper</div>
-                      <div>
-                        <span className="avatar avatar-lg p-1">
-                          <Image src={media80} alt="" className="" />
-                          <span className="top-right"></span>
-                          <span className="bottom-right"></span>
-                        </span>
-                      </div>
-                      <div className="d-grid w-100">
-                        <button className="btn btn-light border-0">Try Now</button>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-              </li>
 
               {}
             </ul>
@@ -977,11 +966,17 @@ const Sidebar = () => {
               {}
               {}
               <li className="slide">
-                <Link to="#!" className="side-menu__item">
+                <Link
+                  to="#!"
+                  className="side-menu__item"
+                  onClick={handleDoubleMenuLogout}
+                  aria-label="Déconnexion"
+                >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="side-menu__icon"
                     viewBox="0 0 256 256"
+                    aria-hidden
                   >
                     <rect width="256" height="256" fill="none" />
                     <path
@@ -1016,136 +1011,7 @@ const Sidebar = () => {
                       strokeWidth="16"
                     />
                   </svg>
-                  <span className="side-menu__label">Logout</span>
-                </Link>
-              </li>
-              {}
-              {}
-              <li className="slide">
-                <Link to="#!" className="side-menu__item">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="side-menu__icon"
-                    viewBox="0 0 256 256"
-                  >
-                    <rect width="256" height="256" fill="none" />
-                    <path
-                      d="M205.31,71.08a16,16,0,0,1-20.39-20.39A96,96,0,0,0,63.8,199.38h0A72,72,0,0,1,128,160a40,40,0,1,1,40-40,40,40,0,0,1-40,40,72,72,0,0,1,64.2,39.37A96,96,0,0,0,205.31,71.08Z"
-                      opacity="0.2"
-                    />
-                    <line
-                      x1="200"
-                      y1="40"
-                      x2="200"
-                      y2="28"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <circle
-                      cx="200"
-                      cy="56"
-                      r="16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <line
-                      x1="186.14"
-                      y1="48"
-                      x2="175.75"
-                      y2="42"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <line
-                      x1="186.14"
-                      y1="64"
-                      x2="175.75"
-                      y2="70"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <line
-                      x1="200"
-                      y1="72"
-                      x2="200"
-                      y2="84"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <line
-                      x1="213.86"
-                      y1="64"
-                      x2="224.25"
-                      y2="70"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <line
-                      x1="213.86"
-                      y1="48"
-                      x2="224.25"
-                      y2="42"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <circle
-                      cx="128"
-                      cy="120"
-                      r="40"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <path
-                      d="M63.8,199.37a72,72,0,0,1,128.4,0"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                    <path
-                      d="M222.67,112A95.92,95.92,0,1,1,144,33.33"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="16"
-                    />
-                  </svg>
-                  <span className="side-menu__label">Profile Settings</span>
-                </Link>
-              </li>
-              {}
-              {}
-              <li className="slide">
-                <Link to="#!" className="side-menu__item p-1 rounded-circle mb-0">
-                  <span className="avatar avatar-md avatar-rounded">
-                    <Image src={face10} alt="" className="" />
-                  </span>
+                  <span className="side-menu__label">Déconnexion</span>
                 </Link>
               </li>
               {/* <!-- End::slide --> */}
@@ -1182,7 +1048,10 @@ const Sidebar = () => {
                 padding: '8px 10px',
                 borderRadius: 8,
               }}
-              onClick={() => setShowSwitcher(true)}
+              onClick={e => {
+                e.preventDefault()
+                openThemeSwitcher()
+              }}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -1216,7 +1085,6 @@ const Sidebar = () => {
               <span className="side-menu__label">Thème</span>
             </Link>
           </SpkTooltips>
-          <Switcher show={showSwitcher} handleClose={() => setShowSwitcher(false)} />
         </div>
 
         {}

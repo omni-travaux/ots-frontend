@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
+// Vite 8+ requires Node 20.19+ or 22.12+ (23.x e.g. 23.11.1 is fine; see package.json "engines", .nvmrc).
+// Migration notes: https://vite.dev/guide/migration
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
@@ -40,13 +42,8 @@ export default defineConfig({
         drop_debugger: true,
       },
     },
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-        },
-      },
-    },
+    // Vite 8 uses Rolldown: object-form `manualChunks` is removed; default code-splitting is fine.
+    // See https://vite.dev/guide/migration
   },
   define: {
     global: 'window',

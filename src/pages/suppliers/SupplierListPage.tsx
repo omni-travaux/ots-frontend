@@ -1,23 +1,33 @@
-import React, { Fragment } from 'react'
+import React from 'react'
+import { Card, Empty, theme } from 'antd'
 import Seo from '@shared/layouts-components/seo/seo.tsx'
-import Pageheader from '@shared/layouts-components/pageheader/pageheader.tsx'
-import { Row } from 'react-bootstrap'
+import { PageHero } from '@/components/ui'
 
 const SupplierComponent: React.FC = () => {
+  const { token } = theme.useToken()
   return (
-    <Fragment>
-      <Seo title="Supplier-List" />
-
-      <Pageheader
-        title="Supplier"
-        subtitle="Supplier"
-        currentPage="Supplier List"
-        activePage="Supplier List"
+    <div className="erp-page-shell">
+      <Seo title="Fournisseurs" />
+      <PageHero
+        eyebrow="ACHATS"
+        title="Fournisseurs"
+        subtitle="Annuaire fournisseurs — module en cours de conception"
       />
-      <Row>
-        <div data-client-id={1}>John Doe</div>
-      </Row>
-    </Fragment>
+      <Card
+        bordered
+        style={{
+          marginTop: 8,
+          borderRadius: token.borderRadiusLG,
+          borderColor: token.colorBorderSecondary,
+          boxShadow: token.boxShadowTertiary,
+        }}
+      >
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description="Aucune donnée fournisseur pour le moment. Cette section sera branchée sur le même modèle que les clients et produits."
+        />
+      </Card>
+    </div>
   )
 }
 

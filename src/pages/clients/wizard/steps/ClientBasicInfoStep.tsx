@@ -1,5 +1,5 @@
 import React from 'react'
-import { Space, Typography, Upload, Avatar, Card } from 'antd'
+import { Space, Typography, Upload, Avatar, Card, theme } from 'antd'
 import { UserOutlined, CameraOutlined } from '@ant-design/icons'
 import type { UploadProps } from 'antd'
 import FormStep from '../FormStep'
@@ -18,6 +18,7 @@ const ClientBasicInfoStep: React.FC<ClientBasicInfoStepProps> = ({
   onImageChange,
   onRemoveImage,
 }) => {
+  const { token } = theme.useToken()
   const uploadProps: UploadProps = {
     name: 'file',
     accept: 'image/*',
@@ -49,13 +50,19 @@ const ClientBasicInfoStep: React.FC<ClientBasicInfoStepProps> = ({
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <Paragraph type="secondary">
-        Créez un client avec ses coordonnées de base. Vous pourrez ajouter les informations
-        d'entreprise à l'étape suivante (optionnel).
+      <Paragraph type="secondary" style={{ marginBottom: 0 }}>
+        Saisissez les coordonnées enregistrées pour ce client. L’étape suivante permet d’ajouter une
+        fiche entreprise (ICE, etc.) si besoin.
       </Paragraph>
 
       {onImageChange && (
-        <Card size="small" style={{ background: '#fafafa' }}>
+        <Card
+          size="small"
+          style={{
+            background: token.colorFillAlter,
+            borderColor: token.colorBorderSecondary,
+          }}
+        >
           <Space direction="vertical" size="small" style={{ width: '100%' }}>
             <Text strong>Photo du contact (optionnel)</Text>
             <Space size="large" align="center">
@@ -63,7 +70,7 @@ const ClientBasicInfoStep: React.FC<ClientBasicInfoStepProps> = ({
                 size={80}
                 src={imagePreview}
                 icon={!imagePreview && <UserOutlined />}
-                style={{ border: '2px solid #d9d9d9' }}
+                style={{ border: `2px solid ${token.colorBorderSecondary}` }}
               />
               <Space direction="vertical">
                 <Upload {...uploadProps}>

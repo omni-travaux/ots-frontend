@@ -1,0 +1,657 @@
+/**
+ * OTS ERP — Ant Design + shell polish (works with any primary from the theme switcher)
+ */
+
+/*
+ * Default primary: align with `DEFAULT_PRIMARY_RGB` in src/constants/themeDefaults.ts.
+ * The Vyzor :root in styles.css uses 152,95,253 — that caused Bootstrap shell to flash purple
+ * before JS set --primary-rgb. Ant Design already used 4,118,141 via the switcher.
+ */
+:root {
+  --primary-rgb: 4, 118, 141;
+}
+
+.erp-offline-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #fff;
+  letter-spacing: 0.01em;
+  background: linear-gradient(90deg, #cf1322 0%, #ff4d4f 48%, #ff7875 100%);
+  box-shadow: 0 4px 16px rgba(207, 19, 34, 0.35);
+}
+
+/*
+ * Menu latéral : le rendu provient du thème Vyzor (front-end/src/assets/css/styles.css, même base que
+ * vyzor-react-ts/final). Le JSX (sidebar, menuloop) est aligné sur ce dépôt — pas d’overrides .erp-nav-*
+ * ici pour laisser les styles d’origine s’appliquer.
+ */
+
+/*
+ * Le thème définit `.side-menu-doublemenu__icon { display: none; }` pour le rail « double menu ».
+ * Les mêmes SVG (menusvg-icons) servent aux liens du sous-menu — sans override ils restent invisibles.
+ */
+.app-sidebar .slide-menu .side-menu-doublemenu__icon,
+.app-sidebar .slide-menu svg.side-menu-doublemenu__icon {
+  display: inline-block !important;
+  width: 1.1rem;
+  height: 1.1rem;
+  max-width: none;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.app-sidebar .slide-menu.child1 a.side-menu__item,
+.app-sidebar .slide-menu.child2 a.side-menu__item,
+.app-sidebar .slide-menu.child3 a.side-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Titres de section (menutitle + icône) : alignement avec les autres entrées */
+.app-sidebar .slide__category .app-sidebar-menutitle {
+  padding: 0.35rem 0.5rem 0.15rem;
+  user-select: none;
+  pointer-events: none;
+}
+
+.app-sidebar .slide__category .app-sidebar-menutitle__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 0.75;
+  color: var(--menu-prime-color, var(--default-text-color, #2c2f3b));
+}
+
+/* Bandeaux de section : même classe SVG (side-menu-doublemenu__icon) = même taille partout */
+.app-sidebar .slide__category .app-sidebar-menutitle__icon .side-menu-doublemenu__icon,
+.app-sidebar .slide__category .app-sidebar-menutitle__icon svg.side-menu-doublemenu__icon {
+  display: block !important;
+  width: 1.45rem;
+  height: 1.45rem;
+  max-width: none;
+}
+
+[data-theme-mode='dark'] .app-sidebar .slide__category .app-sidebar-menutitle__icon {
+  opacity: 0.85;
+  color: var(--menu-prime-color, rgba(255, 255, 255, 0.7));
+}
+
+/* Softer page content rhythm */
+.app-content.page-container {
+  padding-bottom: 2rem;
+}
+
+/* Cards: subtle lift on hover inside main app (Ant Design) */
+.app-content .ant-card-bordered {
+  transition:
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.app-content .ant-card-bordered:hover {
+  border-color: var(--ant-color-border-secondary, #f0f0f0);
+}
+
+/* Tables: smoother row hover, rounded container when wrapped in Card */
+.app-content .ant-table-tbody > tr > td {
+  transition: background 0.15s ease;
+}
+
+.app-content .ant-card .ant-table-wrapper {
+  margin: 0 -1px;
+}
+
+/* Primary buttons: slightly stronger presence */
+.app-content .ant-btn-primary:not(:disabled) {
+  font-weight: 500;
+}
+
+/* Inputs / selects: calmer focus ring (Ant Design handles focus; this tightens transition) */
+.app-content .ant-input,
+.app-content .ant-input-affix-wrapper,
+.app-content .ant-select .ant-select-selector {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Scrollbars — neutral, unobtrusive (WebKit) */
+.app-content * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+}
+
+.app-content *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.app-content *::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+}
+
+.app-content *::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* Dark theme shell: lighter thumb on dark surfaces */
+[data-theme-mode='dark'] .app-content * {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+[data-theme-mode='dark'] .app-content *::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme-mode='dark'] .app-content *::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* Consistent page width for ERP screens (detail pages, forms) */
+.app-content .erp-page-shell {
+  max-width: 1440px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-bottom: 32px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Buttons: clearer hierarchy. Bootstrap reboot sets `button { border-radius: 0 }` — force Ant tokens */
+.app-content .ant-btn {
+  font-weight: 500;
+  border-radius: var(--ant-border-radius, 6px) !important;
+}
+
+.app-content .ant-btn-default:not(:disabled) {
+  border-color: var(--ant-color-border, #d9d9d9);
+}
+
+.app-content .ant-btn-default:not(:disabled):hover {
+  border-color: var(--ant-color-primary, #1677ff);
+  color: var(--ant-color-primary, #1677ff);
+}
+
+.app-content .ant-btn-link {
+  font-weight: 500;
+}
+
+/* Inputs, selects, pickers — same reboot issue on some inputs */
+.app-content .ant-input,
+.app-content .ant-input-affix-wrapper,
+.app-content .ant-input-number,
+.app-content .ant-picker,
+.app-content .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  border-radius: var(--ant-border-radius, 6px) !important;
+}
+
+/* Form vertical rhythm in modals / drawers */
+.app-content .erp-client-wizard .ant-form-item {
+  margin-bottom: 18px;
+}
+
+/* Dépense (Finance) — aligné sur les autres modales */
+.app-content .erp-expense-form .ant-form-item {
+  margin-bottom: 18px;
+}
+
+/* Paramètres entreprise */
+.app-content .erp-settings-form .ant-form-item {
+  margin-bottom: 18px;
+}
+
+/* Filtres liste dépenses : même hauteur (tous en size=large) + alignement vertical */
+.app-content .erp-finance-filters-row.ant-row {
+  align-items: center;
+}
+.app-content .erp-finance-filters-row .ant-col {
+  min-width: 0;
+}
+.app-content .erp-finance-filters-row .ant-select,
+.app-content .erp-finance-filters-row .ant-picker {
+  width: 100%;
+  max-width: 100%;
+}
+
+.app-content .erp-client-wizard .ant-steps {
+  margin-bottom: 8px;
+}
+
+/* Activity timeline rows (dashboard) */
+.app-content .erp-activity-row {
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.app-content .erp-activity-row:hover {
+  box-shadow: var(--ant-box-shadow-tertiary, 0 1px 2px rgba(0, 0, 0, 0.04));
+}
+
+/*
+ * App-wide search: Input.Search + enterButton.
+ * Do not set min-height on inner .ant-input — it breaks Ant Design large Search layout.
+ * Outlined primary is enforced here so the addon button never reads as solid or default gray.
+ */
+.app-content .erp-app-search.ant-input-search,
+.app-content .erp-list-search.ant-input-search {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Root: stay inside column */
+.app-content .erp-app-search.ant-input-search.ant-input-group-wrapper,
+.app-content .erp-list-search.ant-input-search.ant-input-group-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/*
+ * Inner row: input + addon.
+ * Do NOT use overflow:hidden on this row — it clips the Rechercher button when space is tight.
+ */
+.app-content .erp-app-search.ant-input-search .ant-input-wrapper.ant-input-group,
+.app-content .erp-list-search.ant-input-search .ant-input-wrapper.ant-input-group {
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  column-gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.app-content .erp-app-search.ant-input-search .ant-input-group-addon,
+.app-content .erp-list-search.ant-input-search .ant-input-group-addon {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: stretch;
+  min-width: min-content;
+}
+
+/* Explicit outlined primary — survives Input.Search class merge & theme quirks */
+.app-content .erp-app-search .ant-input-search-button.ant-btn,
+.app-content .erp-list-search .ant-input-search-button.ant-btn {
+  flex-shrink: 0;
+  align-self: stretch;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: none !important;
+  background: var(--ant-color-bg-container, #fff) !important;
+  border: 1px solid var(--ant-color-primary, #1677ff) !important;
+  color: var(--ant-color-primary, #1677ff) !important;
+}
+
+.app-content .erp-app-search .ant-input-search-button.ant-btn:not(:disabled):hover,
+.app-content .erp-list-search .ant-input-search-button.ant-btn:not(:disabled):hover {
+  background: var(--ant-color-primary-bg, rgba(22, 119, 255, 0.12)) !important;
+  border-color: var(--ant-color-primary-hover, #4096ff) !important;
+  color: var(--ant-color-primary-hover, #4096ff) !important;
+}
+
+.app-content .erp-app-search .ant-input-search-button.ant-btn:not(:disabled):active,
+.app-content .erp-list-search .ant-input-search-button.ant-btn:not(:disabled):active {
+  background: var(--ant-color-primary-bg, rgba(22, 119, 255, 0.22)) !important;
+}
+
+[data-theme-mode='dark'] .app-content .erp-app-search .ant-input-search-button.ant-btn:not(:disabled),
+[data-theme-mode='dark'] .app-content .erp-list-search .ant-input-search-button.ant-btn:not(:disabled) {
+  background: transparent !important;
+}
+
+/* Field: grow but shrink so the addon button always stays visible */
+.app-content .erp-app-search.ant-input-search-large .ant-input-affix-wrapper,
+.app-content .erp-list-search.ant-input-search-large .ant-input-affix-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--ant-color-fill-quaternary, rgba(0, 0, 0, 0.02)) 0%,
+    var(--ant-color-bg-container, #fff) 100%
+  ) !important;
+  border-color: var(--ant-color-border-secondary, #f0f0f0) !important;
+  border-radius: var(--ant-border-radius-lg, 10px) !important;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.app-content .erp-app-search.ant-input-search-large .ant-input-affix-wrapper input.ant-input,
+.app-content .erp-list-search.ant-input-search-large .ant-input-affix-wrapper input.ant-input {
+  background: transparent !important;
+  min-width: 0 !important;
+}
+
+/* Placeholder on any nested input (affix or plain) */
+.app-content .erp-app-search.ant-input-search input::placeholder,
+.app-content .erp-list-search.ant-input-search input::placeholder {
+  color: var(--ant-color-text-quaternary, rgba(0, 0, 0, 0.25));
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  opacity: 1;
+}
+
+.app-content .erp-app-search.ant-input-search-large .ant-input-affix-wrapper:hover,
+.app-content .erp-list-search.ant-input-search-large .ant-input-affix-wrapper:hover {
+  border-color: var(--ant-color-primary-border-hover, #4096ff) !important;
+}
+
+.app-content .erp-app-search.ant-input-search-large .ant-input-affix-wrapper-focused,
+.app-content .erp-app-search.ant-input-search-large .ant-input-affix-wrapper:focus-within,
+.app-content .erp-list-search.ant-input-search-large .ant-input-affix-wrapper-focused,
+.app-content .erp-list-search.ant-input-search-large .ant-input-affix-wrapper:focus-within {
+  background: var(--ant-color-bg-container, #fff) !important;
+  border-color: var(--ant-color-primary, #1677ff) !important;
+  box-shadow: 0 0 0 2px var(--ant-color-primary-bg, rgba(22, 119, 255, 0.18)) !important;
+}
+
+[data-theme-mode='dark'] .app-content .erp-app-search.ant-input-search-large .ant-input-affix-wrapper:not(:focus-within):not(.ant-input-affix-wrapper-focused),
+[data-theme-mode='dark'] .app-content .erp-list-search.ant-input-search-large .ant-input-affix-wrapper:not(:focus-within):not(.ant-input-affix-wrapper-focused) {
+  background: var(--ant-color-fill-tertiary, rgba(255, 255, 255, 0.04)) !important;
+}
+
+/* One soft ring on the whole control when typing (input + button feel linked) */
+.app-content .erp-app-search.ant-input-search-large .ant-input-wrapper.ant-input-group:focus-within .ant-input-search-button.ant-btn,
+.app-content .erp-list-search.ant-input-search-large .ant-input-wrapper.ant-input-group:focus-within .ant-input-search-button.ant-btn {
+  border-color: var(--ant-color-primary-hover, #4096ff) !important;
+}
+
+/* Standalone filter inputs (no Search button): same placeholder treatment */
+.app-content .erp-input-hint.ant-input::placeholder,
+.app-content .erp-input-hint.ant-input-affix-wrapper .ant-input::placeholder {
+  color: var(--ant-color-text-quaternary, rgba(0, 0, 0, 0.25));
+  font-style: italic;
+  letter-spacing: 0.03em;
+  opacity: 1;
+}
+
+.app-content .erp-input-hint.ant-input-affix-wrapper {
+  border-radius: var(--ant-border-radius-lg, 8px) !important;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.app-content .erp-input-hint.ant-input-affix-wrapper:hover {
+  border-color: var(--ant-color-primary-border-hover, #4096ff) !important;
+}
+
+.app-content .erp-input-hint.ant-input-affix-wrapper-focused,
+.app-content .erp-input-hint.ant-input-affix-wrapper:focus-within {
+  box-shadow: 0 0 0 2px var(--ant-color-primary-bg, rgba(22, 119, 255, 0.12)) !important;
+}
+
+.app-content .erp-table-row-actions .ant-btn {
+  min-width: 32px;
+}
+
+/* Dépenses — colonne actions : modifier + menu (évite 3 icônes isolées) */
+.app-content .erp-finance-row-actions.ant-space {
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+/* Bouton principal : texte un peu plus appuyé (fond opaque via variant outlined) */
+.app-content .erp-finance-row-actions .ant-btn-color-primary.ant-btn-variant-outlined {
+  font-weight: 600;
+}
+
+/* Invoice detail: print — hide chrome & action strips, use full width */
+@media print {
+  .erp-print-hide {
+    display: none !important;
+  }
+
+  .app-sidebar,
+  .app-header,
+  footer.footer,
+  .backtotop,
+  .progress-top-bar,
+  .erp-offline-banner {
+    display: none !important;
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+  }
+
+  .page-container .invoice-detail-print {
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
+/* Command palette (⌘K) — may render outside .app-content */
+.erp-global-search-modal::placeholder {
+  color: var(--ant-color-text-quaternary, rgba(0, 0, 0, 0.35));
+  font-style: italic;
+  letter-spacing: 0.03em;
+  opacity: 1;
+}
+
+/* Devis / quote — grouped « Autres actions » & « Plus » menus (portal may be outside .app-content) */
+.erp-quote-actions-dropdown .erp-quote-actions-menu.ant-dropdown-menu {
+  padding: 6px;
+  border-radius: var(--ant-border-radius-lg, 8px);
+  box-shadow: var(--ant-box-shadow-secondary, 0 6px 16px rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
+}
+
+.erp-quote-actions-dropdown .erp-quote-actions-menu .ant-dropdown-menu-item-group-title {
+  padding: 10px 12px 4px;
+  line-height: 1.2;
+}
+
+.erp-quote-actions-dropdown .erp-quote-actions-menu .ant-dropdown-menu-item {
+  border-radius: var(--ant-border-radius, 6px);
+  margin: 1px 4px;
+}
+
+.erp-quote-actions-dropdown .erp-quote-actions-menu .ant-dropdown-menu-item-divider {
+  margin: 8px 6px;
+  border-color: var(--ant-color-split, rgba(0, 0, 0, 0.06));
+}
+
+.erp-quote-actions-dropdown .erp-quote-actions-menu .ant-dropdown-menu-item-icon {
+  font-size: 15px;
+}
+
+[data-theme-mode='dark'] .erp-quote-actions-dropdown .erp-quote-actions-menu.ant-dropdown-menu {
+  border-color: var(--ant-color-border, #424242);
+  box-shadow: var(--ant-box-shadow-secondary, 0 6px 16px rgba(0, 0, 0, 0.45));
+}
+
+/* Facture détail — contour explicite du bloc « Informations générales » */
+.app-content .erp-invoice-info-grid {
+  border-color: var(--ant-color-border, #d9d9d9);
+}
+
+/* Séparateurs internes (lignes + colonnes en paire) */
+.app-content .erp-invoice-info-grid .erp-invoice-info-row {
+  border-bottom: 1px solid var(--ant-color-split, rgba(0, 0, 0, 0.06));
+  padding-bottom: 16px;
+  margin-bottom: 0;
+  margin-top: 0;
+}
+.app-content .erp-invoice-info-grid .erp-invoice-info-row + .erp-invoice-info-row {
+  padding-top: 16px;
+}
+.app-content .erp-invoice-info-grid .erp-invoice-info-row:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+@media (min-width: 768px) {
+  .app-content
+    .erp-invoice-info-grid
+    .erp-invoice-info-row--pair
+    .ant-col:nth-child(1) {
+    border-right: 1px solid var(--ant-color-split, rgba(0, 0, 0, 0.06));
+    padding-right: 16px;
+  }
+  .app-content .erp-invoice-info-grid .erp-invoice-info-row--pair .ant-col:nth-child(2) {
+    padding-left: 0;
+  }
+}
+
+/* Panneau thème (offcanvas) — aligné sur le ton ERP / Ant */
+#switcher-canvas.erp-theme-switcher {
+  --erp-switcher-head: 12px;
+}
+
+#switcher-canvas.erp-theme-switcher .erp-theme-switcher__header {
+  padding: 0;
+}
+
+#switcher-canvas.erp-theme-switcher .erp-theme-switcher__header .offcanvas-title,
+#switcher-canvas.erp-theme-switcher .offcanvas-header .offcanvas-title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ant-color-text-heading, rgba(0, 0, 0, 0.88));
+}
+
+/* Bottom padding must clear .canvas-footer (position:absolute; bottom:0 in styles.css) or the last
+   blocks (e.g. header position) sit under the reset bar. */
+#switcher-canvas.erp-theme-switcher .offcanvas-body {
+  padding: 0.75rem 1rem 7rem;
+}
+
+#switcher-canvas.erp-theme-switcher .switcher-style-head {
+  font-size: var(--erp-switcher-head);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65));
+  margin-bottom: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+#switcher-canvas.erp-theme-switcher .switcher-style-head:first-of-type,
+#switcher-canvas.erp-theme-switcher > .tab-content .switcher-style-head:first-of-type,
+#switcher-canvas.erp-theme-switcher .tab-content .tab-pane .switcher-style-head:first-of-type {
+  margin-top: 0.25rem;
+}
+
+#switcher-canvas.erp-theme-switcher #switcher-main-tab button.nav-link {
+  font-weight: 500;
+}
+
+#switcher-canvas.erp-theme-switcher .canvas-footer {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+#switcher-canvas.erp-theme-switcher .form-check-label {
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+[data-theme-mode='dark'] #switcher-canvas.erp-theme-switcher .offcanvas-header .offcanvas-title {
+  color: var(--ant-color-text, rgba(255, 255, 255, 0.88));
+}
+
+[data-theme-mode='dark'] #switcher-canvas.erp-theme-switcher .switcher-style-head {
+  color: var(--ant-color-text-secondary, rgba(255, 255, 255, 0.55));
+}
+
+/*
+ * Mise en page « encadrée » (data-width=boxed)
+ * - .page : aligner en haut
+ * - .app-sidebar : réancrer (le thème met inset-inline-start:auto, ce qui casse le fixe)
+ * - Sous-menus : le thème donne `inset-inline-end: 0` + panneau très large → calque clair
+ *   sur toute la zone. La sidebar a z-index:103, le contenu avait l’implicite 0-1, donc
+ *   TOUT le contenu passait *sous* le calque (pages « vides »). On place la zone principale
+ *   au-dessus (sous le header, au-dessus de la barre latérale), et on borde les slide-menu.
+ */
+html[data-width='boxed'] .page {
+  justify-content: flex-start;
+  align-items: stretch;
+  background-color: var(--default-body-bg-color, #f8f9fd);
+  position: relative;
+  z-index: 0;
+}
+
+html[data-width='boxed'] .page .app-sidebar,
+html[data-width='boxed'] .app-sidebar {
+  inset-inline-start: 0 !important;
+  inset-inline-end: auto;
+  /* Reste un peu sous le contenu (voir .main-content) pour que les bords d’icônes restent cliquables */
+  z-index: 103;
+}
+
+/* Panneaux latéraux (tous types de menu vertical) : ne pas s’étendre en plein écran en encadré */
+html[data-width='boxed'] .app-sidebar .slide.has-sub .slide-menu {
+  inset-inline-end: auto !important;
+  max-width: min(20rem, calc(100vw - 2rem)) !important;
+  box-sizing: border-box;
+}
+
+html[data-width='boxed'][data-vertical-style='doublemenu'] .app-sidebar .slide.has-sub .slide-menu {
+  width: 14rem;
+}
+
+html[data-width='boxed'] .main-content.app-content,
+html[data-width='boxed'] .page > .main-content.app-content {
+  position: relative;
+  z-index: 120 !important;
+  isolation: isolate;
+  background-clip: padding-box;
+}
+
+/* Même hauteur utile; max() évite un collapse de hauteur en flex */
+@media (min-width: 992px) {
+  html[data-width='boxed'] .app-content,
+  html[data-width='boxed'] .main-content.app-content {
+    min-height: max(50vh, calc(100vh - 8rem)) !important;
+  }
+}
+
+/* Fond périphérique moins agressif que le #b9bdd7 du thème, lisible en mode clair */
+@media (min-width: 1400px) {
+  html[data-width='boxed'][data-theme-mode='light'] body {
+    background-color: #dce0e8;
+  }
+}
+
+/* Paramètres — éditeur template PDF (espacement onglets) */
+.erp-pdf-template-editor .erp-pdf-template-tabs .ant-tabs-nav {
+  margin-bottom: 8px;
+}
+
+.erp-pdf-template-editor .erp-pdf-template-tabs .ant-tabs-tab {
+  padding: 10px 14px;
+}

@@ -12,6 +12,10 @@ import {
   Row,
   Col,
   Space,
+  Typography,
+  Spin,
+  theme,
+  Flex,
 } from 'antd'
 import {
   UploadOutlined,
@@ -32,14 +36,23 @@ import {
   FilePdfOutlined,
   FileProtectOutlined,
   LockOutlined,
+  BgColorsOutlined,
+  CheckCircleFilled,
+  SunOutlined,
+  LayoutOutlined,
+  DesktopOutlined,
 } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { useSettingsActions, useSettingsForm } from '../hooks'
 import PdfTemplateEditor from './PdfTemplateEditor'
-import { usePermission, useRoles } from '@services/auth'
+import { usePermission } from '@services/auth'
+import { useThemeSwitcher } from '@/shared/layouts-components/theme/ThemeSwitcherContext'
+
+const { Text } = Typography
 
 const CompanySettingsForm: React.FC = () => {
+  const { token } = theme.useToken()
   const {
     data: settings,
     isLoading: loading,
@@ -49,17 +62,32 @@ const CompanySettingsForm: React.FC = () => {
 
   const { handleFetch, handleCreate, handleUpdate } = useSettingsActions()
   const { form, logoFile, logoPreviewUrl, handleLogoUpload } = useSettingsForm(settings)
+  const { openThemeSwitcher } = useThemeSwitcher()
+
+  const [activeTab, setActiveTab] = React.useState(() =>
+    typeof window !== 'undefined' && window.location.hash === '#theme' ? 'appearance' : 'company'
+  )
+
+  const sectionCardStyle: React.CSSProperties = {
+    marginBottom: 16,
+    borderRadius: token.borderRadiusLG,
+    borderColor: token.colorBorderSecondary,
+    boxShadow: token.boxShadowTertiary,
+  }
 
   // Check permission to edit settings
   const canEdit = usePermission('edit', 'settings')
 
-  // DEBUG: Log user roles
-  const { roles, isAdmin } = useRoles()
-  console.log('[SettingsForm] User roles:', roles, 'isAdmin:', isAdmin, 'canEdit:', canEdit)
-
   React.useEffect(() => {
     void handleFetch()
   }, [])
+
+  React.useEffect(() => {
+    if (window.location.hash === '#theme') {
+      setActiveTab('appearance')
+      openThemeSwitcher()
+    }
+  }, [openThemeSwitcher])
 
   const handleSubmit = async (values: typeof settings) => {
     if (!canEdit) return // Extra safety check
@@ -82,8 +110,8 @@ const CompanySettingsForm: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div className="erp-page-shell" style={{ padding: '48px 0', textAlign: 'center' }}>
+        <Spin size="large" />
       </div>
     )
   }
@@ -94,7 +122,7 @@ const CompanySettingsForm: React.FC = () => {
         <Card
           title={
             <Space>
-              <SettingOutlined style={{ fontSize: '20px', color: '#1890ff' }} />
+              <SettingOutlined style={{ fontSize: 20, color: token.colorPrimary }} />
               <span>Paramètres de l'Entreprise</span>
             </Space>
           }
@@ -111,12 +139,16 @@ const CompanySettingsForm: React.FC = () => {
               </Button>
             ) : (
               <Space>
-                <LockOutlined style={{ color: '#999' }} />
-                <span style={{ color: '#999' }}>Lecture seule</span>
+                <LockOutlined style={{ color: token.colorTextSecondary }} />
+                <span style={{ color: token.colorTextSecondary }}>Lecture seule</span>
               </Space>
             )
           }
-          style={{ borderRadius: '8px' }}
+          style={{
+            borderRadius: token.borderRadiusLG,
+            borderColor: token.colorBorderSecondary,
+            boxShadow: token.boxShadowSecondary,
+          }}
         >
           {!canEdit && (
             <Alert
@@ -141,6 +173,7 @@ const CompanySettingsForm: React.FC = () => {
           )}
 
           <Form
+            className="erp-settings-form"
             form={form}
             layout="vertical"
             onFinish={handleSubmit}
@@ -148,7 +181,8 @@ const CompanySettingsForm: React.FC = () => {
             disabled={!canEdit}
           >
             <Tabs
-              defaultActiveKey="company"
+              activeKey={activeTab}
+              onChange={setActiveTab}
               items={[
                 {
                   key: 'company',
@@ -164,12 +198,12 @@ const CompanySettingsForm: React.FC = () => {
                         <Card
                           title={
                             <Space>
-                              <BankOutlined style={{ color: '#1890ff' }} />
+                              <BankOutlined style={{ color: token.colorPrimary }} />
                               <span>Informations de Base</span>
                             </Space>
                           }
                           size="small"
-                          style={{ marginBottom: 16 }}
+                          style={sectionCardStyle}
                         >
                           <Row gutter={[16, 16]}>
                             <Col xs={24} sm={12}>
@@ -305,12 +339,12 @@ const CompanySettingsForm: React.FC = () => {
                         <Card
                           title={
                             <Space>
-                              <EnvironmentOutlined style={{ color: '#52c41a' }} />
+                              <EnvironmentOutlined style={{ color: token.colorSuccess }} />
                               <span>Adresse</span>
                             </Space>
                           }
                           size="small"
-                          style={{ marginBottom: 16 }}
+                          style={sectionCardStyle}
                         >
                           <Row gutter={[16, 16]}>
                             <Col xs={24}>
@@ -402,11 +436,12 @@ const CompanySettingsForm: React.FC = () => {
                         <Card
                           title={
                             <Space>
-                              <PictureOutlined style={{ color: '#722ed1' }} />
+                              <PictureOutlined style={{ color: token.colorInfo }} />
                               <span>Logo de l'Entreprise</span>
                             </Space>
                           }
                           size="small"
+                          style={sectionCardStyle}
                         >
                           <Form.Item label="Télécharger le Logo">
                             <Upload
@@ -433,7 +468,9 @@ const CompanySettingsForm: React.FC = () => {
                                 </div>
                               ) : (
                                 <div>
-                                  <UploadOutlined style={{ fontSize: 32, color: '#1890ff' }} />
+                                  <UploadOutlined
+                                    style={{ fontSize: 32, color: token.colorPrimary }}
+                                  />
                                   <div style={{ marginTop: 8 }}>Télécharger</div>
                                 </div>
                               )}
@@ -458,11 +495,12 @@ const CompanySettingsForm: React.FC = () => {
                         <Card
                           title={
                             <Space>
-                              <SafetyOutlined style={{ color: '#fa8c16' }} />
+                              <SafetyOutlined style={{ color: token.colorWarning }} />
                               <span>Identifiants Légaux</span>
                             </Space>
                           }
                           size="small"
+                          style={sectionCardStyle}
                         >
                           <Row gutter={[16, 16]}>
                             <Col xs={24} sm={12}>
@@ -581,11 +619,12 @@ const CompanySettingsForm: React.FC = () => {
                         <Card
                           title={
                             <Space>
-                              <CreditCardOutlined style={{ color: '#13c2c2' }} />
+                              <CreditCardOutlined style={{ color: token.colorInfo }} />
                               <span>Coordonnées Bancaires</span>
                             </Space>
                           }
                           size="small"
+                          style={sectionCardStyle}
                         >
                           <Row gutter={[16, 16]}>
                             <Col xs={24} sm={12}>
@@ -665,6 +704,143 @@ const CompanySettingsForm: React.FC = () => {
                         </Form.Item>
                       </Col>
                     </Row>
+                  ),
+                },
+                {
+                  key: 'appearance',
+                  label: (
+                    <span>
+                      <BgColorsOutlined />
+                      <span style={{ marginLeft: 8 }}>Apparence</span>
+                    </span>
+                  ),
+                  children: (
+                    <Card
+                      size="small"
+                      style={{ ...sectionCardStyle, borderStyle: 'none', boxShadow: 'none' }}
+                    >
+                      <Row gutter={[24, 24]} align="middle">
+                        <Col xs={24} lg={15} xl={16}>
+                          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                            <div>
+                              <Typography.Title
+                                level={4}
+                                style={{ marginTop: 0, marginBottom: 8, fontSize: 18 }}
+                              >
+                                Thème & disposition
+                              </Typography.Title>
+                              <Typography.Paragraph
+                                type="secondary"
+                                style={{ marginBottom: 0, maxWidth: 560 }}
+                              >
+                                Les réglages visuels (couleurs, menu, mode clair / sombre, mise en
+                                page) se configurent dans le panneau <strong>Switcher</strong>, le
+                                même outil qu’en haut de l’application. Rien n’est enregistré dans
+                                ce formulaire : tout s’applique tout de suite et est mémorisé sur
+                                votre navigateur.
+                              </Typography.Paragraph>
+                            </div>
+                            <Flex
+                              vertical
+                              gap={10}
+                              style={{
+                                padding: '12px 14px',
+                                borderRadius: token.borderRadiusLG,
+                                background: token.colorFillAlter,
+                                border: `1px solid ${token.colorBorderSecondary}`,
+                                maxWidth: 560,
+                              }}
+                            >
+                              {[
+                                {
+                                  icon: <BgColorsOutlined style={{ color: token.colorPrimary }} />,
+                                  text: 'Couleur d’accent et thème général',
+                                },
+                                {
+                                  icon: <SunOutlined style={{ color: token.colorWarning }} />,
+                                  text: 'Mode clair, sombre ou suivant le système',
+                                },
+                                {
+                                  icon: <DesktopOutlined style={{ color: token.colorInfo }} />,
+                                  text: 'Arrière-plans, styles de page et blocs',
+                                },
+                                {
+                                  icon: <LayoutOutlined style={{ color: token.colorSuccess }} />,
+                                  text: 'Menu (vertical, icône, position), en-tête et direction',
+                                },
+                              ].map((row, i) => (
+                                <Flex key={i} align="start" gap={10}>
+                                  <CheckCircleFilled
+                                    style={{
+                                      color: token.colorSuccess,
+                                      fontSize: 14,
+                                      marginTop: 3,
+                                    }}
+                                  />
+                                  <span style={{ display: 'flex', gap: 8, flex: 1 }}>
+                                    {row.icon}
+                                    <Text style={{ fontSize: 14 }}>{row.text}</Text>
+                                  </span>
+                                </Flex>
+                              ))}
+                            </Flex>
+                            <div>
+                              <Button
+                                type="primary"
+                                size="large"
+                                icon={<BgColorsOutlined />}
+                                onClick={openThemeSwitcher}
+                              >
+                                Ouvrir le panneau de personnalisation
+                              </Button>
+                              <Text
+                                type="secondary"
+                                style={{ display: 'block', marginTop: 10, fontSize: 12 }}
+                              >
+                                Le panneau s’ouvre à <strong>droite</strong> (comme un tiroir).
+                                Fermez-le ou recliquez sur le raccourci thème de la barre supérieure
+                                pour le revoir.
+                              </Text>
+                            </div>
+                          </Space>
+                        </Col>
+                        <Col xs={24} lg={9} xl={8}>
+                          <div
+                            style={{
+                              textAlign: 'center',
+                              padding: '20px 16px',
+                              borderRadius: token.borderRadiusLG,
+                              background: `linear-gradient(180deg, ${token.colorFillAlter} 0%, ${token.colorBgContainer} 100%)`,
+                              border: `1px solid ${token.colorBorderSecondary}`,
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: 72,
+                                height: 72,
+                                margin: '0 auto 12px',
+                                borderRadius: '50%',
+                                background: token.colorPrimaryBg,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              }}
+                            >
+                              <BgColorsOutlined
+                                style={{ fontSize: 32, color: token.colorPrimary }}
+                              />
+                            </div>
+                            <Text strong style={{ display: 'block', marginBottom: 4 }}>
+                              Aperçu en direct
+                            </Text>
+                            <Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
+                              Chaque changement est visible immédiatement sur l’écran actuel, sans
+                              recharger la page.
+                            </Text>
+                          </div>
+                        </Col>
+                      </Row>
+                    </Card>
                   ),
                 },
               ]}

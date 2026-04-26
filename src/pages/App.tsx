@@ -8,8 +8,8 @@ import Backtotop from '../shared/layouts-components/backtotop/backtotop'
 import Footer from '../shared/layouts-components/footer/footer'
 import Sidebar from '../shared/layouts-components/sidebar/sidebar'
 import Header from '../shared/layouts-components/header/header'
-import Switcher from '../shared/layouts-components/switcher/switcher'
 import { data$, getState } from '../shared/layouts-components/services/switcherServices'
+import { ThemeSwitcherProvider } from '../shared/layouts-components/theme/ThemeSwitcherContext'
 import { useAppDispatch } from '@redux/store.tsx'
 import { fetchClients } from '@redux/features/client'
 import { fetchProjects } from '@redux/features/project'
@@ -64,48 +64,32 @@ function App() {
     <>
       <Fragment>
         <Initialload value={{ pageloading, setpageloading }}>
-          <div style={{ display: lateLoad ? 'block' : 'none' }}>
-            {!isOnline && (
-              <div
-                style={{
-                  position: 'fixed',
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  zIndex: 9999,
-                  background: '#ff4d4f',
-                  color: '#fff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  padding: '8px 16px',
-                  fontSize: 13,
-                  fontWeight: 500,
-                }}
-              >
-                <WifiOutlined style={{ fontSize: 16 }} />
-                Pas de connexion internet — certaines fonctionnalités sont indisponibles
-              </div>
-            )}
-            <div
-              ref={progressRef}
-              className="progress-top-bar"
-              style={{ top: isOnline ? 0 : 36 }}
-            ></div>
-            <Switcher />
-            <div className="page">
-              <Header />
-              <Sidebar />
-              <div className="main-content app-content">
-                <div className={`container-fluid page-container ${containerclass}`}>
-                  <Outlet />
+          <ThemeSwitcherProvider>
+            <div style={{ display: lateLoad ? 'block' : 'none' }}>
+              {!isOnline && (
+                <div className="erp-offline-banner">
+                  <WifiOutlined style={{ fontSize: 16 }} />
+                  Pas de connexion internet — certaines fonctionnalités sont indisponibles
                 </div>
+              )}
+              <div
+                ref={progressRef}
+                className="progress-top-bar"
+                style={{ top: isOnline ? 0 : 36 }}
+              ></div>
+              <div className="page">
+                <Header />
+                <Sidebar />
+                <div className="main-content app-content">
+                  <div className={`container-fluid page-container ${containerclass}`}>
+                    <Outlet />
+                  </div>
+                </div>
+                <Footer />
               </div>
-              <Footer />
+              <Backtotop />
             </div>
-            <Backtotop />
-          </div>
+          </ThemeSwitcherProvider>
         </Initialload>
       </Fragment>
     </>

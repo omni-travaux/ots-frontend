@@ -6,6 +6,7 @@ import {
   type ChangeEvent,
 } from 'react'
 import { getState, setState } from '../../layouts-components/services/switcherServices'
+import { DEFAULT_PRIMARY_RGB } from '../../../constants/themeDefaults'
 import { type MenuItem, MENUITEMS } from '../../layouts-components/sidebar/nav'
 
 const switcherSelector = (selector: unknown) => {
@@ -519,6 +520,31 @@ export const setBgImage = (bgImageNumber: number) => {
   }
 }
 
+/** Theme/switcher keys only. Do not use `localStorage.clear()` — it wipes `auth_token` and OIDC user storage. */
+export function clearThemeSwitcherLocalStorage(): void {
+  const extraKeys = new Set([
+    'bodyBg',
+    'bodyBg2',
+    'lightRgb',
+    'formControlBg',
+    'inputBorder',
+    'gray',
+    'bgImg',
+    'dynamiccolor',
+    'primaryRGB',
+    'bgimage1',
+    'bgimage2',
+    'bgimage3',
+    'bgimage4',
+    'bgimage5',
+  ])
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith('vyzor') || extraKeys.has(key)) {
+      localStorage.removeItem(key)
+    }
+  }
+}
+
 export const Reset = () => {
   const newState = {
     lang: 'en',
@@ -530,12 +556,12 @@ export const Reset = () => {
     dataVerticalStyle: 'doublemenu',
     dataNavStyle: '',
     horStyle: '',
-    dataPageStyle: 'flat',
+    dataPageStyle: 'modern',
     dataWidth: 'fullwidth',
     dataMenuPosition: 'fixed',
     dataHeaderPosition: 'fixed',
     iconOverlay: '',
-    colorPrimaryRgb: '',
+    colorPrimaryRgb: DEFAULT_PRIMARY_RGB,
     bodyBg: '',
     bodyBg2: '',
     inputBorder: '',
@@ -545,37 +571,32 @@ export const Reset = () => {
     bgImg: '',
     loader: 'disable',
     iconText: '',
+    toggled: 'double-menu-open',
     body: {
       class: '',
     },
   }
 
   setState(newState)
-  localStorage.clear()
+  clearThemeSwitcherLocalStorage()
 
-  const icon = switcherDoucmentIdSelector('switcher-default-menu') as HTMLInputElement
-  if (icon) {
-    icon.checked = true
-  }
   const slidesArrow = (selector: string) => document.querySelector(selector)
   const theme = getState()
   if (theme.dataVerticalStyle == 'doublemenu') {
     const doublemenuactive: null | Element = slidesArrow('.double-menu-active')
-
     if (doublemenuactive) {
-      const newState = {
-        toggled: 'double-menu-open',
-      }
-      setState(newState)
+      setState({ toggled: 'double-menu-open' })
     } else {
-      const newState = {
-        toggled: 'double-menu-close',
-      }
-      setState(newState)
+      setState({ toggled: 'double-menu-close' })
     }
   } else {
     setState({ toggled: '' })
   }
+  const doubleRadio = switcherDoucmentIdSelector('switcher-double-menu') as HTMLInputElement
+  if (doubleRadio) {
+    doubleRadio.checked = true
+  }
+  localStorage.setItem('vyzorverticalstyles', 'doublemenu')
 }
 
 export const Reset1 = () => {
@@ -595,7 +616,7 @@ export const Reset1 = () => {
     dataMenuPosition: 'fixed',
     dataHeaderPosition: 'fixed',
     iconOverlay: '',
-    colorPrimaryRgb: '',
+    colorPrimaryRgb: DEFAULT_PRIMARY_RGB,
     bodyBg: '',
     bodyBg2: '',
     inputBorder: '',
@@ -611,11 +632,10 @@ export const Reset1 = () => {
   }
 
   setState(newState)
-  localStorage.clear()
-
-  const icon = switcherDoucmentIdSelector('switcher-default-menu') as HTMLInputElement
-  if (icon) {
-    icon.checked = true
+  clearThemeSwitcherLocalStorage()
+  const defaultRadio = switcherDoucmentIdSelector('switcher-default-menu') as HTMLInputElement
+  if (defaultRadio) {
+    defaultRadio.checked = true
   }
 }
 
@@ -762,7 +782,7 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
     setState(newState)
   }
 
-  if (localStorage.vyzorverticalstyles) {
+  if (localStorage.vyzorverticalstyles && localStorage.vyzorLayout !== 'horizontal') {
     const verticalstyles = localStorage.getItem('vyzorverticalstyles')
 
     switch (verticalstyles) {
@@ -774,16 +794,14 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
         DefaultMenu()
         break
       }
-
       case 'closed': {
-        const closedId = switcherDoucmentIdSelector('switcher-icontext-menu') as HTMLInputElement
+        const closedId = switcherDoucmentIdSelector('switcher-closed-menu') as HTMLInputElement
         if (closedId) {
           closedId.checked = true
         }
         ClosedMenu()
         break
       }
-
       case 'icontext': {
         const icontextId = switcherDoucmentIdSelector('switcher-icontext-menu') as HTMLInputElement
         if (icontextId) {
@@ -792,16 +810,14 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
         IconText()
         break
       }
-
       case 'overlay': {
-        const overlayId = switcherDoucmentIdSelector('switcher-detached') as HTMLInputElement
+        const overlayId = switcherDoucmentIdSelector('switcher-icon-overlay') as HTMLInputElement
         if (overlayId) {
           overlayId.checked = true
         }
         iconOverlayFn()
         break
       }
-
       case 'detached': {
         const detachedId = switcherDoucmentIdSelector('switcher-detached') as HTMLInputElement
         if (detachedId) {
@@ -810,7 +826,6 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
         DetachedFn()
         break
       }
-
       case 'doublemenu': {
         const doubleId = switcherDoucmentIdSelector('switcher-double-menu') as HTMLInputElement
         if (doubleId) {
@@ -819,13 +834,12 @@ export const LocalStorageBackup = (setpageloading: (loading: boolean) => void) =
         DoubletFn()
         break
       }
-
       default: {
-        const defaultbutton = switcherDoucmentIdSelector(
+        const defaultButton = switcherDoucmentIdSelector(
           'switcher-default-menu'
         ) as HTMLInputElement
-        if (defaultbutton) {
-          defaultbutton.checked = true
+        if (defaultButton) {
+          defaultButton.checked = true
         }
         break
       }

@@ -1,5 +1,3 @@
-export type ContactSource = 'linkedin' | 'referral' | 'website' | 'event' | 'other'
-
 export interface Company {
   name: string
   legalName?: string
@@ -16,11 +14,12 @@ export interface Company {
   bankSwift?: string
 }
 
+/** Matches backend `Contact` JSON (client.contact_info). */
 export interface Contact {
-  phone: string
-  personalAddress?: string
-  imageUrl?: string
-  source: ContactSource
+  phone?: string | null
+  personalAddress?: string | null
+  imageUrl?: string | null
+  role?: string | null
 }
 
 export interface Client {

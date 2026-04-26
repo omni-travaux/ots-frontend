@@ -92,9 +92,13 @@ const invoiceApi = {
     if (receiptFile) {
       formData.append('receipt', receiptFile)
     }
-    const response = await apiClient.put<Invoice>(`/invoices/${invoiceId}/payments/${paymentId}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    const response = await apiClient.put<Invoice>(
+      `/invoices/${invoiceId}/payments/${paymentId}`,
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }
+    )
     return response.data
   },
 

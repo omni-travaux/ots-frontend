@@ -63,6 +63,7 @@ function FormStep({ title, description, fields }: FormStepProps) {
         >
           {field.type === 'select' ? (
             <Select
+              size="large"
               placeholder={field.placeholder}
               allowClear={!field.required}
               options={field.options?.map(opt => ({ label: opt.label, value: opt.value }))}
@@ -76,6 +77,7 @@ function FormStep({ title, description, fields }: FormStepProps) {
             />
           ) : (
             <Input
+              size="large"
               type={field.type === 'file' ? 'text' : field.type}
               placeholder={field.placeholder}
               maxLength={field.maxLength}

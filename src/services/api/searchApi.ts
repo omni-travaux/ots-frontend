@@ -58,7 +58,6 @@ export const searchApi = {
       url: `/clients/${c.id as number}`,
     }))
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const projects: SearchResult[] = getContent(projectsRes).map((p: any) => ({
       id: p.id as number,
       type: 'project',
@@ -67,7 +66,6 @@ export const searchApi = {
       url: `/projects/${p.id as number}`,
     }))
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const expenses: SearchResult[] = getContent(expensesRes).map((e: any) => ({
       id: e.id as number,
       type: 'expense',

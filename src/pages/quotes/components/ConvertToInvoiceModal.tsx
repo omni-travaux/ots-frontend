@@ -13,6 +13,7 @@ import {
   Space,
   Divider,
   Alert,
+  theme,
 } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { useAppDispatch } from '@redux/store.tsx'
@@ -33,6 +34,7 @@ interface Props {
 }
 
 const ConvertToInvoiceModal: React.FC<Props> = ({ open, quote, currencySymbol, onClose }) => {
+  const { token } = theme.useToken()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const [form] = Form.useForm()
@@ -188,7 +190,7 @@ const ConvertToInvoiceModal: React.FC<Props> = ({ open, quote, currencySymbol, o
                 selectedLineIds.length > 0 ? (
                   <Space>
                     <Text strong>Total sélectionné :</Text>
-                    <Text strong style={{ color: '#1890ff' }}>
+                    <Text strong style={{ color: token.colorPrimary }}>
                       {selectedTotal.toFixed(2)} {currencySymbol} HT
                     </Text>
                   </Space>

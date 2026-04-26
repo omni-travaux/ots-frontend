@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Modal, Upload, Table, Button, Space, Typography, Alert, Tag } from 'antd'
+import { Modal, Upload, Table, Button, Space, Typography, Alert, Tag, theme } from 'antd'
 import { InboxOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import * as XLSX from 'xlsx'
 import type { QuoteLine } from '@redux/features/quote'
@@ -94,6 +94,7 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
   onImport,
   currentLineCount,
 }) => {
+  const { token } = theme.useToken()
   const [parsedRows, setParsedRows] = useState<ParsedRow[]>([])
   const [fileName, setFileName] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -264,7 +265,9 @@ const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
             scroll={{ y: 350 }}
             onRow={row => ({
               style:
-                row.lineType === 'SECTION' ? { background: '#f0f5ff', fontWeight: 600 } : undefined,
+                row.lineType === 'SECTION'
+                  ? { background: token.colorPrimaryBg, fontWeight: 600 }
+                  : undefined,
             })}
           />
         </>

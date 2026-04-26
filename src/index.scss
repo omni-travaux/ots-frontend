@@ -1,8 +1,8 @@
 @forward '../src/assets/css/styles.css';
 @forward '../src/assets/css/icons.css';
+@forward '../src/assets/css/erp-global-polish.css';
 
 @forward 'simplebar-react/dist/simplebar.min.css';
-@forward 'react-datepicker/dist/react-datepicker.css';
 @forward './assets/frappe-gantt.css';
 
 .form-control[readonly] {

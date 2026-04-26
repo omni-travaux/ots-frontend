@@ -16,6 +16,13 @@ import {
   message,
   Tag,
   Alert,
+  List,
+  Flex,
+  Segmented,
+  theme,
+  Spin,
+  Collapse,
+  Empty,
 } from 'antd'
 import {
   DownloadOutlined,
@@ -28,6 +35,8 @@ import {
   DeleteOutlined,
   FileWordOutlined,
   FilePdfOutlined,
+  InfoCircleOutlined,
+  ExportOutlined,
 } from '@ant-design/icons'
 
 const { Text, Paragraph } = Typography
@@ -275,13 +284,60 @@ const isNestedConfig = (data: unknown): data is PdfTemplateConfig => {
   return 'header' in obj && typeof obj.header === 'object'
 }
 
+/** Intro commune aux onglets (un seul style d’annonce) */
+const SectionIntro: React.FC<{ title: string; description: string }> = ({ title, description }) => (
+  <Alert type="info" showIcon message={title} description={description} style={{ width: '100%' }} />
+)
+
+/** Ligne paramètre booléen — utilisée pour en-tête, options sections, pied de page */
+const SwitchRow: React.FC<{
+  label: string
+  checked: boolean
+  onChange: (v: boolean) => void
+}> = ({ label, checked, onChange }) => (
+  <Flex
+    justify="space-between"
+    align="center"
+    style={{ width: '100%', minHeight: 40 }}
+    gap={16}
+    wrap="wrap"
+  >
+    <Text>{label}</Text>
+    <Switch checked={checked} onChange={onChange} />
+  </Flex>
+)
+
 const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
   form,
   initialValues,
   value,
   onChange,
 }) => {
+  const { token } = theme.useToken()
   const [documentType, setDocumentType] = useState<'quote' | 'invoice'>('quote')
+  const [previewPdfUrl, setPreviewPdfUrl] = useState<string | null>(null)
+  const [pdfFrameLoading, setPdfFrameLoading] = useState(false)
+  const [generatingPdf, setGeneratingPdf] = useState(false)
+  const previewObjectUrlRef = useRef<string | null>(null)
+
+  const clearPdfPreview = () => {
+    if (previewObjectUrlRef.current) {
+      URL.revokeObjectURL(previewObjectUrlRef.current)
+      previewObjectUrlRef.current = null
+    }
+    setPreviewPdfUrl(null)
+    setPdfFrameLoading(false)
+  }
+
+  useEffect(
+    () => () => {
+      if (previewObjectUrlRef.current) {
+        URL.revokeObjectURL(previewObjectUrlRef.current)
+        previewObjectUrlRef.current = null
+      }
+    },
+    []
+  )
 
   // Initialize config from backend or use defaults
   const getDefaultConfig = (): PdfTemplateConfig => {
@@ -534,6 +590,7 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
   }
 
   const switchToInvoiceTemplate = () => {
+    clearPdfPreview()
     setDocumentType('invoice')
     const newFields = [
       { key: 'documentDate', label: 'Date de facturation' },
@@ -561,6 +618,7 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
   }
 
   const switchToQuoteTemplate = () => {
+    clearPdfPreview()
     setDocumentType('quote')
     const newFields = [
       { key: 'documentDate', label: 'Date' },
@@ -597,10 +655,18 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
     message.success('Configuration exportée avec succès')
   }
 
-  const generatePdf = async () => {
-    try {
-      message.loading('Génération du PDF en cours...', 0)
+  const downloadPreviewPdf = () => {
+    if (!previewPdfUrl) return
+    const a = document.createElement('a')
+    a.href = previewPdfUrl
+    a.download = `apercu-template-${documentType}-${Date.now()}.pdf`
+    a.click()
+  }
 
+  const generatePdf = async () => {
+    setGeneratingPdf(true)
+    const hide = message.loading('Génération du PDF en cours…', 0)
+    try {
       const sampleData = {
         company: {
           name: 'Omni Travaux & Solutions',
@@ -677,113 +743,96 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
         }),
       })
 
-      message.destroy()
-
       if (response.ok) {
         const blob = await response.blob()
+        if (previewObjectUrlRef.current) {
+          URL.revokeObjectURL(previewObjectUrlRef.current)
+        }
         const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `preview-${documentType}.pdf`
-        a.click()
-        URL.revokeObjectURL(url)
-        message.success('PDF généré avec succès')
+        previewObjectUrlRef.current = url
+        setPreviewPdfUrl(url)
+        setPdfFrameLoading(true)
+        message.success('Aperçu PDF prêt (comme sur la fiche facture)')
       } else {
         message.error('Erreur lors de la génération du PDF')
       }
     } catch (error) {
-      message.destroy()
       console.error('Error generating PDF:', error)
       message.error('Erreur de connexion au serveur')
+    } finally {
+      hide()
+      setGeneratingPdf(false)
     }
   }
 
   const headerTab = (
     <Space direction="vertical" style={{ width: '100%' }} size="large">
-      <Alert
-        message="Configuration de l'en-tête"
-        description="Personnalisez l'apparence de l'en-tête de votre document PDF"
-        type="info"
-        showIcon
+      <SectionIntro
+        title="En-tête du PDF"
+        description="Filtres d’affichage et format du titre. Un seul jeu de paramètres s’applique aux devis et factures en sortie."
+      />
+
+      <List
+        size="small"
+        split
+        dataSource={[
+          {
+            k: 'enabled' as const,
+            label: "Activer l'en-tête",
+            checked: config.header.enabled,
+          },
+          { k: 'showLogo' as const, label: 'Afficher le logo', checked: config.header.showLogo },
+          {
+            k: 'showTagline' as const,
+            label: 'Afficher le slogan',
+            checked: config.header.showTagline,
+          },
+          {
+            k: 'showAddress' as const,
+            label: "Afficher l'adresse",
+            checked: config.header.showAddress,
+          },
+          {
+            k: 'showDivider' as const,
+            label: 'Afficher la ligne de séparation',
+            checked: config.header.showDivider,
+          },
+        ]}
+        renderItem={row => (
+          <List.Item
+            style={{ paddingLeft: 0, paddingRight: 0, borderColor: token.colorBorderSecondary }}
+          >
+            <SwitchRow
+              label={row.label}
+              checked={row.checked}
+              onChange={c => updateConfig('header', row.k, c)}
+            />
+          </List.Item>
+        )}
       />
 
       <div>
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
-          <div>
-            <Text>Activer l'en-tête</Text>
-            <div style={{ marginTop: 8 }}>
-              <Switch
-                checked={config.header.enabled}
-                onChange={checked => updateConfig('header', 'enabled', checked)}
-              />
-            </div>
+        <div style={{ marginBottom: 8 }}>
+          <Text strong>Format du titre</Text>
+          <div style={{ fontSize: 12, color: token.colorTextSecondary, marginTop: 4 }}>
+            Utilisez {'{number}'} pour insérer le numéro du document
           </div>
-
-          <div>
-            <Text>Afficher le logo</Text>
-            <div style={{ marginTop: 8 }}>
-              <Switch
-                checked={config.header.showLogo}
-                onChange={checked => updateConfig('header', 'showLogo', checked)}
-              />
-            </div>
-          </div>
-
-          <div>
-            <Text>Afficher le slogan</Text>
-            <div style={{ marginTop: 8 }}>
-              <Switch
-                checked={config.header.showTagline}
-                onChange={checked => updateConfig('header', 'showTagline', checked)}
-              />
-            </div>
-          </div>
-
-          <div>
-            <Text>Afficher l'adresse</Text>
-            <div style={{ marginTop: 8 }}>
-              <Switch
-                checked={config.header.showAddress}
-                onChange={checked => updateConfig('header', 'showAddress', checked)}
-              />
-            </div>
-          </div>
-
-          <div>
-            <Text>Afficher la ligne de séparation</Text>
-            <div style={{ marginTop: 8 }}>
-              <Switch
-                checked={config.header.showDivider}
-                onChange={checked => updateConfig('header', 'showDivider', checked)}
-              />
-            </div>
-          </div>
-
-          <div>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Format du titre</Text>
-              <div style={{ fontSize: 12, color: '#666' }}>
-                Utilisez {'{number}'} pour insérer le numéro du document
-              </div>
-            </div>
-            <Input
-              value={config.header.titleFormat}
-              onChange={e => updateConfig('header', 'titleFormat', e.target.value)}
-              placeholder="DEVIS N° {number}"
-            />
-          </div>
-        </Space>
+        </div>
+        <Input
+          value={config.header.titleFormat}
+          onChange={e => updateConfig('header', 'titleFormat', e.target.value)}
+          placeholder="DEVIS N° {number}"
+          size="large"
+        />
       </div>
     </Space>
   )
 
   const sectionsTab = (
     <Space direction="vertical" style={{ width: '100%' }} size="large">
-      <Alert
-        message="Configuration des sections"
-        description="Gérez les sections et champs affichés dans votre document"
-        type="info"
-        showIcon
+      <SectionIntro
+        title="Sections & champs"
+        description="Titres, lignes de détail et options d’affichage communs au PDF. Le type Devis / Facture charge des préréglages (titres, champs) — vous gardez une seule configuration enregistrée."
       />
 
       <div>
@@ -847,55 +896,46 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
           Ajouter un champ
         </Button>
 
-        <Divider orientation="left">Options d'affichage</Divider>
+        <Divider orientation="left">Options d&apos;affichage</Divider>
 
-        <Row gutter={[16, 16]}>
-          <Col span={12}>
-            <Space direction="vertical">
-              <Text>Afficher l'adresse client</Text>
-              <Switch
-                checked={config.sections.showClientAddress}
-                onChange={checked => updateConfig('sections', 'showClientAddress', checked)}
+        <List
+          size="small"
+          split
+          dataSource={[
+            {
+              k: 'showClientAddress' as const,
+              label: "Afficher l'adresse client",
+              checked: config.sections.showClientAddress,
+            },
+            {
+              k: 'showClientPhone' as const,
+              label: 'Afficher le téléphone client',
+              checked: config.sections.showClientPhone,
+            },
+            { k: 'showVat' as const, label: 'Afficher la TVA', checked: config.sections.showVat },
+            {
+              k: 'showPaymentInfo' as const,
+              label: 'Afficher modalités de paiement',
+              checked: config.sections.showPaymentInfo,
+            },
+            {
+              k: 'showSignature' as const,
+              label: 'Afficher la signature',
+              checked: config.sections.showSignature,
+            },
+          ]}
+          renderItem={row => (
+            <List.Item
+              style={{ paddingLeft: 0, paddingRight: 0, borderColor: token.colorBorderSecondary }}
+            >
+              <SwitchRow
+                label={row.label}
+                checked={row.checked}
+                onChange={c => updateConfig('sections', row.k, c)}
               />
-            </Space>
-          </Col>
-          <Col span={12}>
-            <Space direction="vertical">
-              <Text>Afficher le téléphone client</Text>
-              <Switch
-                checked={config.sections.showClientPhone}
-                onChange={checked => updateConfig('sections', 'showClientPhone', checked)}
-              />
-            </Space>
-          </Col>
-          <Col span={12}>
-            <Space direction="vertical">
-              <Text>Afficher la TVA</Text>
-              <Switch
-                checked={config.sections.showVat}
-                onChange={checked => updateConfig('sections', 'showVat', checked)}
-              />
-            </Space>
-          </Col>
-          <Col span={12}>
-            <Space direction="vertical">
-              <Text>Afficher modalités de paiement</Text>
-              <Switch
-                checked={config.sections.showPaymentInfo}
-                onChange={checked => updateConfig('sections', 'showPaymentInfo', checked)}
-              />
-            </Space>
-          </Col>
-          <Col span={12}>
-            <Space direction="vertical">
-              <Text>Afficher la signature</Text>
-              <Switch
-                checked={config.sections.showSignature}
-                onChange={checked => updateConfig('sections', 'showSignature', checked)}
-              />
-            </Space>
-          </Col>
-        </Row>
+            </List.Item>
+          )}
+        />
 
         <Divider orientation="left">Textes personnalisés</Divider>
 
@@ -924,76 +964,76 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
 
   const footerTab = (
     <Space direction="vertical" style={{ width: '100%' }} size="large">
-      <Alert
-        message="Configuration du pied de page"
-        description="Personnalisez le pied de page de votre document"
-        type="info"
-        showIcon
+      <SectionIntro
+        title="Pied de page"
+        description="Numérotation, mention légale (sinon repli sur les infos société enregistrées)."
+      />
+
+      <List
+        size="small"
+        split
+        dataSource={[
+          {
+            k: 'enabled' as const,
+            label: 'Activer le pied de page',
+            checked: config.footer.enabled,
+          },
+          {
+            k: 'showPageNumbers' as const,
+            label: 'Afficher les numéros de page',
+            checked: config.footer.showPageNumbers,
+          },
+        ]}
+        renderItem={row => (
+          <List.Item
+            style={{ paddingLeft: 0, paddingRight: 0, borderColor: token.colorBorderSecondary }}
+          >
+            <SwitchRow
+              label={row.label}
+              checked={row.checked}
+              onChange={c => updateConfig('footer', row.k, c)}
+            />
+          </List.Item>
+        )}
       />
 
       <div>
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
-          <div>
-            <Text>Activer le pied de page</Text>
-            <div style={{ marginTop: 8 }}>
-              <Switch
-                checked={config.footer.enabled}
-                onChange={checked => updateConfig('footer', 'enabled', checked)}
-              />
-            </div>
+        <div style={{ marginBottom: 8 }}>
+          <Text strong>Format numéro de page</Text>
+          <div style={{ fontSize: 12, color: token.colorTextSecondary, marginTop: 4 }}>
+            Utilisez {'{current}'} pour la page actuelle et {'{total}'} pour le total
           </div>
+        </div>
+        <Input
+          value={config.footer.pageNumberFormat}
+          onChange={e => updateConfig('footer', 'pageNumberFormat', e.target.value)}
+          placeholder="Page {current} / {total}"
+          size="large"
+        />
+      </div>
 
-          <div>
-            <Text>Afficher les numéros de page</Text>
-            <div style={{ marginTop: 8 }}>
-              <Switch
-                checked={config.footer.showPageNumbers}
-                onChange={checked => updateConfig('footer', 'showPageNumbers', checked)}
-              />
-            </div>
+      <div>
+        <div style={{ marginBottom: 8 }}>
+          <Text strong>Mention légale</Text>
+          <div style={{ fontSize: 12, color: token.colorTextSecondary, marginTop: 4 }}>
+            Si vide, les informations légales de la société seront utilisées automatiquement.
           </div>
-
-          <div>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Format numéro de page</Text>
-              <div style={{ fontSize: 12, color: '#666' }}>
-                Utilisez {'{current}'} pour la page actuelle et {'{total}'} pour le total
-              </div>
-            </div>
-            <Input
-              value={config.footer.pageNumberFormat}
-              onChange={e => updateConfig('footer', 'pageNumberFormat', e.target.value)}
-              placeholder="Page {current} / {total}"
-            />
-          </div>
-
-          <div>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Mention légale</Text>
-              <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
-                Affiché dans le pied de page. Si vide, les informations légales de la société seront
-                utilisées automatiquement.
-              </div>
-            </div>
-            <QuillEditor
-              value={config.footer.legalNotice || ''}
-              onChange={val => updateConfig('footer', 'legalNotice', val)}
-              placeholder="Votre mention légale personnalisée (optionnel)..."
-              minHeight={120}
-            />
-          </div>
-        </Space>
+        </div>
+        <QuillEditor
+          value={config.footer.legalNotice || ''}
+          onChange={val => updateConfig('footer', 'legalNotice', val)}
+          placeholder="Mention légale personnalisée (optionnel)…"
+          minHeight={120}
+        />
       </div>
     </Space>
   )
 
   const tableTab = (
     <Space direction="vertical" style={{ width: '100%' }} size="large">
-      <Alert
-        message="Configuration du tableau"
-        description="Personnalisez les en-têtes de colonnes et leurs largeurs"
-        type="info"
-        showIcon
+      <SectionIntro
+        title="Tableau des lignes"
+        description="En-têtes de colonnes et poids de largeur relatifs (somme = répartition sur la ligne)."
       />
 
       <div>
@@ -1072,114 +1112,132 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
 
   const numberingTab = (
     <Space direction="vertical" style={{ width: '100%' }} size="large">
-      <Alert
-        message="Configuration de la numérotation"
-        description="Gérez les préfixes et numérotations des documents"
-        type="info"
-        showIcon
+      <SectionIntro
+        title="Numérotation & formats"
+        description="Préfixes et prochains numéros côté PDF / documents (alignés sur votre back-office). Options communes de date et de remises."
       />
 
-      <Card title="Numérotation Devis" size="small">
-        <Row gutter={16}>
-          <Col xs={24} sm={12}>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Préfixe Devis</Text>
-            </div>
-            <Input
-              value={config.numbering.quotePrefix}
-              onChange={e => updateConfig('numbering', 'quotePrefix', e.target.value)}
-              placeholder="DEVIS"
-            />
-          </Col>
-          <Col xs={24} sm={12}>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Prochain numéro Devis</Text>
-            </div>
-            <InputNumber
-              min={1}
-              value={config.numbering.nextQuoteNumber}
-              onChange={value => updateConfig('numbering', 'nextQuoteNumber', value ?? 1)}
-              style={{ width: '100%' }}
-            />
-          </Col>
-        </Row>
-      </Card>
+      <Row gutter={[16, 16]}>
+        <Col xs={24} lg={8}>
+          <Card
+            size="small"
+            title="Devis"
+            style={{ height: '100%', borderColor: token.colorBorderSecondary }}
+          >
+            <Space direction="vertical" style={{ width: '100%' }} size="middle">
+              <div>
+                <Text type="secondary">Préfixe</Text>
+                <Input
+                  value={config.numbering.quotePrefix}
+                  onChange={e => updateConfig('numbering', 'quotePrefix', e.target.value)}
+                  placeholder="DEVIS"
+                />
+              </div>
+              <div>
+                <Text type="secondary">Prochain n°</Text>
+                <InputNumber
+                  min={1}
+                  value={config.numbering.nextQuoteNumber}
+                  onChange={value => updateConfig('numbering', 'nextQuoteNumber', value ?? 1)}
+                  style={{ width: '100%' }}
+                />
+              </div>
+            </Space>
+          </Card>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Card
+            size="small"
+            title="Factures"
+            style={{ height: '100%', borderColor: token.colorBorderSecondary }}
+          >
+            <Space direction="vertical" style={{ width: '100%' }} size="middle">
+              <div>
+                <Text type="secondary">Préfixe</Text>
+                <Input
+                  value={config.numbering.invoicePrefix}
+                  onChange={e => updateConfig('numbering', 'invoicePrefix', e.target.value)}
+                  placeholder="FACTURE"
+                />
+              </div>
+              <div>
+                <Text type="secondary">Prochain n°</Text>
+                <InputNumber
+                  min={1}
+                  value={config.numbering.nextInvoiceNumber}
+                  onChange={value => updateConfig('numbering', 'nextInvoiceNumber', value ?? 1)}
+                  style={{ width: '100%' }}
+                />
+              </div>
+            </Space>
+          </Card>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Card
+            size="small"
+            title="Bons de livraison"
+            style={{ height: '100%', borderColor: token.colorBorderSecondary }}
+          >
+            <Space direction="vertical" style={{ width: '100%' }} size="middle">
+              <div>
+                <Text type="secondary">Préfixe</Text>
+                <Input
+                  value={config.numbering.deliveryPrefix}
+                  onChange={e => updateConfig('numbering', 'deliveryPrefix', e.target.value)}
+                  placeholder="BL"
+                />
+              </div>
+              <div>
+                <Text type="secondary">Prochain n°</Text>
+                <InputNumber
+                  min={1}
+                  value={config.numbering.nextDeliveryNumber}
+                  onChange={value => updateConfig('numbering', 'nextDeliveryNumber', value ?? 1)}
+                  style={{ width: '100%' }}
+                />
+              </div>
+            </Space>
+          </Card>
+        </Col>
+      </Row>
 
-      <Card title="Numérotation Factures" size="small">
-        <Row gutter={16}>
-          <Col xs={24} sm={12}>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Préfixe Facture</Text>
-            </div>
-            <Input
-              value={config.numbering.invoicePrefix}
-              onChange={e => updateConfig('numbering', 'invoicePrefix', e.target.value)}
-              placeholder="FACTURE"
-            />
-          </Col>
-          <Col xs={24} sm={12}>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Prochain numéro Facture</Text>
-            </div>
-            <InputNumber
-              min={1}
-              value={config.numbering.nextInvoiceNumber}
-              onChange={value => updateConfig('numbering', 'nextInvoiceNumber', value ?? 1)}
-              style={{ width: '100%' }}
-            />
-          </Col>
-        </Row>
-      </Card>
-
-      <Card title="Numérotation Bons de Livraison" size="small">
-        <Row gutter={16}>
-          <Col xs={24} sm={12}>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Préfixe BL</Text>
-            </div>
-            <Input
-              value={config.numbering.deliveryPrefix}
-              onChange={e => updateConfig('numbering', 'deliveryPrefix', e.target.value)}
-              placeholder="BL"
-            />
-          </Col>
-          <Col xs={24} sm={12}>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Prochain numéro BL</Text>
-            </div>
-            <InputNumber
-              min={1}
-              value={config.numbering.nextDeliveryNumber}
-              onChange={value => updateConfig('numbering', 'nextDeliveryNumber', value ?? 1)}
-              style={{ width: '100%' }}
-            />
-          </Col>
-        </Row>
-      </Card>
-
-      <Card title="Options d'affichage" size="small">
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
-          <div>
-            <Text>Afficher les remises</Text>
-            <div style={{ marginTop: 8 }}>
-              <Switch
-                checked={config.numbering.showDiscount}
-                onChange={checked => updateConfig('numbering', 'showDiscount', checked)}
+      <Card
+        size="small"
+        title="Options d'affichage (document)"
+        style={{ borderColor: token.colorBorderSecondary }}
+      >
+        <List
+          size="small"
+          split
+          dataSource={[
+            {
+              k: 'showDiscount' as const,
+              label: 'Afficher les remises sur les lignes',
+              checked: config.numbering.showDiscount,
+            },
+          ]}
+          renderItem={row => (
+            <List.Item style={{ paddingLeft: 0, paddingRight: 0, border: 'none' }}>
+              <SwitchRow
+                label={row.label}
+                checked={row.checked}
+                onChange={c => updateConfig('numbering', row.k, c)}
               />
-            </div>
-          </div>
-
-          <div>
-            <div style={{ marginBottom: 8 }}>
-              <Text strong>Format de date</Text>
-            </div>
-            <Input
-              value={config.numbering.dateFormat}
-              onChange={e => updateConfig('numbering', 'dateFormat', e.target.value)}
-              placeholder="dd/MM/yyyy"
-            />
-          </div>
-        </Space>
+            </List.Item>
+          )}
+        />
+        <Divider style={{ margin: '12px 0' }} />
+        <div>
+          <Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
+            Format de date
+          </Text>
+          <Input
+            value={config.numbering.dateFormat}
+            onChange={e => updateConfig('numbering', 'dateFormat', e.target.value)}
+            placeholder="dd/MM/yyyy"
+            size="large"
+          />
+        </div>
       </Card>
     </Space>
   )
@@ -1233,97 +1291,203 @@ const PdfTemplateEditor: React.FC<PdfTemplateEditorProps> = ({
   ]
 
   return (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
-      {/* Document Type Selector */}
-      <Card>
-        <Space>
-          <Text strong>Type de document :</Text>
-          <Button
-            type={documentType === 'quote' ? 'primary' : 'default'}
-            icon={<FileWordOutlined />}
-            onClick={switchToQuoteTemplate}
-          >
-            Devis
-          </Button>
-          <Button
-            type={documentType === 'invoice' ? 'primary' : 'default'}
-            icon={<FilePdfOutlined />}
-            onClick={switchToInvoiceTemplate}
-          >
-            Facture
-          </Button>
-          <Tag color={documentType === 'quote' ? 'blue' : 'green'}>
-            {documentType === 'quote' ? 'Template Devis' : 'Template Facture'}
-          </Tag>
-        </Space>
-      </Card>
-
-      <Row gutter={24}>
-        {/* Configuration Panel */}
-        <Col xs={24} lg={16}>
-          <Card>
-            <Tabs items={items} />
-          </Card>
-        </Col>
-
-        {/* Preview Panel */}
-        <Col xs={24} lg={8}>
-          <Card title="Aperçu Configuration" extra={<SettingOutlined />}>
-            <Space direction="vertical" style={{ width: '100%' }} size="middle">
-              <Alert
-                message="Configuration JSON"
-                description="Voici la configuration actuelle de votre template"
-                type="success"
-                showIcon
+    <div className="erp-pdf-template-editor" style={{ width: '100%' }}>
+      <Space direction="vertical" size="large" style={{ width: '100%' }}>
+        <Card
+          styles={{ body: { paddingBlock: 16 } }}
+          style={{
+            borderColor: token.colorBorderSecondary,
+            borderRadius: token.borderRadiusLG,
+            background: token.colorFillAlter,
+          }}
+        >
+          <Flex wrap="wrap" gap={16} align="center" justify="space-between">
+            <div style={{ minWidth: 200 }}>
+              <Text strong style={{ display: 'block', marginBottom: 8 }}>
+                Préréglage d’aperçu
+              </Text>
+              <Segmented
+                value={documentType}
+                onChange={v =>
+                  v === 'quote' ? switchToQuoteTemplate() : switchToInvoiceTemplate()
+                }
+                options={[
+                  { label: 'Devis', value: 'quote', icon: <FileWordOutlined /> },
+                  { label: 'Facture', value: 'invoice', icon: <FilePdfOutlined /> },
+                ]}
+                block
+                size="large"
               />
+            </div>
+            <Flex vertical style={{ flex: '1 1 280px', maxWidth: 520 }} gap={4}>
+              <Text type="secondary" style={{ fontSize: 13 }}>
+                <InfoCircleOutlined style={{ marginRight: 6 }} />
+                Un seul jeu de paramètres est enregistré. Le préréglage charge titre, champs de
+                détail et textes typiques (devis vs facture) ; vous les affinez dans les onglets à
+                gauche.
+              </Text>
+            </Flex>
+            <Tag color={documentType === 'quote' ? 'blue' : 'green'} style={{ margin: 0 }}>
+              Aperçu : {documentType === 'quote' ? 'devis' : 'facture'}
+            </Tag>
+          </Flex>
+        </Card>
 
-              <div
-                style={{
-                  background: '#f5f5f5',
-                  padding: 12,
-                  borderRadius: 4,
-                  maxHeight: 500,
-                  overflow: 'auto',
-                }}
-              >
-                <pre
-                  style={{
-                    margin: 0,
-                    fontSize: 11,
-                    lineHeight: 1.5,
-                    fontFamily: 'Monaco, monospace',
-                  }}
-                >
-                  {JSON.stringify(config, null, 2)}
-                </pre>
-              </div>
+        <Row gutter={[20, 20]}>
+          <Col xs={24} lg={16}>
+            <Card
+              styles={{ body: { paddingTop: 8 } }}
+              style={{
+                borderColor: token.colorBorderSecondary,
+                borderRadius: token.borderRadiusLG,
+              }}
+            >
+              <Tabs
+                size="middle"
+                items={items}
+                tabBarGutter={12}
+                className="erp-pdf-template-tabs"
+              />
+            </Card>
+          </Col>
 
-              <Space direction="vertical" style={{ width: '100%' }} size="small">
-                <Button type="primary" icon={<DownloadOutlined />} onClick={exportConfig} block>
-                  Exporter Config
-                </Button>
+          <Col xs={24} lg={8}>
+            <Card
+              title={
+                <Space>
+                  <FilePdfOutlined />
+                  Aperçu & export
+                </Space>
+              }
+              style={{
+                borderColor: token.colorBorderSecondary,
+                borderRadius: token.borderRadiusLG,
+              }}
+            >
+              <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                <Text type="secondary" style={{ fontSize: 13 }}>
+                  Aperçu intégré du PDF d’exemple (même principe que l’onglet « Aperçu PDF » d’une
+                  facture). Régénérez après chaque changement de paramètres.
+                </Text>
                 <Button
                   type="primary"
                   icon={<EyeOutlined />}
                   onClick={generatePdf}
-                  style={{ background: '#52c41a', borderColor: '#52c41a' }}
+                  size="large"
                   block
+                  loading={generatingPdf}
+                  style={{ background: token.colorSuccess, borderColor: token.colorSuccess }}
                 >
-                  Aperçu PDF
+                  Générer l’aperçu PDF
                 </Button>
+                {previewPdfUrl ? (
+                  <Space wrap style={{ width: '100%' }}>
+                    <Button
+                      type="primary"
+                      icon={<ExportOutlined />}
+                      onClick={() => window.open(previewPdfUrl, '_blank', 'noopener,noreferrer')}
+                    >
+                      Ouvrir dans un nouvel onglet
+                    </Button>
+                    <Button icon={<DownloadOutlined />} onClick={downloadPreviewPdf}>
+                      Télécharger le PDF
+                    </Button>
+                  </Space>
+                ) : null}
+                {previewPdfUrl ? (
+                  <Card
+                    size="small"
+                    style={{
+                      borderColor: token.colorBorderSecondary,
+                      overflow: 'hidden',
+                      boxShadow: token.boxShadowTertiary,
+                    }}
+                    styles={{ body: { padding: 0 } }}
+                  >
+                    <div
+                      style={{
+                        position: 'relative',
+                        minHeight: 280,
+                        height: 'min(52vh, 640px)',
+                        background: token.colorFillAlter,
+                      }}
+                    >
+                      {pdfFrameLoading ? (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            zIndex: 1,
+                            background: token.colorFillAlter,
+                          }}
+                        >
+                          <Spin size="large" tip="Chargement du PDF…" />
+                        </div>
+                      ) : null}
+                      <iframe
+                        key={previewPdfUrl}
+                        title="Aperçu PDF — template"
+                        src={previewPdfUrl}
+                        onLoad={() => setPdfFrameLoading(false)}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          minHeight: 280,
+                          border: 'none',
+                          display: 'block',
+                        }}
+                      />
+                    </div>
+                  </Card>
+                ) : (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    imageStyle={{ height: 48 }}
+                    description="Aucun aperçu. Utilisez le bouton ci-dessus pour générer le PDF d’exemple."
+                  />
+                )}
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  Si l’iframe reste vide, ouvrez le PDF dans un nouvel onglet (politiques
+                  d’affichage du navigateur / PDF).
+                </Text>
+                <Button icon={<DownloadOutlined />} onClick={exportConfig} size="large" block>
+                  Exporter la configuration (JSON)
+                </Button>
+                <Collapse
+                  size="small"
+                  items={[
+                    {
+                      key: 'json',
+                      label: 'Configuration (JSON) — débogage',
+                      children: (
+                        <div
+                          style={{
+                            maxHeight: 200,
+                            overflow: 'auto',
+                            fontSize: 11,
+                            lineHeight: 1.5,
+                            fontFamily: 'var(--ant-font-family-code, Monaco, Consolas, monospace)',
+                          }}
+                        >
+                          <pre
+                            style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}
+                          >
+                            {JSON.stringify(config, null, 2)}
+                          </pre>
+                        </div>
+                      ),
+                    },
+                  ]}
+                />
               </Space>
-
-              <Alert
-                message="💡 Astuce"
-                description="Cliquez sur 'Aperçu PDF' pour générer un exemple avec votre configuration actuelle."
-                type="info"
-                showIcon
-              />
-            </Space>
-          </Card>
-        </Col>
-      </Row>
-    </Space>
+            </Card>
+          </Col>
+        </Row>
+      </Space>
+    </div>
   )
 }
 

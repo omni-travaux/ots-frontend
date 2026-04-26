@@ -1,5 +1,17 @@
 import React from 'react'
-import { Space, Switch, Typography, Upload, Avatar, Card, Alert, Divider, Row, Col } from 'antd'
+import {
+  Space,
+  Typography,
+  Upload,
+  Avatar,
+  Card,
+  Alert,
+  Divider,
+  Row,
+  Col,
+  theme,
+  Segmented,
+} from 'antd'
 import {
   InfoCircleOutlined,
   BankOutlined,
@@ -29,6 +41,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
   onLogoChange,
   onRemoveLogo,
 }) => {
+  const { token } = theme.useToken()
   const uploadProps: UploadProps = {
     name: 'file',
     accept: 'image/*',
@@ -60,23 +73,52 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
 
   return (
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <Card size="small">
-        <Space direction="horizontal" style={{ width: '100%', justifyContent: 'space-between' }}>
-          <Space direction="vertical" size={0}>
+      <Card
+        size="small"
+        style={{
+          borderColor: token.colorBorderSecondary,
+          background: token.colorFillAlter,
+        }}
+      >
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <div>
             <Title level={5} style={{ margin: 0 }}>
-              Informations entreprise
+              Fiche entreprise
             </Title>
-            <Text type="secondary">Associer ce contact à une entreprise (optionnel)</Text>
-          </Space>
-          <Switch checked={addCompany} onChange={onToggleCompany} />
+            <Text type="secondary" style={{ display: 'block', marginTop: 4 }}>
+              Choisissez si ce contact représente une société à facturer (ICE, siège, etc.) ou un
+              particulier / contact sans structure.
+            </Text>
+          </div>
+          <Segmented
+            block
+            size="large"
+            value={addCompany ? 'company' : 'individual'}
+            onChange={v => onToggleCompany(v === 'company')}
+            options={[
+              {
+                label: 'Particulier — pas de fiche société',
+                value: 'individual',
+              },
+              {
+                label: 'Entreprise — ICE, siège, banque…',
+                value: 'company',
+              },
+            ]}
+          />
         </Space>
       </Card>
 
       {addCompany && (
         <Space direction="vertical" size="large" style={{ width: '100%' }}>
-          {}
           {onLogoChange && (
-            <Card size="small" style={{ background: '#fafafa' }}>
+            <Card
+              size="small"
+              style={{
+                background: token.colorFillAlter,
+                borderColor: token.colorBorderSecondary,
+              }}
+            >
               <Space direction="vertical" size="small" style={{ width: '100%' }}>
                 <Text strong>Logo de l'entreprise (optionnel)</Text>
                 <Space size="large" align="center">
@@ -85,7 +127,10 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
                     shape="square"
                     src={logoPreview}
                     icon={!logoPreview && <ShopOutlined />}
-                    style={{ border: '2px solid #d9d9d9', borderRadius: '8px' }}
+                    style={{
+                      border: `2px solid ${token.colorBorderSecondary}`,
+                      borderRadius: token.borderRadiusLG,
+                    }}
                   />
                   <Space direction="vertical">
                     <Upload {...uploadProps}>
@@ -114,7 +159,6 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             </Card>
           )}
 
-          {}
           <div>
             <Divider orientation="left">
               <Space>
@@ -131,7 +175,6 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             </Row>
           </div>
 
-          {}
           <div>
             <Divider orientation="left">
               <Space>
@@ -154,7 +197,6 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
             </Row>
           </div>
 
-          {}
           <div>
             <Divider orientation="left">
               <Space>
@@ -175,7 +217,7 @@ const ClientCompanyStep: React.FC<ClientCompanyStepProps> = ({
 
       {!addCompany && (
         <Alert
-          message="Les informations d'entreprise sont optionnelles. Activez le bouton ci-dessus pour les ajouter."
+          message="Vous pourrez ajouter une fiche entreprise plus tard depuis la fiche client."
           type="info"
           showIcon
           icon={<InfoCircleOutlined />}

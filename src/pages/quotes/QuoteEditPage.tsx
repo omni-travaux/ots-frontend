@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Card, Button, Space, Spin, message } from 'antd'
+import { Button, Card, Spin, message, theme, Typography } from 'antd'
 import { ArrowLeftOutlined } from '@ant-design/icons'
 import { QuoteForm } from './components'
 import { useAppDispatch } from '@redux/store.tsx'
@@ -8,8 +8,13 @@ import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { fetchQuoteById, updateQuote } from '@redux/features/quote'
 import type { Quote } from '@redux/features/quote'
+import Seo from '@/shared/layouts-components/seo/seo'
+import { PageHero } from '@/components/ui'
+
+const { Text } = Typography
 
 const DevisEditPage: React.FC = () => {
+  const { token } = theme.useToken()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
@@ -46,7 +51,7 @@ const DevisEditPage: React.FC = () => {
 
   if (loading && !devis) {
     return (
-      <div style={{ padding: '24px', textAlign: 'center' }}>
+      <div className="erp-page-shell" style={{ paddingTop: 48, textAlign: 'center' }}>
         <Spin size="large" />
       </div>
     )
@@ -54,32 +59,39 @@ const DevisEditPage: React.FC = () => {
 
   if (!devis) {
     return (
-      <div style={{ padding: '24px' }}>
-        <Card>
-          <p>Devis non trouvé</p>
-          <Button onClick={handleCancel}>Retour à la liste</Button>
+      <div className="erp-page-shell">
+        <Card
+          style={{
+            borderRadius: token.borderRadiusLG,
+            borderColor: token.colorBorderSecondary,
+            boxShadow: token.boxShadowTertiary,
+          }}
+        >
+          <Text type="secondary">Devis non trouvé</Text>
+          <div style={{ marginTop: 16 }}>
+            <Button type="primary" onClick={handleCancel}>
+              Retour à la liste
+            </Button>
+          </div>
         </Card>
       </div>
     )
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      <Card
-        title={
-          <Space>
-            <Button type="text" icon={<ArrowLeftOutlined />} onClick={handleCancel}>
-              Retour à la liste
-            </Button>
-            <span style={{ marginLeft: 16, fontSize: 20, fontWeight: 600 }}>
-              Modifier le Devis {devis.number}
-            </span>
-          </Space>
+    <div className="erp-page-shell">
+      <Seo title={`Modifier devis ${devis.number}`} />
+      <PageHero
+        eyebrow="DEVIS"
+        title={`Modifier · ${devis.number}`}
+        subtitle={devis.subject}
+        extra={
+          <Button icon={<ArrowLeftOutlined />} onClick={handleCancel}>
+            Retour à la liste
+          </Button>
         }
-        bordered={false}
-      >
-        <QuoteForm devis={devis} onSave={handleSave} onCancel={handleCancel} loading={loading} />
-      </Card>
+      />
+      <QuoteForm devis={devis} onSave={handleSave} onCancel={handleCancel} loading={loading} />
     </div>
   )
 }

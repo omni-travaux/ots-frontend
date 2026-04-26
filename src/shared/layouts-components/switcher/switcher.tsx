@@ -41,7 +41,7 @@ import {
   updateBackgroundColor,
   LocalStorageBackup,
 } from '../../data/switcherdata/switcherdata'
-import { Initialload, type InitialLoadContextType } from '../../../contextapi'
+import { Initialload } from '../../../contextapi'
 
 interface SwitcherProps {
   show?: boolean
@@ -59,31 +59,30 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
       subscription.unsubscribe()
     }
   }, [])
-  const theme: InitialLoadContextType = use(Initialload)!
+  const theme = use(Initialload)
 
   useEffect(() => {
-    if (!theme?.pageloading) {
-      LocalStorageBackup(theme?.setpageloading)
+    if (theme && !theme.pageloading) {
+      LocalStorageBackup(theme.setpageloading)
     }
-  }, [])
+  }, [theme])
 
   return (
     <Fragment>
-      {}
       <TabContainer defaultActiveKey={0}>
         <Offcanvas
-          className="offcanvas-end"
+          className="offcanvas-end erp-theme-switcher"
           placement="end"
-          show={show}
-          onHide={handleClose}
-          tabIndex="-1"
+          show={show ?? false}
+          onHide={() => handleClose?.()}
+          tabIndex={-1}
           id="switcher-canvas"
           aria-labelledby="offcanvasRightLabel"
         >
-          <OffcanvasHeader className="border-bottom d-block p-0">
+          <OffcanvasHeader className="border-bottom d-block p-0 erp-theme-switcher__header">
             <div className="d-flex align-items-center justify-content-between p-3">
               <OffcanvasTitle className="text-default" id="offcanvasRightLabel">
-                Switcher
+                Thème & interface
               </OffcanvasTitle>
               <SpkButton
                 Buttontype="button"
@@ -91,10 +90,10 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                 Customclass="btn-close"
                 onClickfunc={handleClose}
                 data-bs-dismiss="offcanvas"
-                aria-label="Close"
+                aria-label="Fermer le panneau"
               ></SpkButton>
             </div>
-            <nav className="border-top border-block-start-dashed">
+            <nav className="border-top border-block-start-dashed" aria-label="Sections du thème">
               <Nav className="nav-tabs nav-justified" id="switcher-main-tab" role="tablist">
                 <Nav.Link
                   as="button"
@@ -107,7 +106,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   aria-controls="switcher-home"
                   aria-selected="true"
                 >
-                  Theme Styles
+                  Mise en page
                 </Nav.Link>
                 <Nav.Link
                   as="button"
@@ -120,7 +119,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   aria-controls="switcher-profile"
                   aria-selected="false"
                 >
-                  Theme Colors
+                  Couleurs
                 </Nav.Link>
               </Nav>
             </nav>
@@ -136,7 +135,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                 tabIndex={0}
               >
                 <div className="">
-                  <p className="switcher-style-head">Theme Color Mode:</p>
+                  <p className="switcher-style-head">Mode d&apos;affichage :</p>
                   <Row className="switcher-style gx-0">
                     <Col className="col-4">
                       <Form.Check className="form-check switch-select">
@@ -144,7 +143,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-light-theme"
                         >
-                          Light
+                          Clair
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -152,10 +151,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-style"
                           id="switcher-light-theme"
                           checked={variable.dataThemeMode === 'light'}
-                          onChange={_e => {
-                            console.log(_e)
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateTheme('light', 'clicked')
                           }}
@@ -168,7 +163,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-dark-theme"
                         >
-                          Dark
+                          Sombre
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -176,10 +171,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-style"
                           id="switcher-dark-theme"
                           checked={variable.dataThemeMode === 'dark'}
-                          onChange={_e => {
-                            console.log(_e)
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateTheme('dark', 'clicked')
                           }}
@@ -189,12 +180,12 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   </Row>
                 </div>
                 <div className="">
-                  <p className="switcher-style-head">Directions:</p>
+                  <p className="switcher-style-head">Sens de lecture :</p>
                   <Row className="switcher-style gx-0">
                     <Col className="col-4">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-ltr">
-                          LTR
+                          Gauche à droite
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -202,10 +193,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="direction"
                           id="switcher-ltr"
                           checked={variable.dir === 'ltr'}
-                          onChange={_e => {
-                            console.log(_e)
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setDirection('ltr')
                           }}
@@ -215,7 +202,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                     <Col className="col-4">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-rtl">
-                          RTL
+                          Droite à gauche
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -223,10 +210,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="direction"
                           id="switcher-rtl"
                           checked={variable.dir === 'rtl'}
-                          onChange={_e => {
-                            console.log(_e)
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setDirection('rtl')
                           }}
@@ -236,12 +219,12 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   </Row>
                 </div>
                 <div className="">
-                  <p className="switcher-style-head">Navigation Styles:</p>
+                  <p className="switcher-style-head">Type de navigation :</p>
                   <Row className="row switcher-style gx-0">
                     <Col className="col-4">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-vertical">
-                          Vertical
+                          Verticale
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -249,9 +232,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="navigation-style"
                           id="switcher-vertical"
                           checked={variable.dataNavLayout === 'vertical'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateLayout('vertical')
                           }}
@@ -264,7 +244,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-horizontal"
                         >
-                          Horizontal
+                          Horizontale
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -272,9 +252,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="navigation-style"
                           id="switcher-horizontal"
                           checked={variable.dataNavLayout === 'horizontal'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateLayout('horizontal')
                           }}
@@ -284,7 +261,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   </Row>
                 </div>
                 <div className="navigation-menu-styles">
-                  <p className="switcher-style-head">Vertical & Horizontal Menu Styles:</p>
+                  <p className="switcher-style-head">Comportement du menu :</p>
                   <Row className="row switcher-style gx-0 pb-2 gy-2">
                     <Col className="col-4">
                       <Form.Check className="form-check switch-select">
@@ -292,7 +269,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-menu-click"
                         >
-                          Menu Click
+                          Menu au clic
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -300,9 +277,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="navigation-menu-styles"
                           id="switcher-menu-click"
                           checked={variable.dataNavStyle === 'menu-click'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateNavStyle('menu-click', 'menu-click-closed')
                           }}
@@ -315,7 +289,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-menu-hover"
                         >
-                          Menu Hover
+                          Menu au survol
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -323,9 +297,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="navigation-menu-styles"
                           id="switcher-menu-hover"
                           checked={variable.dataNavStyle === 'menu-hover'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateNavStyle('menu-hover', 'menu-hover-closed')
                           }}
@@ -338,7 +309,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-icon-click"
                         >
-                          Icon Click
+                          Icônes (clic)
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -346,9 +317,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="navigation-menu-styles"
                           id="switcher-icon-click"
                           checked={variable.dataNavStyle === 'icon-click'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateNavStyle('icon-click', 'icon-click-closed')
                           }}
@@ -361,7 +329,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-icon-hover"
                         >
-                          Icon Hover
+                          Icônes (survol)
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -369,9 +337,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="navigation-menu-styles"
                           id="switcher-icon-hover"
                           checked={variable.dataNavStyle === 'icon-hover'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateNavStyle('icon-hover', 'icon-hover-closed')
                           }}
@@ -381,7 +346,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   </Row>
                 </div>
                 <div className="sidemenu-layout-styles">
-                  <p className="switcher-style-head">Sidemenu Layout Styles:</p>
+                  <p className="switcher-style-head">Style du menu latéral :</p>
                   <Row className="row switcher-style gx-0 pb-2 gy-2">
                     <Col sm={6} className="col-sm-6">
                       <Form.Check className="form-check switch-select">
@@ -389,17 +354,18 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-default-menu"
                         >
-                          Default Menu
+                          Menu par défaut
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
                           type="radio"
                           name="sidemenu-layout-styles"
                           id="switcher-default-menu"
-                          defaultChecked
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
+                          checked={
+                            variable.dataNavLayout === 'vertical' &&
+                            variable.dataVerticalStyle === 'overlay' &&
+                            (variable.toggled === '' || !variable.toggled)
+                          }
                           onClick={DefaultMenu}
                         />
                       </Form.Check>
@@ -410,7 +376,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-closed-menu"
                         >
-                          Closed Menu
+                          Menu replié
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -418,9 +384,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="sidemenu-layout-styles"
                           id="switcher-closed-menu"
                           checked={variable.dataVerticalStyle === 'closed'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={ClosedMenu}
                         />
                       </Form.Check>
@@ -431,7 +394,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-icontext-menu"
                         >
-                          Icon Text
+                          Icônes + texte
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -439,9 +402,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="sidemenu-layout-styles"
                           id="switcher-icontext-menu"
                           checked={variable.toggled === 'icon-text-close'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={IconText}
                         />
                       </Form.Check>
@@ -452,7 +412,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-icon-overlay"
                         >
-                          Icon Overlay
+                          Icônes en superposition
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -460,9 +420,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="sidemenu-layout-styles"
                           id="switcher-icon-overlay"
                           checked={variable.toggled === 'icon-overlay-close'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={iconOverlayFn}
                         />
                       </Form.Check>
@@ -470,7 +427,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                     <Col sm={6} className="col-sm-6">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-detached">
-                          Detached
+                          Détaché
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -478,9 +435,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="sidemenu-layout-styles"
                           id="switcher-detached"
                           checked={variable.toggled === 'detached-close'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={DetachedFn}
                         />
                       </Form.Check>
@@ -491,7 +445,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-double-menu"
                         >
-                          Double Menu
+                          Double menu
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -499,9 +453,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="sidemenu-layout-styles"
                           id="switcher-double-menu"
                           checked={variable.dataVerticalStyle === 'doublemenu'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={DoubletFn}
                         />
                       </Form.Check>
@@ -509,12 +460,12 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   </Row>
                 </div>
                 <div className="">
-                  <p className="switcher-style-head">Page Styles:</p>
+                  <p className="switcher-style-head">Style de page :</p>
                   <Row className="row switcher-style gx-0 ">
                     <Col xl={3} className=" col-6">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-regular">
-                          Regular
+                          Standard
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -522,9 +473,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="page-styles"
                           id="switcher-regular"
                           checked={variable.dataPageStyle === 'regular'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPageStyle('regular')
                           }}
@@ -534,7 +482,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                     <Col xl={3} className=" col-6">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-classic">
-                          Classic
+                          Classique
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -542,9 +490,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="page-styles"
                           id="switcher-classic"
                           checked={variable.dataPageStyle === 'classic'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPageStyle('classic')
                           }}
@@ -554,7 +499,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                     <Col xl={3} className=" col-6">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-modern">
-                          Modern
+                          Moderne
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -562,9 +507,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="page-styles"
                           id="switcher-modern"
                           checked={variable.dataPageStyle === 'modern'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPageStyle('modern')
                           }}
@@ -574,7 +516,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                     <Col xl={3} className=" col-6">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-flat">
-                          Flat
+                          Plat
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -582,10 +524,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="page-styles"
                           id="switcher-flat"
                           checked={variable.dataPageStyle === 'flat'}
-                          defaultChecked
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPageStyle('flat')
                           }}
@@ -595,7 +533,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   </Row>
                 </div>
                 <div className="">
-                  <p className="switcher-style-head">Layout Width Styles:</p>
+                  <p className="switcher-style-head">Largeur de mise en page :</p>
                   <Row className="row switcher-style gx-0">
                     <Col className="col-4">
                       <Form.Check className="form-check switch-select">
@@ -603,7 +541,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-default-width"
                         >
-                          Default
+                          Par défaut
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -611,9 +549,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="layout-width"
                           id="switcher-default-width"
                           checked={variable.dataWidth === 'default'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setLayout('default')
                           }}
@@ -626,7 +561,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-full-width"
                         >
-                          Full Width
+                          Pleine largeur
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -634,9 +569,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="layout-width"
                           id="switcher-full-width"
                           checked={variable.dataWidth === 'fullwidth'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setLayout('fullwidth')
                           }}
@@ -646,7 +578,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                     <Col className="col-3">
                       <Form.Check className="form-check switch-select">
                         <Form.Check.Label className="form-check-label" htmlFor="switcher-boxed">
-                          Boxed
+                          Encadré
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -654,9 +586,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="layout-width"
                           id="switcher-boxed"
                           checked={variable.dataWidth === 'boxed'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setLayout('boxed')
                           }}
@@ -666,7 +595,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   </Row>
                 </div>
                 <div className="">
-                  <p className="switcher-style-head">Menu Positions:</p>
+                  <p className="switcher-style-head">Position du menu :</p>
                   <Row className="row switcher-style gx-0">
                     <Col className="col-4">
                       <Form.Check className="form-check switch-select">
@@ -674,7 +603,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-menu-fixed"
                         >
-                          Fixed
+                          Fixe
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -682,9 +611,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="menu-positions"
                           id="switcher-menu-fixed"
                           checked={variable.dataMenuPosition === 'fixed'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setMenuPosition('fixed')
                           }}
@@ -697,7 +623,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-menu-scroll"
                         >
-                          Scrollable
+                          Défilant
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -705,9 +631,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="menu-positions"
                           id="switcher-menu-scroll"
                           checked={variable.dataMenuPosition === 'scrollable'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setMenuPosition('scrollable')
                           }}
@@ -717,7 +640,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                   </Row>
                 </div>
                 <div className="">
-                  <p className="switcher-style-head">Header Positions:</p>
+                  <p className="switcher-style-head">Position de l&apos;en-tête :</p>
                   <Row className="row switcher-style gx-0">
                     <Col className="col-4">
                       <Form.Check className="form-check switch-select">
@@ -725,7 +648,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-header-fixed"
                         >
-                          Fixed
+                          Fixe
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -733,9 +656,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="header-positions"
                           id="switcher-header-fixed"
                           checked={variable.dataHeaderPosition === 'fixed'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setHeaderPosition('fixed')
                           }}
@@ -748,7 +668,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           className="form-check-label"
                           htmlFor="switcher-header-scroll"
                         >
-                          Scrollable
+                          Défilant
                         </Form.Check.Label>
                         <Form.Check.Input
                           className="form-check-input"
@@ -756,9 +676,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="header-positions"
                           id="switcher-header-scroll"
                           checked={variable.dataHeaderPosition === 'scrollable'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setHeaderPosition('scrollable')
                           }}
@@ -778,22 +695,19 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
               >
                 <div>
                   <div className="theme-colors">
-                    <p className="switcher-style-head">Menu Colors:</p>
+                    <p className="switcher-style-head">Couleurs du menu :</p>
                     <div className="d-flex switcher-style pb-2">
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Light Menu">
+                        <SpkTooltips placement="top" title="Menu clair">
                           <Form.Check.Input
                             className="form-check-input color-input color-white"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Light Menu"
+                            title="Menu clair"
                             type="radio"
                             name="menu-colors"
                             id="switcher-menu-light"
                             checked={variable.dataMenuStyles === 'light'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setMenuStyle('light')
                             }}
@@ -801,19 +715,16 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                         </SpkTooltips>
                       </Form.Check>
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Dark Menu">
+                        <SpkTooltips placement="top" title="Menu sombre">
                           <Form.Check.Input
                             className="form-check-input color-input color-dark"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Dark Menu"
+                            title="Menu sombre"
                             type="radio"
                             name="menu-colors"
                             id="switcher-menu-dark"
                             checked={variable.dataMenuStyles === 'dark'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setMenuStyle('dark')
                             }}
@@ -821,19 +732,16 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                         </SpkTooltips>
                       </Form.Check>
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Color Menu">
+                        <SpkTooltips placement="top" title="Menu en couleur">
                           <Form.Check.Input
                             className="form-check-input color-input color-primary"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Color Menu"
+                            title="Menu en couleur"
                             type="radio"
                             name="menu-colors"
                             id="switcher-menu-primary"
                             checked={variable.dataMenuStyles === 'color'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setMenuStyle('color')
                             }}
@@ -841,19 +749,16 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                         </SpkTooltips>
                       </Form.Check>
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Gradient Menu">
+                        <SpkTooltips placement="top" title="Menu en dégradé">
                           <Form.Check.Input
                             className="form-check-input color-input color-gradient"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Gradient Menu"
+                            title="Menu en dégradé"
                             type="radio"
                             name="menu-colors"
                             id="switcher-menu-gradient"
                             checked={variable.dataMenuStyles === 'gradient'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setMenuStyle('gradient')
                             }}
@@ -861,19 +766,16 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                         </SpkTooltips>
                       </Form.Check>
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Transparent Menu">
+                        <SpkTooltips placement="top" title="Menu transparent">
                           <Form.Check.Input
                             className="form-check-input color-input color-transparent"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Transparent Menu"
+                            title="Menu transparent"
                             type="radio"
                             name="menu-colors"
                             id="switcher-menu-transparent"
                             checked={variable.dataMenuStyles === 'transparent'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setMenuStyle('transparent')
                             }}
@@ -882,27 +784,24 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                       </Form.Check>
                     </div>
                     <div className="px-4 pb-3 text-muted fs-11">
-                      Note:If you want to change color Menu dynamically change from below Theme
-                      Primary color picker
+                      Astuce : pour appliquer la couleur d’accent au menu, choisis d’abord la
+                      couleur principale ci-dessous.
                     </div>
                   </div>
                   <div className="theme-colors">
-                    <p className="switcher-style-head">Header Colors:</p>
+                    <p className="switcher-style-head">Couleurs de l&apos;en-tête :</p>
                     <div className="d-flex switcher-style pb-2">
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Light Header">
+                        <SpkTooltips placement="top" title="En-tête clair">
                           <Form.Check.Input
                             className="form-check-input color-input color-white"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Light Header"
+                            title="En-tête clair"
                             type="radio"
                             name="header-colors"
                             id="switcher-header-light"
                             checked={variable.dataHeaderStyles === 'light'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setHeaderStyle('light')
                             }}
@@ -910,19 +809,16 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                         </SpkTooltips>
                       </Form.Check>
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Dark Header">
+                        <SpkTooltips placement="top" title="En-tête sombre">
                           <Form.Check.Input
                             className="form-check-input color-input color-dark"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Dark Header"
+                            title="En-tête sombre"
                             type="radio"
                             name="header-colors"
                             id="switcher-header-dark"
                             checked={variable.dataHeaderStyles === 'dark'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setHeaderStyle('dark')
                             }}
@@ -930,19 +826,16 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                         </SpkTooltips>
                       </Form.Check>
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Color Header">
+                        <SpkTooltips placement="top" title="En-tête en couleur">
                           <Form.Check.Input
                             className="form-check-input color-input color-primary"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Color Header"
+                            title="En-tête en couleur"
                             type="radio"
                             name="header-colors"
                             id="switcher-header-primary"
                             checked={variable.dataHeaderStyles === 'color'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setHeaderStyle('color')
                             }}
@@ -950,19 +843,16 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                         </SpkTooltips>
                       </Form.Check>
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Gradient Header">
+                        <SpkTooltips placement="top" title="En-tête en dégradé">
                           <Form.Check.Input
                             className="form-check-input color-input color-gradient"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Gradient Header"
+                            title="En-tête en dégradé"
                             type="radio"
                             name="header-colors"
                             id="switcher-header-gradient"
                             checked={variable.dataHeaderStyles === 'gradient'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setHeaderStyle('gradient')
                             }}
@@ -970,19 +860,16 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                         </SpkTooltips>
                       </Form.Check>
                       <Form.Check className="form-check switch-select me-3">
-                        <SpkTooltips placement="top" title="Transparent Header">
+                        <SpkTooltips placement="top" title="En-tête transparent">
                           <Form.Check.Input
                             className="form-check-input color-input color-transparent"
                             data-bs-toggle="tooltip"
                             data-bs-placement="top"
-                            title="Transparent Header"
+                            title="En-tête transparent"
                             type="radio"
                             name="header-colors"
                             id="switcher-header-transparent"
                             checked={variable.dataHeaderStyles === 'transparent'}
-                            onChange={_e => {
-                              console.log(_e)
-                            }}
                             onClick={() => {
                               setHeaderStyle('transparent')
                             }}
@@ -991,12 +878,12 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                       </Form.Check>
                     </div>
                     <div className="px-4 pb-3 text-muted fs-11">
-                      Note:If you want to change color Header dynamically change from below Theme
-                      Primary color picker
+                      Astuce : pour appliquer la couleur d’accent à l’en-tête, choisis d’abord la
+                      couleur principale ci-dessous.
                     </div>
                   </div>
                   <div className="theme-colors">
-                    <p className="switcher-style-head">Theme Primary:</p>
+                    <p className="switcher-style-head">Couleur principale :</p>
                     <div className="d-flex flex-wrap align-items-center switcher-style">
                       <Form.Check className="form-check switch-select me-3">
                         <Form.Check.Input
@@ -1005,9 +892,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-primary"
                           id="switcher-primary"
                           checked={variable.colorPrimaryRgb === ' 42 ,16, 164'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPrimaryColor(' 42 ,16, 164')
                           }}
@@ -1020,9 +904,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-primary"
                           id="switcher-primary1"
                           checked={variable.colorPrimaryRgb === '125 ,0, 189'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPrimaryColor('125 ,0, 189')
                           }}
@@ -1035,9 +916,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-primary"
                           id="switcher-primary2"
                           checked={variable.colorPrimaryRgb === '4, 118, 141'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPrimaryColor('4, 118, 141')
                           }}
@@ -1050,9 +928,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-primary"
                           id="switcher-primary3"
                           checked={variable.colorPrimaryRgb === '138, 0, 32'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPrimaryColor('138, 0, 32')
                           }}
@@ -1065,9 +940,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-primary"
                           id="switcher-primary4"
                           checked={variable.colorPrimaryRgb === '9 ,124, 103'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setPrimaryColor('9 ,124, 103')
                           }}
@@ -1075,7 +947,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                       </Form.Check>
                       <Form.Check className="form-check switch-select ps-0 mt-1 color-primary-light">
                         <div className="theme-container-primary">
-                          <SpkButton Customclass="">nano</SpkButton>
+                          <SpkButton Customclass="">Principale</SpkButton>
                         </div>
                         <div className="pickr-container-primary">
                           <div className="pickr">
@@ -1095,7 +967,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                     </div>
                   </div>
                   <div className="theme-colors">
-                    <p className="switcher-style-head">Theme Background:</p>
+                    <p className="switcher-style-head">Arrière-plan général :</p>
                     <div className="d-flex flex-wrap align-items-center switcher-style">
                       <Form.Check className="form-check switch-select me-3">
                         <Form.Check.Input
@@ -1104,9 +976,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-background"
                           id="switcher-background"
                           checked={variable.bodyBg === '0,8,52'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateBackgroundColor('0,8,52', ' 14,22,66', 'clicked')
                           }}
@@ -1119,9 +988,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-background"
                           id="switcher-background1"
                           checked={variable.bodyBg === '58, 0, 109'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateBackgroundColor('58, 0, 109', '72 ,14, 123', 'clicked')
                           }}
@@ -1134,9 +1000,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-background"
                           id="switcher-background2"
                           checked={variable.bodyBg === '0 ,59, 70'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateBackgroundColor('0 ,59, 70', '14, 73, 84', 'clicked')
                           }}
@@ -1149,9 +1012,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-background"
                           id="switcher-background3"
                           checked={variable.bodyBg === ' 65, 0, 0'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateBackgroundColor(' 65, 0, 0', '79 ,14, 14', 'clicked')
                           }}
@@ -1164,9 +1024,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="theme-background"
                           id="switcher-background4"
                           checked={variable.bodyBg === '1 ,77, 46'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             updateBackgroundColor('1 ,77, 46', '15 ,91, 60', 'clicked')
                           }}
@@ -1174,7 +1031,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                       </Form.Check>
                       <Form.Check className="form-check switch-select ps-0 mt-1 tooltip-static-demo color-bg-transparent">
                         <div className="theme-container-background">
-                          <SpkButton>nano</SpkButton>
+                          <SpkButton>Arrière-plan</SpkButton>
                         </div>
                         <div className="pickr-container-background">
                           <div className="pickr">
@@ -1194,7 +1051,7 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                     </div>
                   </div>
                   <div className="menu-image mb-3">
-                    <p className="switcher-style-head">Menu With Background Image:</p>
+                    <p className="switcher-style-head">Image d&apos;arrière-plan du menu :</p>
                     <div className="d-flex flex-wrap align-items-center switcher-style">
                       <Form.Check className="form-check switch-select m-2">
                         <Form.Check.Input
@@ -1203,9 +1060,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="menu-background"
                           id="switcher-bg-img"
                           checked={variable.bgImg === 'bgimg1'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setBgImage(1)
                           }}
@@ -1218,9 +1072,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="menu-background"
                           id="switcher-bg-img1"
                           checked={variable.bgImg === 'bgimg2'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setBgImage(2)
                           }}
@@ -1233,9 +1084,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="menu-background"
                           id="switcher-bg-img2"
                           checked={variable.bgImg === 'bgimg3'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setBgImage(3)
                           }}
@@ -1248,9 +1096,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="menu-background"
                           id="switcher-bg-img3"
                           checked={variable.bgImg === 'bgimg4'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setBgImage(4)
                           }}
@@ -1263,9 +1108,6 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
                           name="menu-background"
                           id="switcher-bg-img4"
                           checked={variable.bgImg === 'bgimg5'}
-                          onChange={_e => {
-                            console.log(_e)
-                          }}
                           onClick={() => {
                             setBgImage(5)
                           }}
@@ -1277,14 +1119,13 @@ const Switcher: React.FC<SwitcherProps> = ({ show, handleClose }) => {
               </TabPane>
               <div className="d-flex justify-content-md-between justify-content-start canvas-footer flex-wrap gap-3 ">
                 <Link to="#!" id="reset-all" className="btn btn-danger w-100" onClick={Reset}>
-                  Reset
+                  Réinitialiser
                 </Link>
               </div>
             </TabContent>
           </OffcanvasBody>
         </Offcanvas>
       </TabContainer>
-      {}
     </Fragment>
   )
 }

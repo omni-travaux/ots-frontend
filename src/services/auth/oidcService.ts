@@ -196,7 +196,7 @@ class OidcAuthService {
       }
 
       claims = accessTokenPayload
-    } catch (e) {
+    } catch {
       console.warn('[OIDC] Failed to decode access token, falling back to profile claims')
     }
 

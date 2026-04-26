@@ -13,10 +13,7 @@ import type { NotificationTypeValue } from '../../../redux/features/notification
 import { Dropdown, DropdownMenu, DropdownToggle, Form, Image, Modal } from 'react-bootstrap'
 import { getState, setState } from '../services/switcherServices'
 import { Link, useNavigate } from 'react-router-dom'
-import logo1 from '../../../assets/images/brand-logos/desktop-logo.png'
-import logo2 from '../../../assets/images/brand-logos/toggle-dark.png'
-import logo3 from '../../../assets/images/brand-logos/desktop-dark.png'
-import logo4 from '../../../assets/images/brand-logos/toggle-logo.png'
+import { getErpLogoUrl } from '../../../constants/erpBrand'
 import face12 from '../../../assets/images/faces/12.jpg'
 import png11 from '../../../assets/images/ecommerce/png/11.png'
 import png13 from '../../../assets/images/ecommerce/png/13.png'
@@ -33,6 +30,9 @@ import germany_flag from '../../../assets/images/flags/germany_flag.jpg'
 import china_flag from '../../../assets/images/flags/china_flag.jpg'
 import SpkButton from '../../@spk-reusable-components/general-reusable/reusable-uielements/spk-buttons'
 import { useAuth } from '../../../services/auth'
+
+const erpLogoUrl = getErpLogoUrl()
+
 const NOTIFICATION_ICON: Record<NotificationTypeValue, string> = {
   INVOICE_OVERDUE: '⚠️',
   INVOICE_PAYMENT_RECEIVED: '💰',
@@ -450,10 +450,10 @@ const Header = () => {
             <div className="header-element">
               <div className="horizontal-logo">
                 <Link to={`${import.meta.env.BASE_URL}dashboard/`} className="header-logo">
-                  <Image src={logo1} alt="logo" className="desktop-logo" />
-                  <Image src={logo2} alt="logo" className="toggle-dark" />
-                  <Image src={logo3} alt="logo" className="desktop-dark" />
-                  <Image src={logo4} alt="logo" className="toggle-logo" />{' '}
+                  <Image src={erpLogoUrl} alt="Omni Travaux & Solution" className="desktop-logo" />
+                  <Image src={erpLogoUrl} alt="" className="toggle-dark" aria-hidden />
+                  <Image src={erpLogoUrl} alt="" className="desktop-dark" aria-hidden />
+                  <Image src={erpLogoUrl} alt="" className="toggle-logo" aria-hidden />{' '}
                 </Link>
               </div>
             </div>
@@ -801,7 +801,7 @@ const Header = () => {
             {/* ── Notifications ── */}
             <Dropdown
               className="header-element"
-              onToggle={open => {
+              onToggle={(open: boolean) => {
                 if (open) handleOpenNotifications()
               }}
             >
@@ -1071,7 +1071,7 @@ const Header = () => {
                       src={user.picture}
                       alt="Profile"
                       className="header-link-icon rounded-circle"
-                      onError={e => {
+                      onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                         ;(e.target as HTMLImageElement).src = face12
                       }}
                     />
@@ -1116,7 +1116,7 @@ const Header = () => {
                             src={user.picture}
                             alt="Profile"
                             className="rounded-circle"
-                            onError={e => {
+                            onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                               ;(e.target as HTMLImageElement).src = face12
                             }}
                           />

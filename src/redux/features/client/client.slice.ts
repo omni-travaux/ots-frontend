@@ -107,6 +107,9 @@ const clientSlice = createSlice({
         state.isSaving = false
         const idx = state.data.findIndex(client => client.id === action.payload.id)
         if (idx !== -1) state.data[idx] = action.payload
+        if (state.currentClient?.id === action.payload.id) {
+          state.currentClient = action.payload
+        }
       })
       .addCase(updateClient.rejected, (state, action) => {
         state.isSaving = false

@@ -9,15 +9,16 @@ import {
   Select,
   Row,
   Col,
-  Statistic,
   Badge,
+  theme,
   Tooltip,
-  Popconfirm,
   message,
   DatePicker,
   Modal,
+  Dropdown,
   Image,
   Spin,
+  Typography,
 } from 'antd'
 import type { ResizeCallbackData } from 'react-resizable'
 import {
@@ -25,14 +26,17 @@ import {
   EditOutlined,
   DeleteOutlined,
   ReloadOutlined,
+  SearchOutlined,
   FilterOutlined,
   FileTextOutlined,
   EuroOutlined,
   CameraOutlined,
+  MoreOutlined,
 } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { useAppDispatch } from '@redux/store.tsx'
+import type { MenuProps } from 'antd'
 import type { ColumnsType, TableProps } from 'antd/es/table'
 import type { SorterResult } from 'antd/es/table/interface'
 import dayjs from 'dayjs'
@@ -50,15 +54,27 @@ import {
   getExpenseCategoryColor,
   getPaymentMethodExpenseLabel,
   ExpenseCategory,
+  type PaymentMethodExpenseValue,
 } from '@redux/features/expense'
 import ExpenseModal from './ExpenseModal'
 import { ProjectSearchSelect } from '@/components/ProjectSearchSelect'
 import { formatMoney } from '@/pages/invoices/utils/formatters'
+import { KpiCard, PageHero } from '@/components/ui'
+import Seo from '@/shared/layouts-components/seo/seo'
 
 const { Search } = Input
 const { RangePicker } = DatePicker
+const { Text } = Typography
+
+const EXPENSE_PAYMENT_TAG_COLOR: Record<PaymentMethodExpenseValue, string> = {
+  BANK_TRANSFER: 'geekblue',
+  CASH: 'green',
+  CHECK: 'orange',
+  OTHER: 'default',
+}
 
 const FinanceListPage: React.FC = () => {
+  const { token } = theme.useToken()
   const dispatch = useAppDispatch()
   const expenseState = useSelector((state: RootState) => state.expenses)
   const settings = useSelector((state: RootState) => state.settings.data)
@@ -89,7 +105,7 @@ const FinanceListPage: React.FC = () => {
     amount: 130,
     tva: 110,
     payment: 140,
-    actions: 150,
+    actions: 104,
   })
 
   useEffect(() => {
@@ -212,7 +228,11 @@ const FinanceListPage: React.FC = () => {
       dataIndex: 'number',
       key: 'number',
       width: columnWidths.number,
-      render: (text: string) => <strong>{text}</strong>,
+      render: (text: string) => (
+        <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>
+          {text}
+        </Text>
+      ),
     },
     {
       title: (
@@ -264,7 +284,11 @@ const FinanceListPage: React.FC = () => {
       width: columnWidths.date,
       sorter: true,
       sortDirections: ['descend', 'ascend'],
-      render: (date: string) => dayjs(date).format('DD/MM/YYYY'),
+      render: (date: string) => (
+        <Text style={{ fontVariantNumeric: 'tabular-nums' }}>
+          {dayjs(date).format('DD/MM/YYYY')}
+        </Text>
+      ),
     },
     {
       title: (
@@ -293,7 +317,13 @@ const FinanceListPage: React.FC = () => {
       sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
         getExpenseCategoryLabel(a.category).localeCompare(getExpenseCategoryLabel(b.category)),
       render: (cat: ExpenseSummary['category']) => (
-        <Tag color={getExpenseCategoryColor(cat)}>{getExpenseCategoryLabel(cat)}</Tag>
+        <Tag
+          color={getExpenseCategoryColor(cat)}
+          bordered={false}
+          style={{ fontWeight: 500, margin: 0 }}
+        >
+          {getExpenseCategoryLabel(cat)}
+        </Tag>
       ),
     },
     {
@@ -308,7 +338,11 @@ const FinanceListPage: React.FC = () => {
       align: 'right',
       sorter: true,
       sortDirections: ['descend', 'ascend'],
-      render: (v: string) => formatMoney(parseFloat(v), currency, currencySymbol),
+      render: (v: string) => (
+        <Text style={{ fontVariantNumeric: 'tabular-nums' }}>
+          {formatMoney(parseFloat(v), currency, currencySymbol)}
+        </Text>
+      ),
     },
     {
       title: (
@@ -323,14 +357,19 @@ const FinanceListPage: React.FC = () => {
       sorter: (a: ExpenseSummary, b: ExpenseSummary) =>
         parseFloat(a.taxAmount) - parseFloat(b.taxAmount),
       render: (v: string, record: ExpenseSummary) => (
-        <span style={{ color: record.isTaxRecoverable ? '#52c41a' : 'inherit' }}>
+        <Text
+          style={{
+            fontVariantNumeric: 'tabular-nums',
+            color: record.isTaxRecoverable ? token.colorSuccess : undefined,
+          }}
+        >
           {formatMoney(parseFloat(v), currency, currencySymbol)}
           {record.isTaxRecoverable && (
             <Tooltip title="TVA déductible">
               <span style={{ marginLeft: 4, fontSize: 10 }}>✓</span>
             </Tooltip>
           )}
-        </span>
+        </Text>
       ),
     },
     {
@@ -346,52 +385,90 @@ const FinanceListPage: React.FC = () => {
         getPaymentMethodExpenseLabel(a.paymentMethod).localeCompare(
           getPaymentMethodExpenseLabel(b.paymentMethod)
         ),
-      render: (v: ExpenseSummary['paymentMethod']) => getPaymentMethodExpenseLabel(v),
+      render: (m: ExpenseSummary['paymentMethod']) => {
+        const p = m
+        return (
+          <Tag
+            color={EXPENSE_PAYMENT_TAG_COLOR[p] ?? 'default'}
+            bordered={false}
+            style={{ fontWeight: 500, margin: 0 }}
+          >
+            {getPaymentMethodExpenseLabel(p)}
+          </Tag>
+        )
+      },
     },
     {
       title: 'Actions',
       key: 'actions',
       width: columnWidths.actions,
       fixed: 'right',
-      render: (_: unknown, record: ExpenseSummary) => (
-        <Space size={4}>
-          <Tooltip title="Justificatif">
-            <Button
-              type="text"
-              icon={<CameraOutlined />}
-              style={{ color: '#1677ff' }}
-              onClick={e => {
-                e.stopPropagation()
-                void handleReceiptPreview(record.id)
-              }}
-            />
-          </Tooltip>
-          <Tooltip title="Modifier">
-            <Button
-              type="text"
-              icon={<EditOutlined />}
-              style={{ color: '#fa8c16' }}
-              onClick={e => {
-                e.stopPropagation()
-                handleEdit(record.id)
-              }}
-            />
-          </Tooltip>
-          <Popconfirm
-            title="Supprimer cette dépense ?"
-            onConfirm={() => handleDelete(record.id)}
-            okText="Oui"
-            cancelText="Non"
+      align: 'center',
+      render: (_: unknown, record: ExpenseSummary) => {
+        const onMoreMenuClick: MenuProps['onClick'] = ({ key, domEvent }) => {
+          domEvent.stopPropagation()
+          if (key === 'receipt') void handleReceiptPreview(record.id)
+          if (key === 'delete') {
+            void Modal.confirm({
+              title: 'Supprimer cette dépense ?',
+              content: 'Cette opération est irréversible.',
+              okText: 'Supprimer',
+              okType: 'danger',
+              cancelText: 'Annuler',
+              onOk: () => handleDelete(record.id),
+            })
+          }
+        }
+        return (
+          <Space
+            size={6}
+            className="erp-table-row-actions erp-finance-row-actions"
+            onClick={e => e.stopPropagation()}
           >
-            <Button
-              type="text"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={e => e.stopPropagation()}
-            />
-          </Popconfirm>
-        </Space>
-      ),
+            <Tooltip title="Modifier la dépense">
+              <Button
+                variant="outlined"
+                color="primary"
+                size="small"
+                icon={<EditOutlined />}
+                onClick={e => {
+                  e.stopPropagation()
+                  handleEdit(record.id)
+                }}
+              />
+            </Tooltip>
+            <Dropdown
+              trigger={['click']}
+              placement="bottomRight"
+              menu={{
+                onClick: onMoreMenuClick,
+                items: [
+                  {
+                    key: 'receipt',
+                    label: 'Voir le justificatif',
+                    icon: <CameraOutlined />,
+                  },
+                  { type: 'divider' },
+                  {
+                    key: 'delete',
+                    label: 'Supprimer',
+                    icon: <DeleteOutlined />,
+                    danger: true,
+                  },
+                ],
+              }}
+            >
+              <Button
+                size="small"
+                icon={<MoreOutlined />}
+                title="Autres actions"
+                aria-label="Autres actions"
+                onClick={e => e.stopPropagation()}
+              />
+            </Dropdown>
+          </Space>
+        )
+      },
     },
   ]
 
@@ -401,70 +478,80 @@ const FinanceListPage: React.FC = () => {
   }))
 
   return (
-    <div style={{ padding: '24px' }}>
+    <div className="erp-page-shell">
+      <Seo title="Dépenses" />
+      <PageHero eyebrow="FINANCE" title="Dépenses" subtitle="Notes de frais et justificatifs" />
       {metrics && (
-        <Row gutter={16} style={{ marginBottom: 24 }}>
-          <Col span={6}>
-            <Card>
-              <Statistic
-                title="Total dépenses"
-                value={parseFloat(metrics.totalAmount)}
-                precision={2}
-                suffix={currencySymbol}
-                prefix={<FileTextOutlined />}
-                valueStyle={{ color: '#cf1322' }}
-              />
-            </Card>
+        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+          <Col xs={24} sm={12} lg={6}>
+            <KpiCard
+              tone="danger"
+              title="Total dépenses"
+              value={formatMoney(parseFloat(metrics.totalAmount), currency, currencySymbol)}
+              icon={<FileTextOutlined />}
+            />
           </Col>
-          <Col span={6}>
-            <Card>
-              <Statistic
-                title="TVA totale"
-                value={parseFloat(metrics.totalTaxAmount)}
-                precision={2}
-                suffix={currencySymbol}
-                prefix={<EuroOutlined />}
-              />
-            </Card>
+          <Col xs={24} sm={12} lg={6}>
+            <KpiCard
+              tone="default"
+              title="TVA totale"
+              value={formatMoney(parseFloat(metrics.totalTaxAmount), currency, currencySymbol)}
+              icon={<EuroOutlined />}
+            />
           </Col>
-          <Col span={6}>
-            <Card>
-              <Statistic
-                title="TVA récupérable"
-                value={parseFloat(metrics.totalRecoverableTax)}
-                precision={2}
-                suffix={currencySymbol}
-                valueStyle={{ color: '#52c41a' }}
-              />
-            </Card>
+          <Col xs={24} sm={12} lg={6}>
+            <KpiCard
+              tone="success"
+              title="TVA récupérable"
+              value={formatMoney(parseFloat(metrics.totalRecoverableTax), currency, currencySymbol)}
+              icon={<EuroOutlined />}
+            />
           </Col>
-          <Col span={6}>
-            <Card>
-              <Statistic title="Nombre de dépenses" value={metrics.expenseCount} />
-            </Card>
+          <Col xs={24} sm={12} lg={6}>
+            <KpiCard
+              tone="primary"
+              title="Nombre de dépenses"
+              value={metrics.expenseCount}
+              icon={<FileTextOutlined />}
+            />
           </Col>
         </Row>
       )}
 
       <Card
+        style={{
+          borderRadius: token.borderRadiusLG,
+          borderColor: token.colorBorderSecondary,
+          boxShadow: token.boxShadowTertiary,
+        }}
         title={
           <Space>
             <span>Dépenses</span>
-            <Badge count={totalElements} showZero style={{ backgroundColor: '#1890ff' }} />
+            <Badge count={totalElements} showZero style={{ backgroundColor: token.colorPrimary }} />
           </Space>
         }
         extra={
-          <Space>
+          <Space wrap className="erp-list-toolbar">
             <Tooltip title={showFilters ? 'Masquer les filtres' : 'Afficher les filtres'}>
               <Button
+                size="large"
+                variant="outlined"
                 icon={<FilterOutlined />}
                 onClick={() => setShowFilters(v => !v)}
                 type={showFilters ? 'primary' : 'default'}
               />
             </Tooltip>
-            <Button icon={<ReloadOutlined />} onClick={handleRefresh} />
+            <Button
+              variant="outlined"
+              size="large"
+              icon={<ReloadOutlined />}
+              onClick={handleRefresh}
+            >
+              Actualiser
+            </Button>
             <Button
               type="primary"
+              size="large"
               icon={<PlusOutlined />}
               onClick={() => {
                 setEditingId(null)
@@ -477,17 +564,25 @@ const FinanceListPage: React.FC = () => {
         }
       >
         {showFilters && (
-          <Row gutter={12} style={{ marginBottom: 16 }}>
-            <Col span={6}>
+          <Row gutter={12} className="erp-finance-filters-row" style={{ marginBottom: 16 }}>
+            <Col span={8}>
               <Search
-                placeholder="Description, fournisseur, N°..."
+                size="large"
+                className="erp-list-search erp-app-search"
+                placeholder="Description, fournisseur, N°…"
                 allowClear
-                onSearch={handleSearch}
                 defaultValue={expenseState.filters.search}
+                onSearch={handleSearch}
+                enterButton={
+                  <Button variant="outlined" color="primary" size="large" icon={<SearchOutlined />}>
+                    Rechercher
+                  </Button>
+                }
               />
             </Col>
             <Col span={4}>
               <Select
+                size="large"
                 placeholder="Catégorie"
                 allowClear
                 style={{ width: '100%' }}
@@ -498,6 +593,7 @@ const FinanceListPage: React.FC = () => {
             </Col>
             <Col span={5}>
               <ProjectSearchSelect
+                size="large"
                 style={{ width: '100%' }}
                 onChange={handleProjectFilter}
                 value={expenseState.filters.projectId}
@@ -506,6 +602,7 @@ const FinanceListPage: React.FC = () => {
             </Col>
             <Col span={6}>
               <RangePicker
+                size="large"
                 style={{ width: '100%' }}
                 format="DD/MM/YYYY"
                 onChange={dates =>
@@ -517,10 +614,12 @@ const FinanceListPage: React.FC = () => {
         )}
 
         <Table<ExpenseSummary>
+          className="erp-finance-expenses-table"
           rowKey="id"
           dataSource={expenseList}
           columns={columns}
           loading={loading}
+          size="middle"
           scroll={{ x: 1550 }}
           components={{ header: { cell: ResizableTableTitle } }}
           onChange={handleTableChange}
@@ -570,6 +669,23 @@ const FinanceListPage: React.FC = () => {
           </div>
         )}
       </Modal>
+
+      <style>{`
+        .erp-finance-expenses-table .ant-table-thead > tr > th {
+          font-weight: 600;
+          color: ${token.colorTextSecondary};
+          background: ${token.colorFillAlter};
+        }
+        .erp-finance-expenses-table .ant-table-tbody > tr > td {
+          vertical-align: middle;
+        }
+        .erp-finance-expenses-table .ant-table-tbody > tr:hover > td {
+          background: ${token.colorFillSecondary} !important;
+        }
+        .erp-finance-expenses-table .ant-table-row {
+          transition: background 0.15s ease;
+        }
+      `}</style>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { BehaviorSubject } from 'rxjs'
+import { DEFAULT_PRIMARY_RGB } from '../../../constants/themeDefaults'
 
 interface Body {
   class: string
@@ -44,13 +45,13 @@ const initialState: InitialState = {
   toggled: 'double-menu-open',
   dataNavStyle: '',
   horStyle: '',
-  dataPageStyle: 'flat',
+  dataPageStyle: 'modern',
   dataWidth: 'fullwidth',
   dataMenuPosition: 'fixed',
   dataHeaderPosition: 'fixed',
   loader: 'disable',
   iconOverlay: '',
-  colorPrimaryRgb: '4, 118, 141',
+  colorPrimaryRgb: DEFAULT_PRIMARY_RGB,
   bodyBg: '',
   bodyBg2: '',
   inputBorder: '',

@@ -21,6 +21,7 @@ import {
   Tooltip,
   Typography,
   message,
+  theme,
 } from 'antd'
 import {
   ArrowLeftOutlined,
@@ -35,7 +36,6 @@ import {
   FileTextOutlined,
   MinusCircleOutlined,
   PlusOutlined,
-  ProjectOutlined,
   SwapOutlined,
   WalletOutlined,
 } from '@ant-design/icons'
@@ -74,14 +74,14 @@ import {
   type ExpenseSummaryDto,
   type ExpenseMetricsDto,
 } from '@redux/features/expense'
-import { formatMoney, formatDate } from '@pages/quotes/utils/formatters'
+import { formatMoney, formatMoneyCompact, formatDate } from '@pages/quotes/utils/formatters'
 import { ProjectModal, StatusTag } from './components'
 import { ProjectDeleteModal } from './components/ProjectDeleteModal'
 import { projectApi } from '@/services/api/projectApi'
 import type { ProjectDeletionCheck } from '@redux/features/project/project.types'
 import ExpenseModal from '@pages/finance/ExpenseModal'
 import Seo from '@/shared/layouts-components/seo/seo'
-import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
+import { KpiCard } from '@/components/ui'
 import {
   fetchPlannings,
   clearPlannings,
@@ -92,8 +92,6 @@ import {
 import type { PlanningSummaryDto } from '@redux/features/planning/planning.types'
 import { planningApi } from '@/services/api/planningApi'
 
-const { Title } = Typography
-
 const STATUS_LABEL: Record<ProjectStatus, string> = {
   DRAFT: 'Brouillon',
   IN_PROGRESS: 'En cours',
@@ -103,6 +101,7 @@ const STATUS_LABEL: Record<ProjectStatus, string> = {
 }
 
 const ProjectDetailsPage: React.FC = () => {
+  const { token } = theme.useToken()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const dispatch: AppDispatch = useDispatch()
@@ -876,219 +875,268 @@ const ProjectDetailsPage: React.FC = () => {
 
   return (
     <>
-      <Seo title={`Projet — ${project.name}`} />
-      <Pageheader
-        title="Projets"
-        subtitle={project.name}
-        currentPage="Détails du projet"
-        activePage="Détails du projet"
-      />
+      <div className="erp-page-shell" style={{ maxWidth: 1400 }}>
+        <Seo title={`Projet — ${project.name}`} />
 
-      <div style={{ paddingBottom: 24 }}>
         {}
-        <Space style={{ marginBottom: 16 }}>
-          <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>
-            Retour
+        <Space direction="vertical" size="middle" style={{ display: 'flex', marginBottom: 24 }}>
+          <Button
+            type="text"
+            icon={<ArrowLeftOutlined />}
+            onClick={() => navigate(-1)}
+            style={{ padding: 0, color: '#8c8c8c' }}
+          >
+            Retour aux projets
           </Button>
+
+          {metrics.overdueInvoices.length > 0 && (
+            <Alert
+              type="error"
+              showIcon
+              message={
+                <span style={{ fontWeight: 500 }}>
+                  {metrics.overdueInvoices.length} facture
+                  {metrics.overdueInvoices.length > 1 ? 's' : ''} en retard
+                </span>
+              }
+              description={`Numéros: ${metrics.overdueInvoices.map(inv => inv.number).join(', ')}`}
+              action={
+                <Button size="small" danger onClick={() => setActiveTab('invoices')}>
+                  Traiter
+                </Button>
+              }
+              style={{ borderRadius: 8, border: '1px solid #ffa39e', backgroundColor: '#fff1f0' }}
+            />
+          )}
         </Space>
 
         {}
-        {metrics.overdueInvoices.length > 0 && (
-          <Alert
-            type="warning"
-            showIcon
-            style={{ marginBottom: 16 }}
-            message={`${metrics.overdueInvoices.length} facture${metrics.overdueInvoices.length > 1 ? 's' : ''} en retard de paiement`}
-            description={metrics.overdueInvoices.map(inv => inv.number).join(', ')}
-            action={
-              <Button size="small" onClick={() => setActiveTab('invoices')}>
-                Voir les factures
-              </Button>
-            }
-          />
-        )}
-
-        {}
         <Card
-          style={{ marginBottom: 16 }}
-          title={
-            <Space>
-              <ProjectOutlined style={{ fontSize: 18 }} />
-              <Title level={4} style={{ margin: 0 }}>
-                {project.name}
-              </Title>
-              <StatusTag status={project.status} />
-            </Space>
-          }
-          extra={
-            <Space>
-              {availableTransitions.length > 0 && (
-                <Dropdown
-                  menu={{
-                    items: availableTransitions.map(s => ({
-                      key: s,
-                      label: STATUS_LABEL[s],
-                      onClick: () => handleStatusChange(s),
-                    })),
-                  }}
-                  trigger={['click']}
-                >
-                  <Button icon={<SwapOutlined />}>Changer statut</Button>
-                </Dropdown>
-              )}
-              <Button icon={<EditOutlined />} onClick={() => setEditModalOpen(true)}>
-                Modifier
-              </Button>
-              <Button danger icon={<DeleteOutlined />} onClick={handleDelete} />
-            </Space>
-          }
+          style={{
+            marginBottom: 24,
+            borderRadius: 16,
+            overflow: 'hidden',
+            border: 'none',
+            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
+          }}
+          bodyStyle={{ padding: 0 }}
         >
-          <Descriptions column={{ xs: 1, sm: 2, md: 3 }} size="small">
-            <Descriptions.Item label="Client">
-              <strong>{project.client?.name ?? '—'}</strong>
-            </Descriptions.Item>
-            {project.budget != null && (
-              <Descriptions.Item label="Budget">
-                {formatMoney(project.budget, currency, currencySymbol)}
-              </Descriptions.Item>
-            )}
-            {project.startDate && (
-              <Descriptions.Item
-                label={
-                  <span>
-                    <CalendarOutlined /> Début
+          <div
+            style={{
+              background: `linear-gradient(135deg, ${token.colorPrimary} 0%, ${token.colorInfo} 100%)`,
+              padding: '32px',
+              color: 'white',
+              position: 'relative',
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                bottom: 0,
+                left: 0,
+                background:
+                  "url(\"data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='rgba(255,255,255,0.05)' fill-rule='evenodd'/%3E%3C/svg%3E\")",
+                opacity: 0.5,
+              }}
+            />
+            <Row justify="space-between" align="top" style={{ position: 'relative', zIndex: 1 }}>
+              <Col>
+                <Space direction="vertical" size="small">
+                  <StatusTag status={project.status} />
+                  <Typography.Title
+                    level={2}
+                    style={{ color: 'white', margin: 0, fontWeight: 700 }}
+                  >
+                    {project.name}
+                  </Typography.Title>
+                  <div style={{ opacity: 0.85, fontSize: 16 }}>
+                    Client:{' '}
+                    <strong style={{ color: 'white' }}>
+                      {project.client?.name ?? 'Non assigné'}
+                    </strong>
+                  </div>
+                </Space>
+              </Col>
+              <Col>
+                <Space>
+                  {availableTransitions.length > 0 && (
+                    <Dropdown
+                      menu={{
+                        items: availableTransitions.map(s => ({
+                          key: s,
+                          label: STATUS_LABEL[s],
+                          onClick: () => handleStatusChange(s),
+                        })),
+                      }}
+                      trigger={['click']}
+                    >
+                      <Button
+                        ghost
+                        icon={<SwapOutlined />}
+                        style={{ border: '1px solid rgba(255,255,255,0.3)' }}
+                      >
+                        Statut
+                      </Button>
+                    </Dropdown>
+                  )}
+                  <Button
+                    ghost
+                    icon={<EditOutlined />}
+                    onClick={() => setEditModalOpen(true)}
+                    style={{ border: '1px solid rgba(255,255,255,0.3)' }}
+                  >
+                    Modifier
+                  </Button>
+                  <Popconfirm title="Supprimer ce projet ?" onConfirm={handleDelete}>
+                    <Button
+                      danger
+                      type="primary"
+                      icon={<DeleteOutlined />}
+                      style={{ background: '#ff4d4f', border: 'none' }}
+                    />
+                  </Popconfirm>
+                </Space>
+              </Col>
+            </Row>
+          </div>
+
+          <div
+            style={{ background: '#fafafa', padding: '16px 32px', borderTop: '1px solid #f0f0f0' }}
+          >
+            <Descriptions column={{ xs: 1, sm: 2, md: 4 }} size="small" colon={false}>
+              {project.budget != null && (
+                <Descriptions.Item label={<span style={{ color: '#8c8c8c' }}>Budget</span>}>
+                  <span style={{ fontWeight: 600 }}>
+                    {formatMoney(project.budget, currency, currencySymbol)}
                   </span>
-                }
-              >
-                {formatDate(project.startDate)}
-              </Descriptions.Item>
-            )}
-            {project.expectedEndDate && (
-              <Descriptions.Item
-                label={
-                  <span>
-                    <CalendarOutlined /> Fin prévue
-                  </span>
-                }
-              >
-                {formatDate(project.expectedEndDate)}
-              </Descriptions.Item>
-            )}
-            {project.description && (
-              <Descriptions.Item label="Description" span={3}>
-                {project.description}
-              </Descriptions.Item>
-            )}
-          </Descriptions>
+                </Descriptions.Item>
+              )}
+              {project.startDate && (
+                <Descriptions.Item
+                  label={
+                    <span style={{ color: '#8c8c8c' }}>
+                      <CalendarOutlined /> Début
+                    </span>
+                  }
+                >
+                  <span style={{ fontWeight: 600 }}>{formatDate(project.startDate)}</span>
+                </Descriptions.Item>
+              )}
+              {project.expectedEndDate && (
+                <Descriptions.Item
+                  label={
+                    <span style={{ color: '#8c8c8c' }}>
+                      <CalendarOutlined /> Fin prévue
+                    </span>
+                  }
+                >
+                  <span style={{ fontWeight: 600 }}>{formatDate(project.expectedEndDate)}</span>
+                </Descriptions.Item>
+              )}
+              {project.description && (
+                <Descriptions.Item label={<span style={{ color: '#8c8c8c' }}>Notes</span>} span={1}>
+                  <span style={{ color: '#595959' }}>{project.description}</span>
+                </Descriptions.Item>
+              )}
+            </Descriptions>
+          </div>
         </Card>
 
         {}
-        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
-          <Col xs={24} sm={12} lg={5}>
-            <Card size="small">
-              <Statistic
-                title="Total devisé"
-                value={metrics.totalQuoted}
-                precision={2}
-                suffix={currencySymbol}
-                valueStyle={{ color: '#1890ff', fontSize: 18 }}
-                prefix={<FileTextOutlined />}
-              />
-            </Card>
+        <Row gutter={[16, 16]} style={{ marginBottom: 32 }}>
+          <Col xs={24} sm={12} lg={6}>
+            <KpiCard
+              tone="primary"
+              title="Total devisé"
+              value={formatMoneyCompact(metrics.totalQuoted, currencySymbol)}
+              icon={<FileTextOutlined />}
+            />
           </Col>
-          <Col xs={24} sm={12} lg={5}>
-            <Card size="small">
-              <Statistic
-                title="Facturé"
-                value={metrics.totalInvoiced}
-                precision={2}
-                suffix={currencySymbol}
-                valueStyle={{ color: '#722ed1', fontSize: 18 }}
-                prefix={<WalletOutlined />}
-              />
-            </Card>
+          <Col xs={24} sm={12} lg={6}>
+            <KpiCard
+              tone="default"
+              title="Facturé"
+              value={formatMoneyCompact(metrics.totalInvoiced, currencySymbol)}
+              icon={<WalletOutlined />}
+            />
           </Col>
-          <Col xs={24} sm={12} lg={5}>
-            <Card size="small">
-              <Statistic
-                title="Encaissé"
-                value={metrics.totalPaid}
-                precision={2}
-                suffix={currencySymbol}
-                valueStyle={{ color: '#52c41a', fontSize: 18 }}
-                prefix={<CheckCircleOutlined />}
-              />
-            </Card>
+          <Col xs={24} sm={12} lg={6}>
+            <KpiCard
+              tone="success"
+              title="Encaissé"
+              value={formatMoneyCompact(metrics.totalPaid, currencySymbol)}
+              icon={<CheckCircleOutlined />}
+              footnote={
+                <Progress
+                  percent={metrics.paidPercent}
+                  size="small"
+                  strokeColor={{ '0%': token.colorSuccess, '100%': token.colorSuccess }}
+                  style={{ marginTop: 4 }}
+                />
+              }
+            />
           </Col>
-          <Col xs={24} sm={12} lg={5}>
-            <Card size="small">
-              <Statistic
-                title="Solde restant"
-                value={metrics.balance}
-                precision={2}
-                suffix={currencySymbol}
-                valueStyle={{ color: metrics.balance > 0 ? '#faad14' : '#52c41a', fontSize: 18 }}
-                prefix={<DollarOutlined />}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={24} lg={4}>
-            <Card size="small" style={{ height: '100%' }}>
-              <div style={{ fontSize: 12, color: 'rgba(0,0,0,.45)', marginBottom: 8 }}>
-                Taux d'encaissement
-              </div>
-              <Progress
-                type="circle"
-                percent={metrics.paidPercent}
-                size={64}
-                status={
-                  metrics.paidPercent === 100
-                    ? 'success'
-                    : metrics.overdueInvoices.length > 0
-                      ? 'exception'
-                      : 'normal'
-                }
-              />
-            </Card>
+          <Col xs={24} sm={12} lg={6}>
+            <KpiCard
+              tone={metrics.balance > 0 ? 'warning' : 'success'}
+              title="Solde restant"
+              value={formatMoneyCompact(metrics.balance, currencySymbol)}
+              icon={<DollarOutlined />}
+            />
           </Col>
         </Row>
 
         {}
-        <Card size="small" style={{ marginBottom: 16 }}>
-          <Space wrap>
+        <div style={{ marginBottom: 24 }}>
+          <Space wrap size="middle">
             <Button
               type="primary"
+              size="large"
               icon={<PlusOutlined />}
               onClick={() => navigate(`/devis/create?projectId=${project.id}`)}
+              style={{ borderRadius: 8, padding: '0 24px', height: 44, fontWeight: 500 }}
             >
               Créer un devis
             </Button>
             <Button
+              size="large"
               icon={<FileTextOutlined />}
               onClick={() => navigate(`/devis?projectId=${project.id}`)}
+              style={{ borderRadius: 8, height: 44 }}
             >
               Tous les devis
             </Button>
             <Button
+              size="large"
               icon={<WalletOutlined />}
               onClick={() => navigate(`/factures?projectId=${project.id}`)}
+              style={{ borderRadius: 8, height: 44 }}
             >
               Toutes les factures
             </Button>
           </Space>
-        </Card>
+        </div>
 
         {}
         <Card
-          tabList={tabs.map(t => ({ key: t.key, tab: t.tab }))}
+          style={{ borderRadius: 16, border: 'none', boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)' }}
+          tabList={tabs.map(t => ({
+            key: t.key,
+            tab: <span style={{ fontSize: 16, fontWeight: 500, padding: '0 16px' }}>{t.tab}</span>,
+          }))}
           activeTabKey={activeTab}
           onTabChange={handleTabChange}
+          tabProps={{
+            size: 'large',
+            tabBarGutter: 32,
+          }}
         >
-          {tabs.find(t => t.key === activeTab)?.content}
+          <div style={{ minHeight: 400 }}>{tabs.find(t => t.key === activeTab)?.content}</div>
         </Card>
       </div>
 
-      {}
       <ProjectModal
         open={editModalOpen}
         onClose={() => setEditModalOpen(false)}
@@ -1099,7 +1147,6 @@ const ProjectDetailsPage: React.FC = () => {
         }}
       />
 
-      {}
       <Modal
         open={receiptPreviewOpen}
         onCancel={() => {
@@ -1132,7 +1179,6 @@ const ProjectDetailsPage: React.FC = () => {
         )}
       </Modal>
 
-      {}
       <ExpenseModal
         open={expenseModalOpen}
         editingId={editingExpenseId}

@@ -12,7 +12,6 @@ export type {
   Company,
   Client,
   Contact,
-  ContactSource,
   ClientRequest,
   UpdateClient,
   ClientState,

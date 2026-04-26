@@ -11,11 +11,22 @@ import {
   DatePicker,
   Row,
   Col,
-  Statistic,
   message,
+  theme,
+  Typography,
+  Badge,
 } from 'antd'
 import type { ResizeCallbackData } from 'react-resizable'
-import { PlusOutlined, FilterOutlined, ReloadOutlined, FileTextOutlined } from '@ant-design/icons'
+import {
+  PlusOutlined,
+  FilterOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+  FileTextOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  DollarOutlined,
+} from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { useAppDispatch } from '@redux/store.tsx'
@@ -34,9 +45,12 @@ import type { QuoteStatusValue } from '@redux/features/quote/quote.enums'
 import { formatMoney } from './utils'
 import { useQuoteFilters } from './hooks'
 import { Can } from '@services/auth'
+import { KpiCard, PageHero } from '@/components/ui'
+import Seo from '@/shared/layouts-components/seo/seo'
 
 const { RangePicker } = DatePicker
 const { Search } = Input
+const { Text } = Typography
 
 interface QuoteListComponentProps {
   onEdit?: (devis: QuoteSummary) => void
@@ -45,6 +59,7 @@ interface QuoteListComponentProps {
 }
 
 const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView, onCreate }) => {
+  const { token } = theme.useToken()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const quotesState = useSelector((state: RootState) => state.quotes)
@@ -146,7 +161,9 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('numero'),
       }),
       render: (numero: string) => (
-        <span style={{ fontWeight: 'bold', color: '#1890ff' }}>{numero}</span>
+        <Text strong style={{ fontVariantNumeric: 'tabular-nums', color: token.colorPrimary }}>
+          {numero}
+        </Text>
       ),
     },
     {
@@ -157,9 +174,9 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         width: columnWidths.client,
         onResize: handleResize('client'),
       }),
-      render: (_, record) => {
-        return <span>{record.clientName ?? 'N/A'}</span>
-      },
+      render: (_, record) => (
+        <Text style={{ color: token.colorText }}>{record.clientName ?? 'N/A'}</Text>
+      ),
     },
     {
       title: 'Objet',
@@ -181,7 +198,13 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('created'),
       }),
       render: (_, record) =>
-        record.createdAt ? dayjs(record.createdAt).format('DD/MM/YYYY') : '-',
+        record.createdAt ? (
+          <Text style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {dayjs(record.createdAt).format('DD/MM/YYYY')}
+          </Text>
+        ) : (
+          <Text type="secondary">—</Text>
+        ),
     },
     {
       title: 'Date Validité',
@@ -192,7 +215,13 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('validity'),
       }),
       render: (_, record) =>
-        record.validityDate ? dayjs(record.validityDate).format('DD/MM/YYYY') : '-',
+        record.validityDate ? (
+          <Text style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {dayjs(record.validityDate).format('DD/MM/YYYY')}
+          </Text>
+        ) : (
+          <Text type="secondary">—</Text>
+        ),
     },
     {
       title: 'Montant TTC',
@@ -204,9 +233,15 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('total'),
       }),
       render: (_, record) => (
-        <span style={{ fontWeight: 'bold' }}>
+        <Text
+          strong
+          style={{
+            fontVariantNumeric: 'tabular-nums',
+            color: token.colorText,
+          }}
+        >
           {formatMoney(parseFloat(record.totalTtc ?? '0'), currency, currencySymbol)}
-        </span>
+        </Text>
       ),
     },
     {
@@ -219,7 +254,13 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         onResize: handleResize('status'),
       }),
       render: (status: QuoteStatusValue) => (
-        <Tag color={getQuoteStatusColor(status)}>{getQuoteStatusLabel(status)}</Tag>
+        <Tag
+          color={getQuoteStatusColor(status)}
+          bordered={false}
+          style={{ marginInlineEnd: 0, fontWeight: 500 }}
+        >
+          {getQuoteStatusLabel(status)}
+        </Tag>
       ),
     },
     {
@@ -258,64 +299,114 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
   }, [devisList])
 
   return (
-    <>
+    <div className="erp-page-shell">
+      <Seo title="Devis" />
+      <PageHero
+        eyebrow="COMMERCIAL"
+        title="Devis"
+        subtitle="Indicateurs sur la page courante (liste chargée)"
+      />
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={24} sm={12} md={6}>
-          <Card>
-            <Statistic title="Total Quote" value={stats.total} prefix={<FileTextOutlined />} />
-          </Card>
+          <KpiCard
+            tone="primary"
+            title="Total (page)"
+            value={stats.total}
+            icon={<FileTextOutlined />}
+          />
         </Col>
         <Col xs={24} sm={12} md={6}>
-          <Card>
-            <Statistic title="Acceptés" value={stats.accepte} valueStyle={{ color: '#3f8600' }} />
-          </Card>
+          <KpiCard
+            tone="success"
+            title="Acceptés"
+            value={stats.accepte}
+            icon={<CheckCircleOutlined />}
+          />
         </Col>
         <Col xs={24} sm={12} md={6}>
-          <Card>
-            <Statistic
-              title="En Attente"
-              value={stats.en_attente}
-              valueStyle={{ color: '#faad14' }}
-            />
-          </Card>
+          <KpiCard
+            tone="warning"
+            title="En attente"
+            value={stats.en_attente}
+            icon={<ClockCircleOutlined />}
+          />
         </Col>
         <Col xs={24} sm={12} md={6}>
-          <Card>
-            <Statistic title="Montant Total" value={stats.totalAmount} precision={2} suffix="DH" />
-          </Card>
+          <KpiCard
+            tone="default"
+            title="Montant TTC (page)"
+            value={formatMoney(stats.totalAmount, currency, currencySymbol)}
+            icon={<DollarOutlined />}
+          />
         </Col>
       </Row>
 
       <Card
-        title="Liste des Quote"
-        extra={
+        style={{
+          borderRadius: token.borderRadiusLG,
+          borderColor: token.colorBorderSecondary,
+          boxShadow: token.boxShadowTertiary,
+        }}
+        title={
           <Space>
-            <Button icon={<FilterOutlined />} onClick={() => setShowFilters(!showFilters)}>
+            <span style={{ fontWeight: 600, fontSize: 16 }}>Liste des devis</span>
+            <Badge count={totalElements} showZero color={token.colorPrimary} />
+          </Space>
+        }
+        extra={
+          <Space wrap className="erp-list-toolbar">
+            <Button
+              variant="outlined"
+              size="large"
+              icon={<FilterOutlined />}
+              onClick={() => setShowFilters(!showFilters)}
+            >
               Filtres
             </Button>
             <Button
+              variant="outlined"
+              size="large"
               icon={<ReloadOutlined />}
               onClick={() => void dispatch(fetchQuotes({ filters: {}, page: 0, limit: 20 }))}
             >
               Actualiser
             </Button>
             <Can do="create" on="quotes">
-              <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
-                Nouveau Quote
+              <Button type="primary" size="large" icon={<PlusOutlined />} onClick={handleCreate}>
+                Nouveau devis
               </Button>
             </Can>
           </Space>
         }
       >
         {showFilters && (
-          <Card size="small" style={{ marginBottom: 16, backgroundColor: '#fafafa' }}>
+          <Card
+            size="small"
+            style={{
+              marginBottom: 16,
+              background: token.colorFillAlter,
+              borderRadius: token.borderRadiusLG,
+            }}
+          >
             <Row gutter={[16, 16]}>
               <Col xs={24} md={8}>
                 <Search
+                  size="large"
                   placeholder="Rechercher par numéro, objet, client..."
                   value={localFilters.search}
                   onChange={e => updateFilter('search', e.target.value)}
                   allowClear
+                  className="erp-list-search erp-app-search"
+                  enterButton={
+                    <Button
+                      variant="outlined"
+                      color="primary"
+                      size="large"
+                      icon={<SearchOutlined />}
+                    >
+                      Rechercher
+                    </Button>
+                  }
                 />
               </Col>
               <Col xs={24} md={8}>
@@ -354,10 +445,12 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
               </Col>
               <Col xs={24}>
                 <Space>
-                  <Button type="primary" onClick={handleApplyFilters}>
+                  <Button type="primary" size="large" onClick={handleApplyFilters}>
                     Appliquer
                   </Button>
-                  <Button onClick={handleResetFilters}>Réinitialiser</Button>
+                  <Button variant="outlined" size="large" onClick={handleResetFilters}>
+                    Réinitialiser
+                  </Button>
                 </Space>
               </Col>
             </Row>
@@ -365,10 +458,12 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         )}
 
         <Table
+          className="erp-quote-list-table"
           columns={columns}
           dataSource={devisList}
           rowKey="id"
           loading={loading}
+          size="middle"
           scroll={{ x: 1200 }}
           onRow={record => ({
             onClick: () => handleView(record),
@@ -399,7 +494,24 @@ const QuoteListComponent: React.FC<QuoteListComponentProps> = ({ onEdit, onView,
         history={quotesState.quoteHistory ?? []}
         devisNumber={selectedQuote?.number}
       />
-    </>
+
+      <style>{`
+        .erp-quote-list-table .ant-table-thead > tr > th {
+          font-weight: 600;
+          color: ${token.colorTextSecondary};
+          background: ${token.colorFillAlter};
+        }
+        .erp-quote-list-table .ant-table-tbody > tr:nth-child(even) > td {
+          background: ${token.colorFillAlter};
+        }
+        .erp-quote-list-table .ant-table-tbody > tr:hover > td {
+          background: ${token.colorPrimaryBg} !important;
+        }
+        .erp-quote-list-table .ant-table-row {
+          transition: background 0.15s ease;
+        }
+      `}</style>
+    </div>
   )
 }
 

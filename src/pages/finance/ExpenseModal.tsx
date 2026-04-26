@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import {
-  Modal,
+  Drawer,
   Form,
   Input,
   InputNumber,
@@ -12,9 +12,13 @@ import {
   Divider,
   Typography,
   message,
+  Row,
+  Col,
+  Space,
+  theme,
 } from 'antd'
 
-import { PlusOutlined, UploadOutlined } from '@ant-design/icons'
+import { PlusOutlined, InboxOutlined, FileTextOutlined } from '@ant-design/icons'
 import type { UploadFile } from 'antd'
 import dayjs, { type Dayjs } from 'dayjs'
 import { useSelector } from 'react-redux'
@@ -74,9 +78,12 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
   onClose,
   onSaved,
 }) => {
+  const { token } = theme.useToken()
   const dispatch = useAppDispatch()
   const [form] = Form.useForm<FormValues>()
   const { saving, currentExpense } = useSelector((state: RootState) => state.expenses)
+  const settings = useSelector((state: RootState) => state.settings.data)
+  const currencySymbol = settings?.tax?.currencySymbol ?? 'DH'
 
   const [receiptFile, setReceiptFile] = useState<File | undefined>()
   const [fileList, setFileList] = useState<UploadFile[]>([])
@@ -194,7 +201,8 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
           setClientSelectKey(k => k + 1)
         }
         setInvoiceLinked(true)
-      } catch {}
+      } catch {
+              }
     },
     [form]
   )
@@ -223,7 +231,8 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
           setClientSelectKey(k => k + 1)
           setProjectLinked(true)
         }
-      } catch {}
+      } catch {
+              }
     },
     [form]
   )
@@ -314,32 +323,83 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
       ? { id: currentExpense.invoiceId, number: currentExpense.invoiceNumber }
       : null
 
-  return (
-    <Modal
-      open={open}
-      title={isEdit ? 'Modifier la dépense' : 'Nouvelle dépense'}
-      onCancel={onClose}
-      onOk={() => {
-        void handleSubmit()
-      }}
-      okText={isEdit ? 'Enregistrer' : 'Créer'}
-      cancelText="Annuler"
-      confirmLoading={saving}
-      width={640}
-      destroyOnHidden
-    >
-      <Form form={form} layout="vertical" initialValues={{ isTaxRecoverable: false, taxAmount: 0 }}>
-        <Form.Item name="date" label="Date" rules={[{ required: true, message: 'Date requise' }]}>
-          <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
-        </Form.Item>
+  const drawerWidth = Math.min(560, typeof window !== 'undefined' ? window.innerWidth - 12 : 560)
 
-        <Form.Item
-          name="category"
-          label="Catégorie"
-          rules={[{ required: true, message: 'Catégorie requise' }]}
-        >
-          <Select options={categoryOptions} placeholder="Sélectionner une catégorie" />
-        </Form.Item>
+  return (
+    <Drawer
+      open={open}
+      onClose={onClose}
+      placement="right"
+      width={drawerWidth}
+      push={false}
+      maskClosable
+      destroyOnClose
+      styles={{
+        body: { paddingTop: 8 },
+        footer: { borderTop: `1px solid ${token.colorBorderSecondary}` },
+      }}
+      title={
+        <Space align="start" size={10}>
+          <FileTextOutlined style={{ color: token.colorPrimary, fontSize: 20, marginTop: 2 }} />
+          <div>
+            <Text strong style={{ display: 'block', fontSize: 16 }}>
+              {isEdit ? 'Modifier la dépense' : 'Nouvelle dépense'}
+            </Text>
+            <Text type="secondary" style={{ fontSize: 12, fontWeight: 400 }}>
+              Montants en {currencySymbol}
+            </Text>
+          </div>
+        </Space>
+      }
+      footer={
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <Space>
+            <Button size="large" onClick={onClose}>
+              Annuler
+            </Button>
+            <Button
+              type="primary"
+              size="large"
+              loading={saving}
+              onClick={() => void handleSubmit()}
+            >
+              {isEdit ? 'Enregistrer' : 'Créer la dépense'}
+            </Button>
+          </Space>
+        </div>
+      }
+    >
+      <Form
+        className="erp-expense-form"
+        form={form}
+        layout="vertical"
+        size="large"
+        initialValues={{ isTaxRecoverable: false, taxAmount: 0 }}
+      >
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            <Form.Item
+              name="date"
+              label="Date"
+              rules={[{ required: true, message: 'Date requise' }]}
+            >
+              <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={12}>
+            <Form.Item
+              name="category"
+              label="Catégorie"
+              rules={[{ required: true, message: 'Catégorie requise' }]}
+            >
+              <Select
+                options={categoryOptions}
+                placeholder="Sélectionner une catégorie"
+                allowClear={false}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
 
         <Form.Item
           name="description"
@@ -350,35 +410,44 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         </Form.Item>
 
         <Form.Item name="vendorName" label="Fournisseur">
-          <Input placeholder="Nom du fournisseur" />
+          <Input placeholder="Nom du fournisseur" allowClear />
         </Form.Item>
 
-        <Form.Item
-          name="amount"
-          label="Montant HT (MAD)"
-          rules={[{ required: true, message: 'Montant requis' }]}
-        >
-          <InputNumber style={{ width: '100%' }} min={0.01} precision={2} placeholder="0.00" />
-        </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            <Form.Item
+              name="amount"
+              label={`Montant HT (${currencySymbol})`}
+              rules={[{ required: true, message: 'Montant requis' }]}
+            >
+              <InputNumber style={{ width: '100%' }} min={0.01} precision={2} placeholder="0,00" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={12}>
+            <Form.Item name="taxAmount" label={`TVA (${currencySymbol})`}>
+              <InputNumber style={{ width: '100%' }} min={0} precision={2} placeholder="0,00" />
+            </Form.Item>
+          </Col>
+        </Row>
 
-        <Form.Item name="taxAmount" label="TVA (MAD)">
-          <InputNumber style={{ width: '100%' }} min={0} precision={2} placeholder="0.00" />
-        </Form.Item>
-
-        <Form.Item name="isTaxRecoverable" valuePropName="checked">
+        <Form.Item name="isTaxRecoverable" valuePropName="checked" style={{ marginBottom: 12 }}>
           <Checkbox>TVA déductible</Checkbox>
         </Form.Item>
 
-        <Form.Item name="paymentMethod" label="Mode de paiement">
-          <Select options={paymentMethodOptions} placeholder="Sélectionner" />
-        </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            <Form.Item name="paymentMethod" label="Mode de paiement">
+              <Select options={paymentMethodOptions} placeholder="Sélectionner" allowClear />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={12}>
+            <Form.Item name="reference" label="Référence">
+              <Input placeholder="N° facture fournisseur, bon de commande…" allowClear />
+            </Form.Item>
+          </Col>
+        </Row>
 
-        <Form.Item name="reference" label="Référence">
-          <Input placeholder="N° facture fournisseur, bon de commande..." />
-        </Form.Item>
-
-        {}
-        <Divider orientation="left" orientationMargin={0}>
+        <Divider orientation="left" orientationMargin={0} style={{ marginTop: 8 }}>
           <Text type="secondary" style={{ fontSize: 12 }}>
             Contexte (optionnel)
           </Text>
@@ -457,12 +526,18 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
           </Button>
         )}
 
-        <Form.Item name="notes" label="Notes">
-          <Input.TextArea rows={3} placeholder="Informations complémentaires..." />
+        <Form.Item name="notes" label="Notes" extra="Optionnel.">
+          <Input.TextArea
+            rows={3}
+            placeholder="Informations complémentaires…"
+            showCount
+            maxLength={1000}
+          />
         </Form.Item>
 
-        <Form.Item label="Justificatif (photo/scan)">
-          <Upload
+        <Form.Item label="Justificatif" extra="Photo, scan ou PDF (un seul fichier).">
+          <Upload.Dragger
+            name="receipt"
             beforeUpload={file => {
               setReceiptFile(file)
               setFileList([{ uid: '-1', name: file.name, status: 'done' }])
@@ -475,12 +550,24 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
             }}
             accept="image/*,application/pdf"
             maxCount={1}
+            style={{
+              background: token.colorFillAlter,
+              borderColor: token.colorBorder,
+            }}
           >
-            <Button icon={<UploadOutlined />}>Sélectionner un fichier</Button>
-          </Upload>
+            <p className="ant-upload-drag-icon">
+              <InboxOutlined style={{ color: token.colorPrimary, fontSize: 28 }} />
+            </p>
+            <p className="ant-upload-text" style={{ fontSize: 14 }}>
+              Cliquez ou glissez le justificatif ici
+            </p>
+            <p className="ant-upload-hint" style={{ fontSize: 12 }}>
+              Un seul fichier — image ou PDF
+            </p>
+          </Upload.Dragger>
         </Form.Item>
       </Form>
-    </Modal>
+    </Drawer>
   )
 }
 

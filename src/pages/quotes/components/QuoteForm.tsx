@@ -21,6 +21,8 @@ import {
   Modal,
   Tooltip,
   Alert,
+  theme,
+  Flex,
 } from 'antd'
 import {
   PlusOutlined,
@@ -33,6 +35,9 @@ import {
   ProjectOutlined,
   AppstoreAddOutlined,
   UploadOutlined,
+  InfoCircleOutlined,
+  UnorderedListOutlined,
+  FileTextOutlined,
 } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
@@ -76,6 +81,7 @@ interface QuoteFormProps {
 const DragHandleContext = React.createContext<SyntheticListenerMap | null>(null)
 
 const DragHandle: React.FC = () => {
+  const { token } = theme.useToken()
   const listeners = React.use(DragHandleContext)
   return (
     <div
@@ -87,7 +93,9 @@ const DragHandle: React.FC = () => {
         padding: '4px',
       }}
     >
-      <HolderOutlined style={{ fontSize: '16px', color: '#999' }} />
+      <HolderOutlined
+        style={{ fontSize: '16px', color: token.colorTextQuaternary ?? token.colorTextTertiary }}
+      />
     </div>
   )
 }
@@ -103,6 +111,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
   style: externalStyle,
   ...props
 }) => {
+  const { token } = theme.useToken()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
   })
@@ -111,7 +120,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
-    backgroundColor: isDragging ? '#fafafa' : undefined,
+    backgroundColor: isDragging ? token.colorFillAlter : undefined,
     ...externalStyle,
   }
 
@@ -127,6 +136,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
 const DRAFT_KEY = 'quote_draft'
 
 const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading }) => {
+  const { token } = theme.useToken()
   const [form] = Form.useForm()
   const [lines, setLines] = useState<QuoteLine[]>(devis?.lines ?? [])
   const [hasDraft, setHasDraft] = useState(false)
@@ -150,6 +160,17 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
   const currency = settings?.tax?.currency || 'MAD'
   const currencySymbol = settings?.tax?.currencySymbol || 'DH'
   const defaultVat = settings?.tax?.defaultVat ?? 20
+
+  const shellCardStyle: React.CSSProperties = {
+    borderRadius: token.borderRadiusLG,
+    borderColor: token.colorBorderSecondary,
+    boxShadow: token.boxShadowTertiary,
+  }
+
+  const cardTitleStyle = {
+    background: token.colorFillAlter,
+    borderBottom: `1px solid ${token.colorBorderSecondary}`,
+  }
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -480,7 +501,13 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       dataIndex: 'lineType',
       width: 100,
       render: (type: LineTypeValue) => (
-        <Tag color={getLineTypeColor(type)}>{getLineTypeLabel(type)}</Tag>
+        <Tag
+          color={getLineTypeColor(type)}
+          bordered={false}
+          style={{ fontWeight: 500, marginInlineEnd: 0 }}
+        >
+          {getLineTypeLabel(type)}
+        </Tag>
       ),
     },
     {
@@ -489,7 +516,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       ellipsis: true,
       render: (_: unknown, record: QuoteLine) =>
         record.lineType === 'SECTION' ? (
-          <Text strong style={{ color: '#1890ff' }}>
+          <Text strong style={{ color: token.colorPrimary }}>
             {record.product.designation}
           </Text>
         ) : (
@@ -523,7 +550,9 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
       align: 'right' as const,
       render: (_: unknown, record: QuoteLine) =>
         record.lineType === 'SECTION' ? null : (
-          <Text strong>{formatMoney(parseFloat(record.lineTotal), currency, currencySymbol)}</Text>
+          <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {formatMoney(parseFloat(record.lineTotal), currency, currencySymbol)}
+          </Text>
         ),
     },
     {
@@ -536,7 +565,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           <Button
             type="text"
             icon={<EditOutlined />}
-            style={{ color: '#fa8c16' }}
+            style={{ color: token.colorWarning }}
             onClick={() => handleEditLine(record)}
             size="small"
           />
@@ -559,7 +588,7 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         <Alert
           type="warning"
           showIcon
-          style={{ marginBottom: 16 }}
+          style={{ marginBottom: 16, borderRadius: token.borderRadiusLG }}
           message="Brouillon non sauvegardé"
           description={`Un brouillon a été trouvé (${draftDate ? new Date(draftDate).toLocaleString('fr-MA') : ''}). Souhaitez-vous le restaurer ?`}
           action={
@@ -605,12 +634,22 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           }
         }}
       >
-        <Card title="Informations Générales" style={{ marginBottom: 16 }}>
+        <Card
+          styles={{ header: cardTitleStyle }}
+          title={
+            <Space>
+              <InfoCircleOutlined style={{ color: token.colorPrimary }} />
+              <span style={{ fontWeight: 600 }}>Informations générales</span>
+            </Space>
+          }
+          style={{ marginBottom: 16, ...shellCardStyle }}
+        >
           <Row gutter={[16, 16]}>
             <Col xs={24}>
-              <Form.Item label="Type de Devis">
+              <Form.Item label="Type de devis">
                 <Radio.Group
                   value={quoteType}
+                  size="large"
                   onChange={e => {
                     const next = e.target.value as 'client' | 'project'
                     setQuoteType(next)
@@ -634,31 +673,53 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
             </Col>
 
             {quoteType === 'client' ? (
-              <Col xs={24} md={12}>
-                <Form.Item
-                  name="clientId"
-                  label="Client"
-                  rules={[{ required: true, message: 'Le client est requis' }]}
-                >
-                  <ClientSearchSelect
-                    placeholder="Sélectionnez un client"
-                    initialClient={
-                      devis?.clientId && devis.clientName
-                        ? { id: devis.clientId, name: devis.clientName }
-                        : null
-                    }
-                  />
-                </Form.Item>
-              </Col>
-            ) : (
               <>
                 <Col xs={24} md={12}>
+                  <Form.Item
+                    name="clientId"
+                    label="Client"
+                    rules={[{ required: true, message: 'Le client est requis' }]}
+                  >
+                    <ClientSearchSelect
+                      size="large"
+                      placeholder="Sélectionnez un client"
+                      initialClient={
+                        devis?.clientId && devis.clientName
+                          ? { id: devis.clientId, name: devis.clientName }
+                          : null
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name="validityDate"
+                    label="Date de Validité"
+                    rules={[{ required: true, message: 'La date de validité est requise' }]}
+                  >
+                    <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" size="large" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24}>
+                  <Form.Item
+                    name="subject"
+                    label="Objet du Devis"
+                    rules={[{ required: true, message: "L'objet est requis" }]}
+                  >
+                    <Input placeholder="Objet du devis" size="large" />
+                  </Form.Item>
+                </Col>
+              </>
+            ) : (
+              <>
+                <Col xs={24}>
                   <Form.Item
                     name="projectId"
                     label="Projet"
                     rules={[{ required: true, message: 'Le projet est requis' }]}
                   >
                     <ProjectSearchSelect
+                      size="large"
                       placeholder="Sélectionnez un projet"
                       formatLabel={p => `${p.name} — ${p.client.name}`}
                       initialProject={
@@ -675,33 +736,36 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
                       }}
                     />
                   </Form.Item>
+                  {(projectClientName ?? devis?.clientName) != null &&
+                  (projectClientName ?? devis?.clientName) !== '' ? (
+                    <Text
+                      type="secondary"
+                      style={{ display: 'block', marginTop: -8, marginBottom: 4 }}
+                    >
+                      Client : {projectClientName ?? devis?.clientName}
+                    </Text>
+                  ) : null}
                 </Col>
                 <Col xs={24} md={12}>
-                  <Form.Item label="Client (lié au projet)">
-                    <Input value={projectClientName ?? '—'} disabled style={{ color: '#595959' }} />
+                  <Form.Item
+                    name="subject"
+                    label="Objet du Devis"
+                    rules={[{ required: true, message: "L'objet est requis" }]}
+                  >
+                    <Input placeholder="Objet du devis" size="large" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={12}>
+                  <Form.Item
+                    name="validityDate"
+                    label="Date de Validité"
+                    rules={[{ required: true, message: 'La date de validité est requise' }]}
+                  >
+                    <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" size="large" />
                   </Form.Item>
                 </Col>
               </>
             )}
-
-            <Col xs={24} md={quoteType === 'client' ? 12 : 12}>
-              <Form.Item
-                name="validityDate"
-                label="Date de Validité"
-                rules={[{ required: true, message: 'La date de validité est requise' }]}
-              >
-                <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
-              </Form.Item>
-            </Col>
-            <Col xs={24}>
-              <Form.Item
-                name="subject"
-                label="Objet du Devis"
-                rules={[{ required: true, message: "L'objet est requis" }]}
-              >
-                <Input placeholder="Objet du devis" />
-              </Form.Item>
-            </Col>
             <Col xs={24}>
               <Form.Item name="description" label="Description">
                 <TextArea rows={3} placeholder="Description détaillée du devis" />
@@ -735,23 +799,33 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
         </Card>
 
         <Card
-          title="Lignes du Devis"
-          extra={
+          styles={{ header: cardTitleStyle }}
+          title={
             <Space>
+              <UnorderedListOutlined style={{ color: token.colorPrimary }} />
+              <span style={{ fontWeight: 600 }}>Lignes du devis</span>
+            </Space>
+          }
+          extra={
+            <Space wrap className="erp-print-hide">
               <Tooltip title="Importer depuis Excel">
-                <Button icon={<UploadOutlined />} onClick={() => setImportModalOpen(true)}>
+                <Button
+                  variant="outlined"
+                  icon={<UploadOutlined />}
+                  onClick={() => setImportModalOpen(true)}
+                >
                   Importer
                 </Button>
               </Tooltip>
-              <Button icon={<AppstoreAddOutlined />} onClick={handleAddSection}>
-                Ajouter une Section
+              <Button variant="outlined" icon={<AppstoreAddOutlined />} onClick={handleAddSection}>
+                Section
               </Button>
               <Button type="primary" icon={<PlusOutlined />} onClick={handleAddLine}>
-                Ajouter une Ligne
+                Ligne
               </Button>
             </Space>
           }
-          style={{ marginBottom: 16 }}
+          style={{ marginBottom: 16, ...shellCardStyle }}
         >
           <DndContext
             sensors={sensors}
@@ -763,16 +837,18 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
               strategy={verticalListSortingStrategy}
             >
               <Table
+                className="erp-quote-form-lines-table"
                 columns={lineColumns}
                 dataSource={lines}
                 rowKey={record => String(record.id)}
                 pagination={false}
+                size="middle"
                 scroll={{ x: 1200 }}
                 locale={{ emptyText: 'Aucune ligne ajoutée' }}
                 onRow={record => ({
                   style:
                     record.lineType === 'SECTION'
-                      ? { background: '#f0f5ff', fontWeight: 600 }
+                      ? { background: token.colorPrimaryBg, fontWeight: 600 }
                       : undefined,
                 })}
                 components={{
@@ -787,35 +863,62 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
             </SortableContext>
           </DndContext>
 
-          <Divider />
+          <Divider style={{ margin: '16px 0' }} />
           <Row justify="end">
-            <Col xs={24} md={8}>
-              <Space direction="vertical" style={{ width: '100%' }} size="small">
-                <Row justify="space-between">
-                  <Text>Total HT:</Text>
-                  <Text strong>
-                    {formatMoney(parseFloat(totals.totalHt), currency, currencySymbol)}
-                  </Text>
-                </Row>
-                <Row justify="space-between">
-                  <Text>TVA ({defaultVat}%):</Text>
-                  <Text>{formatMoney(parseFloat(totals.taxTotal), currency, currencySymbol)}</Text>
-                </Row>
-                <Divider style={{ margin: '8px 0' }} />
-                <Row justify="space-between">
-                  <Title level={5} style={{ margin: 0 }}>
-                    Total TTC:
-                  </Title>
-                  <Title level={4} type="success" style={{ margin: 0 }}>
-                    {formatMoney(parseFloat(totals.totalTtc), currency, currencySymbol)}
-                  </Title>
-                </Row>
-              </Space>
+            <Col xs={24} md={10} lg={8}>
+              <div
+                style={{
+                  padding: token.paddingMD,
+                  background: token.colorPrimaryBg,
+                  borderRadius: token.borderRadiusLG,
+                  border: `1px solid ${token.colorBorderSecondary}`,
+                }}
+              >
+                <Space direction="vertical" style={{ width: '100%' }} size="small">
+                  <Row justify="space-between">
+                    <Text type="secondary">Total HT</Text>
+                    <Text strong style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {formatMoney(parseFloat(totals.totalHt), currency, currencySymbol)}
+                    </Text>
+                  </Row>
+                  <Row justify="space-between">
+                    <Text type="secondary">TVA ({defaultVat}%)</Text>
+                    <Text style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {formatMoney(parseFloat(totals.taxTotal), currency, currencySymbol)}
+                    </Text>
+                  </Row>
+                  <Divider style={{ margin: '8px 0' }} />
+                  <Row justify="space-between" align="middle">
+                    <Title level={5} style={{ margin: 0 }}>
+                      Total TTC
+                    </Title>
+                    <Title
+                      level={4}
+                      style={{
+                        margin: 0,
+                        color: token.colorPrimary,
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {formatMoney(parseFloat(totals.totalTtc), currency, currencySymbol)}
+                    </Title>
+                  </Row>
+                </Space>
+              </div>
             </Col>
           </Row>
         </Card>
 
-        <Card title="Conditions & Notes" style={{ marginBottom: 16 }}>
+        <Card
+          styles={{ header: cardTitleStyle }}
+          title={
+            <Space>
+              <FileTextOutlined style={{ color: token.colorPrimary }} />
+              <span style={{ fontWeight: 600 }}>Conditions et notes</span>
+            </Space>
+          }
+          style={{ marginBottom: 16, ...shellCardStyle }}
+        >
           <Row gutter={[16, 16]}>
             <Col xs={24} md={12}>
               <Form.Item name="paymentConditions" label="Conditions de Paiement">
@@ -840,24 +943,64 @@ const QuoteForm: React.FC<QuoteFormProps> = ({ devis, onSave, onCancel, loading 
           </Row>
         </Card>
 
-        <Card>
-          <Space>
-            <Button type="primary" icon={<SaveOutlined />} onClick={handleSubmit} loading={loading}>
-              Enregistrer le Devis
-            </Button>
-            <Button icon={<CloseOutlined />} onClick={onCancel}>
-              Annuler
-            </Button>
-          </Space>
-        </Card>
+        <div
+          className="erp-print-hide"
+          style={{
+            marginTop: 8,
+            padding: '14px 18px',
+            background: token.colorFillAlter,
+            border: `1px solid ${token.colorBorderSecondary}`,
+            borderRadius: token.borderRadiusLG,
+            boxShadow: token.boxShadowTertiary,
+          }}
+        >
+          <Flex justify="space-between" align="center" wrap="wrap" gap={12}>
+            <Text type="secondary" style={{ fontSize: 13, maxWidth: 420 }}>
+              {devis
+                ? 'Enregistrer applique les changements sur ce devis.'
+                : 'Enregistrer crée le devis et renvoie vers la liste.'}
+            </Text>
+            <Space wrap>
+              <Button size="large" icon={<CloseOutlined />} onClick={onCancel}>
+                Annuler
+              </Button>
+              <Button
+                type="primary"
+                size="large"
+                icon={<SaveOutlined />}
+                onClick={handleSubmit}
+                loading={loading}
+              >
+                {devis ? 'Enregistrer les modifications' : 'Créer le devis'}
+              </Button>
+            </Space>
+          </Flex>
+        </div>
       </Form>
+
+      <style>{`
+        .erp-quote-form-lines-table .ant-table-thead > tr > th {
+          font-weight: 600;
+          color: ${token.colorTextSecondary};
+          background: ${token.colorFillAlter};
+        }
+        .erp-quote-form-lines-table .ant-table-tbody > tr:hover > td {
+          background: ${token.colorFillSecondary} !important;
+        }
+        .erp-quote-form-lines-table .ant-table-row {
+          transition: background 0.15s ease;
+        }
+      `}</style>
 
       {}
       <Drawer
-        title={editingLine ? 'Modifier la Ligne' : 'Ajouter une Ligne'}
+        title={editingLine ? 'Modifier la ligne' : 'Ajouter une ligne'}
         width={600}
         open={showLineDrawer}
         onClose={() => setShowLineDrawer(false)}
+        styles={{
+          header: { background: token.colorFillAlter },
+        }}
         extra={
           <Space>
             <Button onClick={() => setShowLineDrawer(false)}>Annuler</Button>

@@ -1,6 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card, Button, Space, message } from 'antd'
+import { Button, message } from 'antd'
 import { ArrowLeftOutlined } from '@ant-design/icons'
 import { QuoteForm } from './components'
 import { useAppDispatch } from '@redux/store.tsx'
@@ -8,6 +8,8 @@ import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store.tsx'
 import { createQuote } from '@redux/features/quote'
 import type { Quote } from '@redux/features/quote'
+import Seo from '@/shared/layouts-components/seo/seo'
+import { PageHero } from '@/components/ui'
 
 const DevisCreatePage: React.FC = () => {
   const navigate = useNavigate()
@@ -30,20 +32,19 @@ const DevisCreatePage: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: '24px' }}>
-      <Card
-        title={
-          <Space>
-            <Button type="text" icon={<ArrowLeftOutlined />} onClick={handleCancel}>
-              Retour à la liste
-            </Button>
-            <span style={{ marginLeft: 16, fontSize: 20, fontWeight: 600 }}>Nouveau Devis</span>
-          </Space>
+    <div className="erp-page-shell">
+      <Seo title="Nouveau devis" />
+      <PageHero
+        eyebrow="COMMERCIAL"
+        title="Nouveau devis"
+        subtitle="Choisissez un client ou un projet, renseignez l’objet et les lignes — le total se calcule automatiquement."
+        extra={
+          <Button icon={<ArrowLeftOutlined />} onClick={handleCancel}>
+            Retour à la liste
+          </Button>
         }
-        bordered={false}
-      >
-        <QuoteForm onSave={handleSave} onCancel={handleCancel} loading={loading} />
-      </Card>
+      />
+      <QuoteForm onSave={handleSave} onCancel={handleCancel} loading={loading} />
     </div>
   )
 }

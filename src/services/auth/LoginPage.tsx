@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { getErpLogoUrl } from '../../constants/erpBrand'
 import { useAuth } from './AuthContext'
-import logo from '../../assets/images/brand-logos/toggle-logo.png'
 
 export const LoginPage: React.FC = () => {
   const { login, isAuthenticated, isLoading } = useAuth()
@@ -53,7 +53,12 @@ export const LoginPage: React.FC = () => {
             <div className="card custom-card overflow-hidden">
               <div className="card-body p-5">
                 <div className="text-center mb-4">
-                  <img src={logo} alt="OTS ERP" className="mb-4" style={{ height: '50px' }} />
+                  <img
+                    src={getErpLogoUrl()}
+                    alt="Omni Travaux & Solution"
+                    className="mb-4"
+                    style={{ height: '50px', width: 'auto', objectFit: 'contain' }}
+                  />
                   <h4 className="fw-semibold mb-2">Welcome to OTS ERP</h4>
                   <p className="text-muted fs-14">Sign in to access your account</p>
                 </div>

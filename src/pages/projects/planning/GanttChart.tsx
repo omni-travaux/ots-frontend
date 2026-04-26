@@ -62,10 +62,10 @@ const GanttChart: React.FC<GanttChartProps> = ({ phases, viewMode = 'Week' }) =>
     if (!containerRef.current || tasks.length === 0) return
 
     containerRef.current.innerHTML = ''
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    containerRef.current.appendChild(svg)
+    const el = document.createElement('div')
+    containerRef.current.appendChild(el)
 
-    ganttRef.current = new Gantt(svg, tasks, {
+    ganttRef.current = new Gantt(el, tasks, {
       view_mode: viewMode,
       date_format: 'YYYY-MM-DD',
       language: 'fr',

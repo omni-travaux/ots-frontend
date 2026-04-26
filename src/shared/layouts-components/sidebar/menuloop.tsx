@@ -19,6 +19,7 @@ interface Props {
   HoverToggleInnerMenuFn: (event: React.MouseEvent<HTMLElement>, item: MenuItem) => void
 }
 
+/** Même marquup que vyzor-react-ts/final/sidebar/menuloop (styles = styles.css du thème). */
 const Menuloop: React.FC<Props> = ({
   MenuItems,
   level = 1,
@@ -29,10 +30,10 @@ const Menuloop: React.FC<Props> = ({
     event.preventDefault()
   }
 
-  const [switcherState, setSwitcherState] = useState<SwitcherState>(getState())
+  const [localVariable, setLocalVariable] = useState<SwitcherState>(getState())
   useEffect(() => {
     const subscription: Subscription = data$.subscribe(e => {
-      setSwitcherState(e)
+      setLocalVariable(e)
     })
 
     return () => {
@@ -54,21 +55,22 @@ const Menuloop: React.FC<Props> = ({
         onMouseEnter={event => HoverToggleInnerMenuFn(event, MenuItems)}
       >
         <i className="ri-arrow-right-s-line side-menu__angle"></i>
-        <span className={switcherState?.dataVerticalStyle === 'doublemenu' ? '' : 'd-none'}>
-          <SpkTooltips placement="auto" title={MenuItems.title}>
-            <div>{MenuItems.icon}</div>
-          </SpkTooltips>
+        <span className={localVariable?.dataVerticalStyle === 'doublemenu' ? '' : 'd-none'}>
+          {MenuItems.icon ? (
+            <SpkTooltips placement="auto" title={MenuItems.title}>
+              <div>{MenuItems.icon}</div>
+            </SpkTooltips>
+          ) : null}
         </span>
-        {switcherState?.dataVerticalStyle !== 'doublemenu' ? MenuItems.icon : ''}
+        {localVariable?.dataVerticalStyle !== 'doublemenu' ? MenuItems.icon : null}
         <span className={level === 1 ? 'side-menu__label' : ''}>
-          {' '}
           {MenuItems.title} {MenuItems.badgetxt ? <span> {MenuItems.badgetxt} </span> : null}
         </span>
       </Link>
 
       <ul
         className={`slide-menu child${level}  
-      ${MenuItems.active && level === 1 && switcherState?.dataVerticalStyle === 'doublemenu' ? 'double-menu-active' : ''} 
+      ${MenuItems.active && level === 1 && localVariable?.dataVerticalStyle === 'doublemenu' ? 'double-menu-active' : ''} 
       ${MenuItems?.dirchange ? 'force-left' : ''} `}
         style={MenuItems?.active ? { display: 'block' } : { display: 'none' }}
       >
@@ -79,29 +81,28 @@ const Menuloop: React.FC<Props> = ({
         ) : null}
         {children.map((firstlevel: MenuItem) => (
           <li
-            className={`${firstlevel?.menutitle ? 'slide__category' : ''} ${firstlevel?.type === 'empty' ? 'slide' : ''} ${firstlevel?.type === 'link' ? 'slide' : ''} ${firstlevel?.type === 'sub' ? 'slide has-sub' : ''} ${firstlevel.active ? 'open' : ''} ${firstlevel.selected ? 'active' : ''}`}
+            className={`${firstlevel?.menutitle ? 'slide__category' : ''} ${firstlevel.type === 'empty' ? 'slide' : ''} ${firstlevel.type === 'link' ? 'slide' : ''} ${firstlevel.type === 'sub' ? 'slide has-sub' : ''} ${firstlevel.active ? 'open' : ''} ${firstlevel.selected ? 'active' : ''}`}
             key={firstlevel.path ?? firstlevel.title ?? firstlevel.menutitle ?? 'item'}
           >
-            {firstlevel?.type === 'link' ? (
+            {firstlevel.type === 'link' ? (
               <Link
                 to={firstlevel.path ?? '#!'}
                 className={`side-menu__item ${firstlevel?.selected ? 'active' : ''}`}
               >
                 {firstlevel.icon}
                 <span className="">
-                  {' '}
                   {firstlevel.title}{' '}
                   {firstlevel.badgetxt ? <span> {firstlevel.badgetxt}</span> : null}
                 </span>
               </Link>
             ) : null}
-            {firstlevel?.type === 'empty' ? (
+            {firstlevel.type === 'empty' ? (
               <Link to="#!" className={`side-menu__item`} onClick={handleClick}>
                 {firstlevel.icon}
                 {firstlevel.title}
               </Link>
             ) : null}
-            {firstlevel?.type === 'sub' ? (
+            {firstlevel.type === 'sub' ? (
               <Menuloop
                 MenuItems={firstlevel}
                 handleToMenu={handleToMenu}

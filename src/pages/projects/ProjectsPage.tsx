@@ -7,12 +7,13 @@ import {
   Table,
   Input,
   Select,
-  Statistic,
   Row,
   Col,
+  theme,
   Modal,
   Dropdown,
   message,
+  Tooltip,
 } from 'antd'
 import {
   PlusOutlined,
@@ -25,6 +26,7 @@ import {
   PauseCircleOutlined,
   ReloadOutlined,
   SwapOutlined,
+  SearchOutlined,
 } from '@ant-design/icons'
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table'
 import { useDispatch, useSelector } from 'react-redux'
@@ -44,9 +46,10 @@ import { ProjectModal, StatusTag } from './components'
 import { ProjectDeleteModal } from './components/ProjectDeleteModal'
 import { projectApi } from '@/services/api/projectApi'
 import Seo from '@/shared/layouts-components/seo/seo'
-import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
+import { KpiCard, PageHero } from '@/components/ui'
 
 const ProjectsPage: React.FC = () => {
+  const { token } = theme.useToken()
   const navigate = useNavigate()
   const dispatch: AppDispatch = useDispatch()
   const {
@@ -210,10 +213,8 @@ const ProjectsPage: React.FC = () => {
       key: 'name',
       width: 250,
       ellipsis: true,
-      render: (text: string, record: Project) => (
-        <a onClick={() => navigate(`/projects/${record.id}`)} style={{ fontWeight: 600 }}>
-          {text}
-        </a>
+      render: (text: string) => (
+        <span style={{ fontWeight: 600, color: token.colorText }}>{text}</span>
       ),
     },
     {
@@ -230,24 +231,30 @@ const ProjectsPage: React.FC = () => {
       render: (status: ProjectStatus, record: Project) => {
         const availableTransitions = getAvailableStatusTransitions(status)
         if (availableTransitions.length === 0) {
-          return <StatusTag status={status} />
+          return (
+            <div role="presentation" onClick={e => e.stopPropagation()}>
+              <StatusTag status={status} />
+            </div>
+          )
         }
 
         return (
-          <Dropdown
-            menu={{
-              items: availableTransitions.map(newStatus => ({
-                key: newStatus,
-                label: newStatus,
-                onClick: () => void handleStatusChange(record, newStatus),
-              })),
-            }}
-            trigger={['click']}
-          >
-            <div style={{ cursor: 'pointer' }}>
-              <StatusTag status={status} />
-            </div>
-          </Dropdown>
+          <div role="presentation" onClick={e => e.stopPropagation()}>
+            <Dropdown
+              menu={{
+                items: availableTransitions.map(newStatus => ({
+                  key: newStatus,
+                  label: newStatus,
+                  onClick: () => void handleStatusChange(record, newStatus),
+                })),
+              }}
+              trigger={['click']}
+            >
+              <div style={{ cursor: 'pointer', display: 'inline-block' }}>
+                <StatusTag status={status} />
+              </div>
+            </Dropdown>
+          </div>
         )
       },
     },
@@ -281,147 +288,163 @@ const ProjectsPage: React.FC = () => {
       render: (_: unknown, record: Project) => {
         const availableTransitions = getAvailableStatusTransitions(record.status)
         return (
-          <Space>
-            <Button
-              type="link"
-              icon={<EditOutlined />}
-              style={{ color: '#fa8c16' }}
-              onClick={() => handleEdit(record)}
-              size="small"
-              title="Modifier"
-            />
-            {availableTransitions.length > 0 && (
-              <Dropdown
-                menu={{
-                  items: availableTransitions.map(newStatus => ({
-                    key: newStatus,
-                    label: newStatus,
-                    onClick: () => void handleStatusChange(record, newStatus),
-                  })),
-                }}
-                trigger={['click']}
-              >
+          <div role="presentation" onClick={e => e.stopPropagation()}>
+            <Space size={4} className="erp-table-row-actions">
+              <Tooltip title="Modifier">
                 <Button
-                  type="link"
-                  icon={<SwapOutlined />}
-                  style={{ color: '#52c41a' }}
+                  type="text"
+                  variant="text"
+                  color="orange"
+                  icon={<EditOutlined />}
+                  onClick={() => handleEdit(record)}
                   size="small"
-                  title="Changer le statut"
                 />
-              </Dropdown>
-            )}
-            <Button
-              type="link"
-              danger
-              icon={<DeleteOutlined />}
-              onClick={() => void handleDeleteConfirm(record)}
-              size="small"
-              title="Supprimer"
-            />
-          </Space>
+              </Tooltip>
+              {availableTransitions.length > 0 && (
+                <Dropdown
+                  menu={{
+                    items: availableTransitions.map(newStatus => ({
+                      key: newStatus,
+                      label: newStatus,
+                      onClick: () => void handleStatusChange(record, newStatus),
+                    })),
+                  }}
+                  trigger={['click']}
+                >
+                  <Tooltip title="Changer le statut">
+                    <Button
+                      type="text"
+                      variant="text"
+                      color="green"
+                      icon={<SwapOutlined />}
+                      size="small"
+                    />
+                  </Tooltip>
+                </Dropdown>
+              )}
+              <Tooltip title="Supprimer">
+                <Button
+                  type="text"
+                  variant="text"
+                  color="danger"
+                  icon={<DeleteOutlined />}
+                  onClick={() => void handleDeleteConfirm(record)}
+                  size="small"
+                />
+              </Tooltip>
+            </Space>
+          </div>
         )
       },
     },
   ]
 
   return (
-    <>
+    <div className="erp-page-shell">
       <Seo title="Projets - Liste" />
-      <Pageheader
-        title="Tableaux de bord"
-        subtitle="Projets"
-        currentPage="Liste des projets"
-        activePage="Liste des projets"
+      <PageHero
+        eyebrow="OPÉRATIONS"
+        title="Projets"
+        subtitle="Liste des chantiers et suivi de statut"
       />
-
-      {}
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={24} sm={12} lg={6}>
-          <Card>
-            <Statistic
-              title="Total Projets"
-              value={stats.total}
-              prefix={<ProjectOutlined />}
-              valueStyle={{ color: '#1890ff' }}
-            />
-          </Card>
+          <KpiCard tone="primary" title="Total" value={stats.total} icon={<ProjectOutlined />} />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card>
-            <Statistic
-              title="En cours"
-              value={stats.inProgress}
-              prefix={<ClockCircleOutlined />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
+          <KpiCard
+            tone="success"
+            title="En cours"
+            value={stats.inProgress}
+            icon={<ClockCircleOutlined />}
+          />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card>
-            <Statistic
-              title="Terminés"
-              value={stats.completed}
-              prefix={<CheckCircleOutlined />}
-              valueStyle={{ color: '#722ed1' }}
-            />
-          </Card>
+          <KpiCard
+            tone="default"
+            title="Terminés"
+            value={stats.completed}
+            icon={<CheckCircleOutlined />}
+          />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <Card>
-            <Statistic
-              title="En pause"
-              value={stats.onHold}
-              prefix={<PauseCircleOutlined />}
-              valueStyle={{ color: '#faad14' }}
-            />
-          </Card>
+          <KpiCard
+            tone="warning"
+            title="En pause"
+            value={stats.onHold}
+            icon={<PauseCircleOutlined />}
+          />
         </Col>
       </Row>
 
-      {}
-      <Card>
-        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          {}
-          <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
-            <Space wrap>
-              <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
-                Nouveau projet
-              </Button>
-              <Button icon={<ReloadOutlined />} onClick={handleRefresh}>
-                Actualiser
-              </Button>
-              <Select
-                placeholder="Filtrer par statut"
-                style={{ width: 180 }}
-                allowClear
-                value={filters.status}
-                onChange={value => handleFilterChange('status', value)}
-                options={[
-                  { label: 'Brouillon', value: 'DRAFT' },
-                  { label: 'En cours', value: 'IN_PROGRESS' },
-                  { label: 'Terminé', value: 'COMPLETED' },
-                  { label: 'En pause', value: 'ON_HOLD' },
-                  { label: 'Annulé', value: 'CANCELLED' },
-                ]}
-              />
-              <ClientSearchSelect
-                placeholder="Filtrer par client"
-                style={{ width: 200 }}
-                value={filters.clientId}
-                onChange={value => handleFilterChange('clientId', value as number | undefined)}
-              />
-            </Space>
-            <Input.Search
-              placeholder="Rechercher un projet..."
-              allowClear
-              onSearch={handleSearch}
-              style={{ width: 300 }}
-              enterButton
-            />
+      <Card
+        style={{
+          borderRadius: token.borderRadiusLG,
+          borderColor: token.colorBorderSecondary,
+          boxShadow: token.boxShadowTertiary,
+        }}
+        title={<span style={{ fontWeight: 600 }}>Liste des projets</span>}
+        extra={
+          <Space wrap className="erp-list-toolbar">
+            <Button type="primary" size="large" icon={<PlusOutlined />} onClick={handleCreate}>
+              Nouveau projet
+            </Button>
+            <Button
+              variant="outlined"
+              size="large"
+              icon={<ReloadOutlined />}
+              onClick={handleRefresh}
+            >
+              Actualiser
+            </Button>
           </Space>
+        }
+      >
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Row gutter={[12, 12]} align="middle" style={{ width: '100%', minWidth: 0 }} wrap>
+            <Col xs={24} lg={15} xl={16} style={{ minWidth: 0 }}>
+              <Space wrap className="erp-list-toolbar" style={{ width: '100%' }}>
+                <Select
+                  placeholder="Filtrer par statut"
+                  style={{ width: 180, maxWidth: '100%' }}
+                  allowClear
+                  value={filters.status}
+                  onChange={value => handleFilterChange('status', value)}
+                  options={[
+                    { label: 'Brouillon', value: 'DRAFT' },
+                    { label: 'En cours', value: 'IN_PROGRESS' },
+                    { label: 'Terminé', value: 'COMPLETED' },
+                    { label: 'En pause', value: 'ON_HOLD' },
+                    { label: 'Annulé', value: 'CANCELLED' },
+                  ]}
+                />
+                <ClientSearchSelect
+                  placeholder="Filtrer par client"
+                  style={{ width: 200, maxWidth: '100%' }}
+                  value={filters.clientId}
+                  onChange={value => handleFilterChange('clientId', value as number | undefined)}
+                />
+              </Space>
+            </Col>
+            <Col xs={24} lg={9} xl={8} style={{ minWidth: 0 }}>
+              <Input.Search
+                placeholder="Rechercher un projet..."
+                allowClear
+                size="large"
+                onSearch={handleSearch}
+                style={{ width: '100%' }}
+                className="erp-list-search erp-app-search"
+                enterButton={
+                  <Button variant="outlined" color="primary" size="large" icon={<SearchOutlined />}>
+                    Rechercher
+                  </Button>
+                }
+              />
+            </Col>
+          </Row>
 
-          {}
           <Table
+            className="erp-projects-list-table"
             columns={columns}
             dataSource={projects}
             loading={isLoading}
@@ -435,9 +458,30 @@ const ProjectsPage: React.FC = () => {
             }}
             onChange={handleTableChange}
             scroll={{ x: 1200 }}
+            onRow={record => ({
+              onClick: () => void navigate(`/projects/${record.id}`),
+              style: { cursor: 'pointer' },
+            })}
           />
         </Space>
       </Card>
+
+      <style>{`
+        .erp-projects-list-table .ant-table-thead > tr > th {
+          font-weight: 600;
+          color: ${token.colorTextSecondary};
+          background: ${token.colorFillAlter};
+        }
+        .erp-projects-list-table .ant-table-tbody > tr:nth-child(even) > td {
+          background: ${token.colorFillAlter};
+        }
+        .erp-projects-list-table .ant-table-tbody > tr:hover > td {
+          background: ${token.colorPrimaryBg} !important;
+        }
+        .erp-projects-list-table .ant-table-row {
+          transition: background 0.15s ease;
+        }
+      `}</style>
       <ProjectModal
         open={modalOpen}
         onClose={handleModalClose}
@@ -454,7 +498,7 @@ const ProjectsPage: React.FC = () => {
         onConfirm={handleDeleteExecute}
         onCancel={() => setDeleteModalOpen(false)}
       />
-    </>
+    </div>
   )
 }
 

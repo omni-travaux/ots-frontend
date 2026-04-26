@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import Seo from '@shared/layouts-components/seo/seo.tsx'
-import Pageheader from '@shared/layouts-components/pageheader/pageheader.tsx'
+import { PageHero, KpiCard } from '@/components/ui'
 import { ClientModal } from './components'
 import type { Client } from '@redux/features/client'
 import { fetchClients } from '@redux/features/client'
@@ -12,14 +12,17 @@ import {
   Avatar,
   Button,
   Card,
-  Descriptions,
+  Col,
   Dropdown,
   Input,
   Popconfirm,
   Space,
+  Row,
   Table,
+  Tooltip,
   Typography,
   message,
+  theme,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -31,20 +34,24 @@ import {
   PlusOutlined,
   ReloadOutlined,
   SearchOutlined,
+  ShopOutlined,
+  TeamOutlined,
 } from '@ant-design/icons'
 import { formatDate } from './utils/formatters'
 import { useClientFilters } from '@pages/clients/hooks'
 import type { SortKey } from '@pages/clients/hooks'
 import { Can } from '@services/auth'
 
+const { Text } = Typography
+
 const ClientComponent: React.FC = () => {
+  const { token } = theme.useToken()
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
   const { data, isLoading, error, isSaving } = useSelector((state: RootState) => state.clients)
   const [messageApi, contextHolder] = message.useMessage()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingClient, setEditingClient] = useState<Client | null>(null)
-  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>()
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
 
@@ -87,141 +94,154 @@ const ClientComponent: React.FC = () => {
 
   const filteredClients = sortedAndFilteredClients
 
+  const companyKpiCount = useMemo(
+    () => filteredClients.filter(c => c.company && Object.keys(c.company).length > 0).length,
+    [filteredClients]
+  )
+
   const columns: ColumnsType<Client> = useMemo(() => {
     return [
       {
         title: 'Client',
         dataIndex: 'name',
         key: 'name',
+        ellipsis: true,
         render: (_: string, record: Client) => (
           <Space size="middle">
-            <Avatar src={record.contact?.imageUrl} alt={record.name}>
+            <Avatar src={record.contact?.imageUrl} alt={record.name} size={40}>
               {record.name?.[0]?.toUpperCase()}
             </Avatar>
-            <Typography.Link onClick={() => navigate(`/clients/${record.id}`)}>
+            <Text strong style={{ color: token.colorText }}>
               {record.name}
-            </Typography.Link>
+            </Text>
           </Space>
         ),
       },
       {
-        title: 'Email',
+        title: 'E-mail',
         dataIndex: 'email',
         key: 'email',
-        render: (value: string) => (
-          <Space>
-            <MailOutlined />
-            <Typography.Text>{value}</Typography.Text>
-          </Space>
-        ),
+        ellipsis: true,
+        render: (value: string | undefined) =>
+          value ? (
+            <Space size="small">
+              <MailOutlined style={{ color: token.colorTextSecondary }} />
+              <Text>{value}</Text>
+            </Space>
+          ) : (
+            <Text type="secondary">—</Text>
+          ),
       },
       {
-        title: 'Phone',
+        title: 'Téléphone',
         dataIndex: 'phone',
         key: 'phone',
-        width: 180,
-        render: (_: string, record: Client) => (
-          <Space>
-            <PhoneOutlined />
-            <Typography.Text style={{ whiteSpace: 'nowrap' }}>
-              {record.contact?.phone}
-            </Typography.Text>
-          </Space>
-        ),
+        width: 168,
+        render: (_: string, record: Client) =>
+          record.contact?.phone ? (
+            <Space size="small">
+              <PhoneOutlined style={{ color: token.colorTextSecondary }} />
+              <Text style={{ whiteSpace: 'nowrap' }}>{record.contact.phone}</Text>
+            </Space>
+          ) : (
+            <Text type="secondary">—</Text>
+          ),
       },
       {
-        title: 'Organization',
+        title: 'Organisation',
         key: 'organization',
+        ellipsis: true,
         render: (_: string, record: Client) => {
-          if (record.company) {
-            const details = ['Company client', record.company.city].filter(Boolean)
+          if (record.company?.name) {
             return (
               <Space size="middle">
-                <Avatar src={record.company.logo} alt={record.company.name} shape="square">
+                <Avatar
+                  src={record.company.logo}
+                  alt={record.company.name}
+                  shape="square"
+                  size={36}
+                >
                   {record.company.name?.[0]?.toUpperCase()}
                 </Avatar>
                 <Space direction="vertical" size={0}>
-                  <Typography.Text>{record.company.name}</Typography.Text>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {details.join(' • ')}
-                  </Typography.Text>
+                  <Text>{record.company.name}</Text>
+                  {record.company.city && (
+                    <Text type="secondary" style={{ fontSize: 12 }}>
+                      {record.company.city}
+                    </Text>
+                  )}
                 </Space>
               </Space>
             )
           }
+          return (
+            <Text type="secondary">
+              <ShopOutlined style={{ marginRight: 6 }} />
+              Particulier
+            </Text>
+          )
         },
       },
       {
-        title: 'Actions',
+        title: 'Créé le',
+        key: 'createdAt',
+        width: 120,
+        responsive: ['lg'] as const,
+        render: (_: unknown, record: Client) =>
+          record.createdAt ? (
+            <Text style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {formatDate(record.createdAt)}
+            </Text>
+          ) : (
+            <Text type="secondary">—</Text>
+          ),
+      },
+      {
+        title: '',
         key: 'actions',
+        width: 100,
+        fixed: 'right',
         render: (_: string, record: Client) => (
-          <Space>
-            <Can do="edit" on="clients">
-              <Button
-                type="text"
-                icon={<EditOutlined />}
-                style={{ color: '#fa8c16' }}
-                onClick={() => handleEdit(record)}
-              />
-            </Can>
-            <Can do="delete" on="clients">
-              <Popconfirm
-                title="Delete client"
-                description="Are you sure you want to delete this client?"
-                onConfirm={() => handleDelete(record.id)}
-                okText="Yes"
-                cancelText="No"
-                okButtonProps={{ danger: true }}
-              >
-                <Button type="text" danger icon={<DeleteOutlined />} loading={isSaving} />
-              </Popconfirm>
-            </Can>
-          </Space>
+          <div role="presentation" onClick={e => e.stopPropagation()}>
+            <Space size={4} className="erp-table-row-actions">
+              <Can do="edit" on="clients">
+                <Tooltip title="Modifier">
+                  <Button
+                    type="text"
+                    variant="text"
+                    color="orange"
+                    icon={<EditOutlined />}
+                    onClick={() => handleEdit(record)}
+                    size="small"
+                  />
+                </Tooltip>
+              </Can>
+              <Can do="delete" on="clients">
+                <Popconfirm
+                  title="Supprimer ce client ?"
+                  description="Cette action est définitive."
+                  onConfirm={() => handleDelete(record.id)}
+                  okText="Supprimer"
+                  cancelText="Annuler"
+                  okButtonProps={{ danger: true }}
+                >
+                  <Tooltip title="Supprimer">
+                    <Button
+                      type="text"
+                      danger
+                      icon={<DeleteOutlined />}
+                      loading={isSaving}
+                      size="small"
+                    />
+                  </Tooltip>
+                </Popconfirm>
+              </Can>
+            </Space>
+          </div>
         ),
       },
     ]
-  }, [handleDelete, handleEdit, isSaving, navigate])
-
-  const expandedRowRender = (record: Client) => {
-    const company = record.company
-
-    return (
-      <Descriptions
-        size="small"
-        column={company ? 2 : 1}
-        bordered
-        styles={{ label: { width: 180 }, content: { minWidth: 200 } }}
-      >
-        <Descriptions.Item label="Client Type">
-          {company ? 'Company' : 'Individual'}
-        </Descriptions.Item>
-        <Descriptions.Item label="Email">{record.email}</Descriptions.Item>
-        <Descriptions.Item label="Phone">{record.contact?.phone ?? '—'}</Descriptions.Item>
-        <Descriptions.Item label="Role">{'—'}</Descriptions.Item>
-        <Descriptions.Item label="Personal Address">
-          {record.contact?.personalAddress ?? '—'}
-        </Descriptions.Item>
-        <Descriptions.Item label="Created">{formatDate(record.createdAt ?? '')}</Descriptions.Item>
-
-        {company && (
-          <>
-            <Descriptions.Item label="Company Name">{company.name}</Descriptions.Item>
-            <Descriptions.Item label="Legal Name">{company.legalName ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Headquarters">{company.address ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="City">{company.city ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="ICE">{company.ice ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="RC">{company.rc ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Patente">{company.patente ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="CNSS">{company.cnss ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Tax ID">{company.taxId ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Bank Name">{company.bankName ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Bank Account">{company.bankAccount ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Bank SWIFT">{company.bankSwift ?? '—'}</Descriptions.Item>
-          </>
-        )}
-      </Descriptions>
-    )
-  }
+  }, [handleDelete, handleEdit, isSaving, token.colorText, token.colorTextSecondary])
 
   const escapeCsvValue = (value: unknown) => {
     if (value === null || value === undefined) return '""'
@@ -245,21 +265,20 @@ const ClientComponent: React.FC = () => {
 
   const handleExportCsv = useCallback(() => {
     if (!filteredClients.length) {
-      messageApi.info('No clients to export')
+      messageApi.info('Aucun client à exporter')
       return
     }
 
     const header = [
       'ID',
-      'Name',
+      'Nom',
       'Email',
-      'Phone',
-      'Client Type',
-      'Company Name',
-      'Company City',
-      'Company Address',
-      'Created At',
-      'Updated At',
+      'Téléphone',
+      'Type',
+      'Société',
+      'Ville',
+      'Adresse société',
+      'Créé le',
     ]
 
     const rows = filteredClients.map(client => [
@@ -267,7 +286,7 @@ const ClientComponent: React.FC = () => {
       client.name,
       client.email,
       client.contact?.phone,
-      client.company ? 'Company' : 'Individual',
+      client.company ? 'Société' : 'Particulier',
       client.company?.name ?? '',
       client.company?.city ?? '',
       client.company?.address ?? '',
@@ -286,34 +305,71 @@ const ClientComponent: React.FC = () => {
     window.URL.revokeObjectURL(url)
   }, [filteredClients, messageApi])
 
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: (keys: React.Key[]) => setSelectedRowKeys(keys),
-  }
-
   const sortMenuItems = [
-    { key: 'recent', label: 'Recently Added' },
-    { key: 'name', label: 'Alphabetical' },
-    { key: 'company', label: 'Company Name' },
+    { key: 'recent', label: 'Plus récents' },
+    { key: 'name', label: 'Ordre alphabétique' },
+    { key: 'company', label: 'Raison sociale' },
   ]
 
   return (
-    <>
+    <div className="erp-page-shell">
       {contextHolder}
-      <Seo title="Dashboards-Clients" />
-      <Pageheader title="Dashboards" subtitle="CRM" currentPage="Clients" activePage="Clients" />
-      <Card variant="borderless" style={{ marginBottom: 16 }}>
-        <Space style={{ width: '100%', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <Space size="middle" wrap>
+      <Seo title="Clients" />
+      <PageHero
+        eyebrow="CRM"
+        title="Clients"
+        subtitle="Annuaire — recherche et tri sur la page courante"
+      />
+      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+        <Col xs={24} sm={12} md={8}>
+          <KpiCard
+            tone="primary"
+            title="Affichés"
+            value={filteredClients.length}
+            icon={<TeamOutlined />}
+          />
+        </Col>
+        <Col xs={24} sm={12} md={8}>
+          <KpiCard
+            tone="default"
+            title="Avec société"
+            value={companyKpiCount}
+            icon={<ShopOutlined />}
+          />
+        </Col>
+      </Row>
+
+      <Card
+        style={{
+          borderRadius: token.borderRadiusLG,
+          borderColor: token.colorBorderSecondary,
+          boxShadow: token.boxShadowTertiary,
+        }}
+        title={<span style={{ fontWeight: 600 }}>Liste des clients</span>}
+        extra={
+          <Space wrap className="erp-list-toolbar">
             <Can do="create" on="clients">
-              <Button type="primary" icon={<PlusOutlined />} onClick={() => setIsModalOpen(true)}>
-                Create Client
+              <Button
+                type="primary"
+                size="large"
+                icon={<PlusOutlined />}
+                onClick={() => setIsModalOpen(true)}
+              >
+                Nouveau client
               </Button>
             </Can>
-            <Button icon={<ReloadOutlined />} onClick={handleRefresh} loading={isLoading}>
-              Refresh
+            <Button
+              variant="outlined"
+              size="large"
+              icon={<ReloadOutlined />}
+              onClick={handleRefresh}
+              loading={isLoading}
+            >
+              Actualiser
             </Button>
-            <Button onClick={handleExportCsv}>Export As CSV</Button>
+            <Button variant="outlined" size="large" onClick={handleExportCsv}>
+              Export CSV
+            </Button>
             <Dropdown
               menu={{
                 items: sortMenuItems,
@@ -322,45 +378,82 @@ const ClientComponent: React.FC = () => {
                 onClick: ({ key }) => setSortKey(key as SortKey),
               }}
             >
-              <Button icon={<DownOutlined />}>Sort By</Button>
+              <Button variant="outlined" size="large" icon={<DownOutlined />}>
+                Trier
+              </Button>
             </Dropdown>
           </Space>
-          <Space.Compact style={{ maxWidth: 320, width: '100%' }}>
-            <Input
-              allowClear
-              prefix={<SearchOutlined />}
-              placeholder="Search clients"
-              value={filters.search ?? ''}
-              onChange={event => updateFilter('search', event.target.value)}
-            />
-          </Space.Compact>
+        }
+      >
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Row gutter={[12, 12]} align="middle" style={{ width: '100%', minWidth: 0 }} wrap>
+            <Col xs={24} lg={12} xl={14} style={{ minWidth: 0 }}>
+              <Input.Search
+                allowClear
+                size="large"
+                placeholder="Nom, e-mail, téléphone, société…"
+                className="erp-list-search erp-app-search"
+                style={{ width: '100%', maxWidth: 480 }}
+                value={filters.search ?? ''}
+                onChange={e => updateFilter('search', e.target.value)}
+                onSearch={v => updateFilter('search', v)}
+                enterButton={
+                  <Button variant="outlined" color="primary" size="large" icon={<SearchOutlined />}>
+                    Rechercher
+                  </Button>
+                }
+              />
+            </Col>
+          </Row>
+
+          <Table<Client>
+            className="erp-clients-list-table"
+            rowKey="id"
+            loading={isLoading}
+            columns={columns}
+            dataSource={filteredClients}
+            scroll={{ x: 960 }}
+            onRow={record => ({
+              onClick: () => void navigate(`/clients/${record.id}`),
+              style: { cursor: 'pointer' },
+            })}
+            pagination={{
+              current: currentPage,
+              pageSize: pageSize,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total, range) =>
+                `${range[0]}-${range[1]} sur ${total} client${total > 1 ? 's' : ''}`,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              onChange: (page, size) => {
+                setCurrentPage(page)
+                setPageSize(size ?? 10)
+              },
+            }}
+            locale={{ emptyText: 'Aucun client pour le moment' }}
+          />
         </Space>
       </Card>
-      <Card variant="borderless">
-        <Table<Client>
-          rowKey="id"
-          loading={isLoading}
-          columns={columns}
-          dataSource={filteredClients}
-          rowSelection={rowSelection}
-          expandable={{ expandedRowRender, expandRowByClick: true }}
-          pagination={{
-            current: currentPage,
-            pageSize: pageSize,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total, range) => `${range[0]}-${range[1]} of ${total} clients`,
-            pageSizeOptions: ['10', '20', '50', '100'],
-            onChange: (page, size) => {
-              setCurrentPage(page)
-              setPageSize(size)
-            },
-          }}
-          locale={{ emptyText: 'No clients yet' }}
-        />
-      </Card>
+
+      <style>{`
+        .erp-clients-list-table .ant-table-thead > tr > th {
+          font-weight: 600;
+          color: ${token.colorTextSecondary};
+          background: ${token.colorFillAlter};
+        }
+        .erp-clients-list-table .ant-table-tbody > tr:nth-child(even) > td {
+          background: ${token.colorFillAlter};
+        }
+        .erp-clients-list-table .ant-table-tbody > tr:hover > td {
+          background: ${token.colorPrimaryBg} !important;
+        }
+        .erp-clients-list-table .ant-table-row {
+          transition: background 0.15s ease;
+        }
+      `}</style>
+
       <ClientModal show={isModalOpen} handleClose={handleCloseModal} editClient={editingClient} />
-    </>
+    </div>
   )
 }
 

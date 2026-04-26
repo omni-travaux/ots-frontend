@@ -1,5 +1,18 @@
 import React, { useState } from 'react'
-import { Button, Dropdown, Modal, Form, Input, Space, message, Tag, Alert } from 'antd'
+import {
+  Button,
+  Dropdown,
+  Modal,
+  Form,
+  Input,
+  Space,
+  message,
+  Tag,
+  Alert,
+  theme,
+  Flex,
+  Tooltip,
+} from 'antd'
 import {
   EyeOutlined,
   FilePdfOutlined,
@@ -12,6 +25,7 @@ import {
   MoreOutlined,
   HistoryOutlined,
   SyncOutlined,
+  ExportOutlined,
 } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 import {
@@ -37,6 +51,10 @@ interface QuoteActionsProps {
   onSuccess?: () => void
   onDelete?: () => void
   compact?: boolean
+  /** Barre horizontale dense (fiche détail) : actions principales + menu « Autres actions » */
+  toolbar?: boolean
+  /** Si défini, ouvre l’aperçu PDF dans l’app (onglet) au lieu d’un nouvel onglet navigateur */
+  onOpenPdfTab?: () => void
 }
 
 const QuoteActions: React.FC<QuoteActionsProps> = ({
@@ -48,7 +66,10 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
   onSuccess,
   onDelete,
   compact = false,
+  toolbar = false,
+  onOpenPdfTab,
 }) => {
+  const { token } = theme.useToken()
   const dispatch: AppDispatch = useAppDispatch()
   const [loading, setLoading] = useState(false)
   const [statusModalVisible, setStatusModalVisible] = useState(false)
@@ -58,6 +79,24 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
   const [duplicateForm] = Form.useForm()
 
   const handleOpenOrGeneratePdf = async () => {
+    if (onOpenPdfTab) {
+      if (pdfUrl) {
+        onOpenPdfTab()
+        return
+      }
+      try {
+        setLoading(true)
+        await dispatch(generatePdf(quote.id)).unwrap()
+        onSuccess?.()
+        onOpenPdfTab()
+        message.success('PDF généré')
+      } catch (_error) {
+        message.error('Erreur lors de la génération du PDF')
+      } finally {
+        setLoading(false)
+      }
+      return
+    }
     if (pdfUrl) {
       window.open(pdfUrl, '_blank')
       return
@@ -78,8 +117,14 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
     try {
       setLoading(true)
       const result = await dispatch(regeneratePdf(quote.id)).unwrap()
-      window.open(result.url, '_blank')
-      message.success('PDF regénéré avec succès')
+      if (onOpenPdfTab) {
+        onSuccess?.()
+        onOpenPdfTab()
+        message.success('PDF regénéré')
+      } else {
+        window.open(result.url, '_blank')
+        message.success('PDF regénéré avec succès')
+      }
     } catch (_error) {
       message.error('Erreur lors de la regénération du PDF')
     } finally {
@@ -140,7 +185,11 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       setLoading(true)
       await dispatch(deleteQuote(quote.id)).unwrap()
       message.success('Devis supprimé avec succès')
-      onDelete ? onDelete() : onSuccess?.()
+      if (onDelete) {
+        onDelete()
+      } else {
+        onSuccess?.()
+      }
     } catch (_error) {
       message.error('Erreur lors de la suppression du devis')
     } finally {
@@ -251,87 +300,327 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
 
   const canDelete = quote.status === 'DRAFT' || quote.status === 'CANCELLED'
 
-  const menuItems: MenuProps['items'] = [
-    ...(onView
-      ? [
+  const menuSectionLabel = (text: string) => (
+    <span
+      style={{
+        fontSize: 11,
+        fontWeight: 600,
+        letterSpacing: '0.06em',
+        color: token.colorTextTertiary,
+        textTransform: 'uppercase',
+      }}
+    >
+      {text}
+    </span>
+  )
+
+  const statusMenuItems = getAvailableStatusActions()
+
+  const groupedMenuItems: MenuProps['items'] = (() => {
+    const items: MenuProps['items'] = []
+
+    if (onView) {
+      items.push({
+        type: 'group',
+        label: menuSectionLabel('Navigation'),
+        children: [
           {
-            key: 'view',
+            key: 'nav-view',
             label: 'Voir les détails',
-            icon: <EyeOutlined style={{ color: '#1677ff' }} />,
+            icon: <EyeOutlined style={{ color: token.colorPrimary }} />,
             onClick: onView,
           },
-          { type: 'divider' as const },
-        ]
-      : []),
-    {
-      key: 'pdf',
-      label: pdfUrl ? 'Ouvrir PDF' : 'Générer PDF',
-      icon: <FilePdfOutlined />,
-      onClick: () => {
-        void handleOpenOrGeneratePdf()
+        ],
+      })
+    }
+
+    items.push({
+      type: 'group',
+      label: menuSectionLabel('Document'),
+      children: [
+        {
+          key: 'doc-pdf',
+          label: pdfUrl ? 'Ouvrir PDF' : 'Générer PDF',
+          icon: <FilePdfOutlined style={{ color: token.colorPrimary }} />,
+          onClick: () => void handleOpenOrGeneratePdf(),
+        },
+        ...(pdfUrl
+          ? [
+              {
+                key: 'doc-regenerate',
+                label: 'Régénérer le PDF',
+                icon: <SyncOutlined style={{ color: token.colorTextSecondary }} />,
+                onClick: () => void handleRegeneratePdf(),
+              },
+            ]
+          : []),
+      ],
+    })
+
+    const ficheChildren: NonNullable<MenuProps['items']> = [
+      {
+        key: 'fiche-duplicate',
+        label: 'Dupliquer',
+        icon: <CopyOutlined style={{ color: token.colorTextSecondary }} />,
+        onClick: () => setDuplicateModalVisible(true),
       },
-    },
-    ...(pdfUrl
-      ? [
-          {
-            key: 'regenerate-pdf',
-            label: 'Regénérer PDF',
-            icon: <SyncOutlined />,
-            onClick: () => {
-              void handleRegeneratePdf()
-            },
-          },
-        ]
-      : []),
-    {
-      key: 'duplicate',
-      label: 'Dupliquer',
-      icon: <CopyOutlined />,
-      onClick: () => setDuplicateModalVisible(true),
-    },
-    ...getAvailableStatusActions(),
-    {
-      type: 'divider',
-    },
-    {
-      key: 'history',
-      label: "Voir l'historique",
-      icon: <HistoryOutlined style={{ color: '#13c2c2' }} />,
-      onClick: onViewHistory,
-    },
-    ...(onEdit
-      ? [
-          {
-            key: 'edit',
-            label: 'Modifier',
-            icon: <EditOutlined style={{ color: '#fa8c16' }} />,
-            onClick: onEdit,
-            disabled: !['DRAFT', 'SENT', 'REJECTED'].includes(quote.status),
-          },
-        ]
-      : []),
-    ...(canDelete
-      ? [
-          {
-            type: 'divider' as const,
-          },
-          {
-            key: 'delete',
-            label: 'Supprimer',
-            icon: <DeleteOutlined />,
-            danger: true,
-            onClick: handleDelete,
-          },
-        ]
-      : []),
-  ]
+    ]
+    if (onViewHistory) {
+      ficheChildren.push({
+        key: 'fiche-history',
+        label: "Voir l'historique",
+        icon: <HistoryOutlined style={{ color: token.colorInfo }} />,
+        onClick: onViewHistory,
+      })
+    }
+    if (onEdit) {
+      ficheChildren.push({
+        key: 'fiche-edit',
+        label: 'Modifier',
+        icon: <EditOutlined style={{ color: token.colorWarning }} />,
+        onClick: onEdit,
+        disabled: !['DRAFT', 'SENT', 'REJECTED'].includes(quote.status),
+      })
+    }
+    items.push({
+      type: 'group',
+      label: menuSectionLabel('Fiche'),
+      children: ficheChildren,
+    })
+
+    if (statusMenuItems.length > 0) {
+      items.push({
+        type: 'group',
+        label: menuSectionLabel('Changer le statut'),
+        children: statusMenuItems,
+      })
+    }
+
+    if (canDelete) {
+      items.push({ type: 'divider' })
+      items.push({
+        key: 'danger-delete',
+        label: 'Supprimer le devis',
+        icon: <DeleteOutlined />,
+        danger: true,
+        onClick: handleDelete,
+      })
+    }
+
+    return items
+  })()
+
+  const toolbarMenuItems: MenuProps['items'] = (() => {
+    const allowedTransitions = ALLOWED_STATUS_TRANSITIONS[quote.status] || []
+    const showEditInBar =
+      !!onEdit &&
+      (allowedTransitions.includes('DRAFT') || ['DRAFT', 'SENT', 'REJECTED'].includes(quote.status))
+
+    const items: MenuProps['items'] = []
+    const docChildren: NonNullable<MenuProps['items']> = []
+
+    if (pdfUrl && onOpenPdfTab) {
+      docChildren.push({
+        key: 'doc-newtab',
+        label: 'Ouvrir le PDF dans un nouvel onglet',
+        icon: <ExportOutlined style={{ color: token.colorPrimary }} />,
+        onClick: () => window.open(pdfUrl, '_blank'),
+      })
+    }
+    if (pdfUrl) {
+      docChildren.push({
+        key: 'doc-regenerate',
+        label: 'Régénérer le PDF',
+        icon: <SyncOutlined style={{ color: token.colorTextSecondary }} />,
+        onClick: () => void handleRegeneratePdf(),
+      })
+    }
+
+    if (docChildren.length > 0) {
+      items.push({
+        type: 'group',
+        label: menuSectionLabel('Document'),
+        children: docChildren,
+      })
+    }
+
+    if (statusMenuItems.length > 0) {
+      items.push({
+        type: 'group',
+        label: menuSectionLabel('Changer le statut'),
+        children: statusMenuItems,
+      })
+    }
+
+    const ficheToolbar: NonNullable<MenuProps['items']> = [
+      {
+        key: 'fiche-duplicate',
+        label: 'Dupliquer le devis',
+        icon: <CopyOutlined style={{ color: token.colorTextSecondary }} />,
+        onClick: () => setDuplicateModalVisible(true),
+      },
+    ]
+    if (onViewHistory) {
+      ficheToolbar.push({
+        key: 'fiche-history',
+        label: 'Historique des événements',
+        icon: <HistoryOutlined style={{ color: token.colorInfo }} />,
+        onClick: onViewHistory,
+      })
+    }
+    if (onEdit && !showEditInBar) {
+      ficheToolbar.push({
+        key: 'fiche-edit',
+        label: 'Modifier le devis',
+        icon: <EditOutlined style={{ color: token.colorWarning }} />,
+        onClick: onEdit,
+        disabled: !['DRAFT', 'SENT', 'REJECTED'].includes(quote.status),
+      })
+    }
+
+    items.push({
+      type: 'group',
+      label: menuSectionLabel('Fiche'),
+      children: ficheToolbar,
+    })
+
+    if (canDelete) {
+      items.push({ type: 'divider' })
+      items.push({
+        key: 'danger-delete',
+        label: 'Supprimer le devis',
+        icon: <DeleteOutlined />,
+        danger: true,
+        onClick: handleDelete,
+      })
+    }
+
+    return items
+  })()
+
+  const actionsDropdownMenu: MenuProps = {
+    className: 'erp-quote-actions-menu',
+    style: { minWidth: 276 },
+    items: toolbar ? toolbarMenuItems : groupedMenuItems,
+  }
+
+  const renderToolbar = () => {
+    const allowedTransitions = ALLOWED_STATUS_TRANSITIONS[quote.status] || []
+    const canSend = allowedTransitions.includes('SENT')
+    const showAccept =
+      (quote.status === 'SENT' || quote.status === 'PENDING') &&
+      allowedTransitions.includes('ACCEPTED')
+    const showReject =
+      (quote.status === 'SENT' || quote.status === 'PENDING') &&
+      allowedTransitions.includes('REJECTED')
+    const showReactivate =
+      (quote.status === 'REJECTED' || quote.status === 'EXPIRED' || quote.status === 'CANCELLED') &&
+      allowedTransitions.includes('DRAFT')
+    const showEdit =
+      !!onEdit &&
+      (allowedTransitions.includes('DRAFT') || ['DRAFT', 'SENT', 'REJECTED'].includes(quote.status))
+
+    return (
+      <Flex gap={8} wrap="wrap" align="center" justify="flex-end">
+        <Tooltip title={pdfUrl ? 'Aperçu du PDF' : 'Générer le PDF'}>
+          <Button
+            type={pdfUrl ? 'default' : 'primary'}
+            icon={<FilePdfOutlined />}
+            loading={loading}
+            onClick={() => void handleOpenOrGeneratePdf()}
+          >
+            {pdfUrl ? 'PDF' : 'Générer PDF'}
+          </Button>
+        </Tooltip>
+        <Tooltip
+          title={canSend ? 'Marquer comme envoyé au client' : 'Non disponible pour ce statut'}
+        >
+          <Button
+            icon={<SendOutlined />}
+            disabled={!canSend}
+            loading={loading}
+            onClick={() =>
+              canSend ? void handleQuickStatusChange('SENT', 'Devis envoyé au client') : undefined
+            }
+          >
+            Envoyer
+          </Button>
+        </Tooltip>
+        {showAccept && (
+          <Tooltip title="Accepter le devis">
+            <Button
+              icon={<CheckOutlined />}
+              loading={loading}
+              style={{ color: token.colorSuccess, borderColor: token.colorSuccess }}
+              onClick={() => openStatusModal('ACCEPTED')}
+            >
+              Accepter
+            </Button>
+          </Tooltip>
+        )}
+        {showReject && (
+          <Tooltip title="Rejeter le devis">
+            <Button
+              danger
+              icon={<CloseOutlined />}
+              loading={loading}
+              onClick={() => openStatusModal('REJECTED')}
+            >
+              Rejeter
+            </Button>
+          </Tooltip>
+        )}
+        {showReactivate && (
+          <Tooltip title="Remettre en brouillon">
+            <Button
+              icon={<SendOutlined />}
+              loading={loading}
+              onClick={() => void handleQuickStatusChange('DRAFT', 'Devis réactivé')}
+            >
+              Réactiver
+            </Button>
+          </Tooltip>
+        )}
+        {showEdit && (
+          <Tooltip title="Modifier le devis">
+            <Button icon={<EditOutlined />} loading={loading} onClick={onEdit}>
+              Modifier
+            </Button>
+          </Tooltip>
+        )}
+        <Tooltip title="Dupliquer, historique, autres statuts…">
+          <Dropdown
+            menu={actionsDropdownMenu}
+            trigger={['click']}
+            placement="bottomRight"
+            disabled={loading}
+            overlayClassName="erp-quote-actions-dropdown"
+          >
+            <Button icon={<MoreOutlined />} loading={loading}>
+              Autres actions
+            </Button>
+          </Dropdown>
+        </Tooltip>
+      </Flex>
+    )
+  }
 
   const renderQuickActions = () => {
+    if (toolbar) {
+      return renderToolbar()
+    }
     if (compact) {
       return (
-        <Dropdown menu={{ items: menuItems }} trigger={['click']} placement="bottomRight">
-          <Button type="text" size="small" icon={<MoreOutlined />} loading={loading} />
-        </Dropdown>
+        <div role="presentation" onClick={e => e.stopPropagation()}>
+          <Dropdown
+            menu={actionsDropdownMenu}
+            trigger={['click']}
+            placement="bottomRight"
+            overlayClassName="erp-quote-actions-dropdown"
+          >
+            <Button type="text" size="small" icon={<MoreOutlined />} loading={loading} />
+          </Dropdown>
+        </div>
       )
     }
 
@@ -374,7 +663,7 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
           icon={<CheckOutlined />}
           onClick={() => openStatusModal('ACCEPTED')}
           loading={loading}
-          style={{ color: '#52c41a', borderColor: '#52c41a' }}
+          style={{ color: token.colorSuccess, borderColor: token.colorSuccess }}
         >
           Accepter
         </Button>
@@ -433,7 +722,13 @@ const QuoteActions: React.FC<QuoteActionsProps> = ({
       >
         Dupliquer
       </Button>,
-      <Dropdown key="more" menu={{ items: menuItems }} trigger={['click']}>
+      <Dropdown
+        key="more"
+        menu={actionsDropdownMenu}
+        trigger={['click']}
+        placement="bottomRight"
+        overlayClassName="erp-quote-actions-dropdown"
+      >
         <Button icon={<MoreOutlined />}>Plus</Button>
       </Dropdown>
     )

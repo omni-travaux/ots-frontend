@@ -11,6 +11,10 @@ import {
   Avatar,
   Popconfirm,
   message,
+  Card,
+  Typography,
+  theme,
+  Flex,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
@@ -18,7 +22,10 @@ import {
   MailOutlined,
   SearchOutlined,
   ReloadOutlined,
-  SyncOutlined,
+  TeamOutlined,
+  CheckCircleOutlined,
+  SafetyOutlined,
+  CloudSyncOutlined,
 } from '@ant-design/icons'
 import { useAppDispatch } from '@redux/store'
 import { useSelector } from 'react-redux'
@@ -28,6 +35,9 @@ import type { UserSummaryDto } from '@redux/features/user'
 import axiosInstance from '../../services/api/axiosConfig'
 import CreateUserModal from './CreateUserModal'
 import UserDetailDrawer from './UserDetailDrawer'
+import Seo from '@/shared/layouts-components/seo/seo'
+
+const { Title, Text } = Typography
 
 const ROLE_COLORS: Record<string, string> = {
   ADMIN: 'red',
@@ -42,6 +52,7 @@ const ROLE_LABELS: Record<string, string> = {
 }
 
 export default function UsersPage() {
+  const { token } = theme.useToken()
   const dispatch = useAppDispatch()
   const { items, loading, pagination } = useSelector((s: RootState) => s.users)
 
@@ -102,19 +113,28 @@ export default function UsersPage() {
         <Space>
           <Avatar
             src={u.avatarUrl}
-            style={{ background: '#722ED1', cursor: 'pointer' }}
+            style={{
+              background: token.colorPrimary,
+              cursor: 'pointer',
+              border: `2px solid ${token.colorBgContainer}`,
+              boxShadow: `0 0 0 1px ${token.colorBorderSecondary}`,
+            }}
             onClick={() => setSelectedUserId(u.id)}
           >
             {u.fullName.slice(0, 2).toUpperCase()}
           </Avatar>
           <div>
             <div
-              style={{ fontWeight: 600, cursor: 'pointer', color: 'var(--primary-color)' }}
+              style={{
+                fontWeight: 600,
+                cursor: 'pointer',
+                color: token.colorPrimary,
+              }}
               onClick={() => setSelectedUserId(u.id)}
             >
               {u.fullName}
             </div>
-            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{u.username}</div>
+            <div style={{ fontSize: 12, color: token.colorTextSecondary }}>{u.username}</div>
           </div>
         </Space>
       ),
@@ -127,7 +147,7 @@ export default function UsersPage() {
     {
       title: 'Département',
       dataIndex: 'department',
-      render: (v: string | null) => v ?? <span style={{ color: 'var(--text-muted)' }}>—</span>,
+      render: (v: string | null) => v ?? <span style={{ color: token.colorTextSecondary }}>—</span>,
     },
     {
       title: 'Rôle',
@@ -144,7 +164,7 @@ export default function UsersPage() {
       key: 'clientRoles',
       render: (_: unknown, u: UserSummaryDto) =>
         u.clientRoles.length === 0 ? (
-          <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>—</span>
+          <span style={{ color: token.colorTextSecondary, fontSize: 12 }}>—</span>
         ) : (
           <Space size={4} wrap>
             {u.clientRoles.map(cr => (
@@ -178,8 +198,9 @@ export default function UsersPage() {
         <Tooltip title="Renvoyer l'invitation">
           <Button
             size="small"
+            type="text"
             icon={<MailOutlined />}
-            style={{ color: '#722ed1' }}
+            style={{ color: token.colorPrimary }}
             onClick={() => handleResendInvite(u.id)}
           />
         </Tooltip>
@@ -187,87 +208,264 @@ export default function UsersPage() {
     },
   ]
 
-  return (
-    <div className="container-fluid">
-      <div className="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-        <div>
-          <h4 className="fw-semibold mb-0">Utilisateurs</h4>
-          <p className="text-muted mb-0" style={{ fontSize: 13 }}>
-            Gestion des comptes et accès
-          </p>
+  const totalUsers = pagination?.total ?? 0
+  const activeOnPage = items.filter(u => u.isActive).length
+
+  const statTile = (
+    icon: React.ReactNode,
+    label: string,
+    value: React.ReactNode,
+    accent: string
+  ) => (
+    <div
+      style={{
+        flex: '1 1 160px',
+        minWidth: 0,
+        padding: '18px 20px',
+        borderRadius: token.borderRadiusLG,
+        background: token.colorBgContainer,
+        border: `1px solid ${token.colorBorderSecondary}`,
+        borderLeft: `4px solid ${accent}`,
+        boxShadow: token.boxShadowTertiary,
+        transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+      }}
+    >
+      <Flex align="flex-start" gap={14}>
+        <div
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: token.borderRadiusLG,
+            background: `${accent}18`,
+            color: accent,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 20,
+            flexShrink: 0,
+          }}
+        >
+          {icon}
         </div>
-        <Space>
-          <Tooltip title="Synchroniser depuis Keycloak">
-            <Button icon={<SyncOutlined spin={syncing} />} onClick={handleSync} loading={syncing}>
+        <div style={{ minWidth: 0 }}>
+          <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.06em' }}>
+            {label}
+          </Text>
+          <div
+            style={{
+              fontSize: 26,
+              fontWeight: 700,
+              lineHeight: 1.15,
+              fontVariantNumeric: 'tabular-nums',
+              color: token.colorTextHeading,
+              marginTop: 4,
+            }}
+          >
+            {value}
+          </div>
+        </div>
+      </Flex>
+    </div>
+  )
+
+  return (
+    <div className="erp-page-shell">
+      <Seo title="Utilisateurs" />
+
+      {}
+      <div
+        style={{
+          marginBottom: 24,
+          padding: '32px 36px',
+          borderRadius: 20,
+          position: 'relative',
+          overflow: 'hidden',
+          background: `linear-gradient(125deg, ${token.colorPrimaryBg} 0%, ${token.colorBgContainer} 45%, ${token.colorFillQuaternary} 100%)`,
+          border: `1px solid ${token.colorBorderSecondary}`,
+          boxShadow: token.boxShadowSecondary,
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            width: 220,
+            height: 220,
+            borderRadius: '50%',
+            background: token.colorPrimary,
+            opacity: 0.07,
+            right: -60,
+            top: -80,
+            pointerEvents: 'none',
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            width: 120,
+            height: 120,
+            borderRadius: '50%',
+            background: token.colorSuccess,
+            opacity: 0.08,
+            left: '12%',
+            bottom: -40,
+            pointerEvents: 'none',
+          }}
+        />
+        <Flex
+          justify="space-between"
+          align="flex-start"
+          gap={24}
+          wrap="wrap"
+          style={{ position: 'relative', zIndex: 1 }}
+        >
+          <div style={{ flex: '1 1 280px', minWidth: 0 }}>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.12em',
+                color: token.colorPrimary,
+                textTransform: 'uppercase',
+              }}
+            >
+              Annuaire & accès
+            </Text>
+            <Title level={3} style={{ margin: '8px 0 6px', color: token.colorTextHeading }}>
+              Votre équipe
+            </Title>
+            <Text
+              type="secondary"
+              style={{ fontSize: 15, lineHeight: 1.55, display: 'block', maxWidth: 520 }}
+            >
+              Rôles Keycloak, invitations et statuts — gardez une vue claire sur qui accède à quoi.
+            </Text>
+          </div>
+          <Flex gap={12} wrap>
+            <Button
+              variant="outlined"
+              size="large"
+              icon={<CloudSyncOutlined />}
+              onClick={handleSync}
+              loading={syncing}
+              style={{
+                height: 44,
+                borderRadius: token.borderRadiusLG,
+              }}
+            >
               Sync Keycloak
             </Button>
-          </Tooltip>
-          <Button type="primary" icon={<UserAddOutlined />} onClick={() => setCreateOpen(true)}>
-            Nouvel utilisateur
-          </Button>
-        </Space>
+            <Button
+              type="primary"
+              size="large"
+              icon={<UserAddOutlined />}
+              onClick={() => setCreateOpen(true)}
+              style={{
+                height: 44,
+                borderRadius: token.borderRadiusLG,
+                boxShadow: `0 6px 16px ${token.colorPrimary}40`,
+              }}
+            >
+              Inviter
+            </Button>
+          </Flex>
+        </Flex>
       </div>
 
       {}
-      <div className="card custom-card mb-3">
-        <div className="card-body py-2">
-          <Space wrap>
-            <Input
-              prefix={<SearchOutlined />}
-              placeholder="Nom, email, identifiant…"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              allowClear
-              style={{ width: 260 }}
-            />
-            <Select
-              placeholder="Rôle"
-              allowClear
-              style={{ width: 160 }}
-              value={roleFilter}
-              onChange={setRoleFilter}
-              options={[
-                { label: 'Administrateur', value: 'ADMIN' },
-                { label: 'Manager', value: 'MANAGER' },
-                { label: 'Utilisateur', value: 'USER' },
-              ]}
-            />
-            <Select
-              placeholder="Statut"
-              allowClear
-              style={{ width: 140 }}
-              value={activeFilter}
-              onChange={setActiveFilter}
-              options={[
-                { label: 'Actif', value: true },
-                { label: 'Désactivé', value: false },
-              ]}
-            />
-            <Button icon={<ReloadOutlined />} onClick={() => load(0)} />
-          </Space>
-        </div>
-      </div>
+      <Flex gap={16} wrap="wrap" style={{ marginBottom: 24 }}>
+        {statTile(<TeamOutlined />, 'Total référencé', totalUsers, token.colorPrimary)}
+        {statTile(<CheckCircleOutlined />, 'Actifs (cette page)', activeOnPage, token.colorSuccess)}
+        {statTile(<SafetyOutlined />, 'Lignes affichées', items.length, token.colorInfo)}
+      </Flex>
 
-      <div className="card custom-card">
-        <div className="card-body p-0">
-          <Table
-            columns={columns}
-            dataSource={items}
-            rowKey="id"
-            loading={loading}
-            pagination={{
-              current: (pagination?.page ?? 0) + 1,
-              pageSize: pagination?.size ?? 20,
-              total: pagination?.total ?? 0,
-              onChange: p => {
-                setPage(p - 1)
-                load(p - 1)
-              },
-              showSizeChanger: false,
-            }}
+      <Card
+        title={
+          <Space>
+            <SearchOutlined style={{ color: token.colorTextSecondary }} />
+            <span style={{ fontWeight: 600 }}>Filtrer</span>
+          </Space>
+        }
+        size="small"
+        styles={{ body: { paddingBottom: 12 } }}
+        style={{
+          marginBottom: 16,
+          borderRadius: token.borderRadiusLG,
+          borderColor: token.colorBorderSecondary,
+        }}
+      >
+        <Space wrap size={[12, 12]} className="erp-list-toolbar">
+          <Input
+            className="erp-input-hint"
+            size="large"
+            prefix={<SearchOutlined style={{ color: token.colorTextQuaternary }} />}
+            placeholder="Nom, email, identifiant…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            allowClear
+            style={{ width: 280 }}
           />
-        </div>
-      </div>
+          <Select
+            size="large"
+            placeholder="Rôle"
+            allowClear
+            style={{ width: 170 }}
+            value={roleFilter}
+            onChange={setRoleFilter}
+            options={[
+              { label: 'Administrateur', value: 'ADMIN' },
+              { label: 'Manager', value: 'MANAGER' },
+              { label: 'Utilisateur', value: 'USER' },
+            ]}
+          />
+          <Select
+            size="large"
+            placeholder="Statut"
+            allowClear
+            style={{ width: 150 }}
+            value={activeFilter}
+            onChange={setActiveFilter}
+            options={[
+              { label: 'Actif', value: true },
+              { label: 'Désactivé', value: false },
+            ]}
+          />
+          <Button variant="outlined" size="large" icon={<ReloadOutlined />} onClick={() => load(0)}>
+            Actualiser
+          </Button>
+        </Space>
+      </Card>
+
+      <Card
+        title={<span style={{ fontWeight: 600, fontSize: 16 }}>Membres</span>}
+        extra={
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            {pagination?.total != null ? `${pagination.total} au total` : null}
+          </Text>
+        }
+        styles={{ body: { padding: 0 } }}
+        style={{
+          borderRadius: token.borderRadiusLG,
+          borderColor: token.colorBorderSecondary,
+          overflow: 'hidden',
+        }}
+      >
+        <Table
+          columns={columns}
+          dataSource={items}
+          rowKey="id"
+          loading={loading}
+          pagination={{
+            current: (pagination?.page ?? 0) + 1,
+            pageSize: pagination?.size ?? 20,
+            total: pagination?.total ?? 0,
+            onChange: p => {
+              setPage(p - 1)
+              load(p - 1)
+            },
+            showSizeChanger: false,
+          }}
+        />
+      </Card>
 
       <CreateUserModal
         open={createOpen}

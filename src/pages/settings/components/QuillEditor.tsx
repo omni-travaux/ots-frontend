@@ -60,7 +60,6 @@ const QuillEditor: React.FC<QuillEditorProps> = ({
         containerRef.current.innerHTML = ''
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Sync external value changes (e.g. initial load from server)

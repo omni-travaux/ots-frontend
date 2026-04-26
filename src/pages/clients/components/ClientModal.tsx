@@ -3,7 +3,8 @@ import { useSelector } from 'react-redux'
 import type { Client, ClientRequest } from '@redux/features/client'
 import type { Contact, Company } from '@redux/features/client/client.types'
 import type { RootState } from '@redux/store.tsx'
-import { Button, Drawer, Flex, Form, Modal, Space, Steps, Typography, message } from 'antd'
+import { Button, Drawer, Flex, Form, Space, Steps, Typography, theme, message } from 'antd'
+import { TeamOutlined, SaveOutlined } from '@ant-design/icons'
 import ClientBasicInfoStep from '@pages/clients/wizard/steps/ClientBasicInfoStep.tsx'
 import ClientCompanyStep from '@pages/clients/wizard/steps/ClientCompanyStep.tsx'
 import { clientBasicFields, companyInfoFields } from '@pages/clients/wizard/formStepConfigs'
@@ -14,7 +15,6 @@ interface ClientFormData {
   email: string
   phone: string
   personalAddress?: string
-  source: 'linkedin' | 'referral' | 'website' | 'event' | 'other'
   companyName?: string
   companyLegalName?: string
   companyCity?: string
@@ -34,7 +34,6 @@ const initialFormValues: ClientFormData = {
   email: '',
   phone: '',
   personalAddress: '',
-  source: 'website',
   companyName: '',
   companyLegalName: '',
   companyCity: '',
@@ -56,16 +55,18 @@ interface ClientModalProps {
   show: boolean
   handleClose: () => void
   editClient?: Client | null
+  /** Called after successful create/update (e.g. refetch detail). */
+  onSuccess?: () => void
 }
 
-const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient }) => {
+const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient, onSuccess }) => {
+  const { token } = theme.useToken()
   const { isSaving } = useSelector((state: RootState) => state.clients)
   const { handleCreate, handleUpdate } = useClientActions()
   const [form] = Form.useForm<ClientFormData>()
   const [messageApi, contextHolder] = message.useMessage()
   const [currentStep, setCurrentStep] = useState(0)
   const [addCompany, setAddCompany] = useState(false)
-  const [useDrawer, setUseDrawer] = useState(false)
   const [contactImagePreview, setContactImagePreview] = useState<string | null>(null)
   const [companyLogoPreview, setCompanyLogoPreview] = useState<string | null>(null)
 
@@ -77,7 +78,6 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
 
   const resetWizard = useCallback(() => {
     handleClose()
-    setUseDrawer(false)
     form.resetFields()
     setAddCompany(false)
     setCurrentStep(0)
@@ -133,11 +133,12 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
   const handleSubmit = async () => {
     try {
       const values = form.getFieldsValue(true) as ClientFormData
+      const phoneTrimmed = values.phone?.trim()
       const contact: Contact = {
-        phone: values.phone,
-        personalAddress: values.personalAddress ?? undefined,
-        imageUrl: contactImagePreview ?? undefined,
-        source: values.source,
+        phone: phoneTrimmed || null,
+        personalAddress: values.personalAddress?.trim() || null,
+        imageUrl: contactImagePreview ?? null,
+        role: null,
       }
       let company: Company | undefined = undefined
       if (
@@ -165,8 +166,8 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
       }
 
       const payload: ClientRequest = {
-        name: values.name,
-        email: values.email,
+        name: values.name.trim(),
+        email: values.email?.trim() || '',
         contact,
         company: company ?? undefined,
       }
@@ -179,6 +180,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
       }
 
       if (success) {
+        onSuccess?.()
         resetWizard()
       }
     } catch (error) {
@@ -214,18 +216,21 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
 
   const handleBack = () => setCurrentStep(prev => Math.max(prev - 1, 0))
 
-  const steps = useMemo(() => {
-    return [
-      { key: 'client-basic', title: 'Informations client' },
-      { key: 'company-info', title: 'Entreprise (optionnel)' },
-    ]
-  }, [])
-
-  const activeTitle = useMemo(() => {
-    return steps[currentStep]?.title ?? 'Create Client'
-  }, [currentStep, steps])
+  const steps = useMemo(
+    () => [
+      { key: 'client-basic', title: 'Contact' },
+      { key: 'company-info', title: 'Entreprise' },
+    ],
+    []
+  )
 
   const isLastStep = currentStep === steps.length - 1
+
+  const drawerSubtitle = useMemo(() => {
+    if (isEditMode) return 'Mettez à jour les informations du client.'
+    if (currentStep === 0) return 'Identité, email, téléphone — photo optionnelle.'
+    return 'Entreprise et ICE uniquement si le client est une société.'
+  }, [isEditMode, currentStep])
 
   const renderSteps = () => (
     <Steps
@@ -266,6 +271,7 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
       )}
     </Space>
   )
+
   useEffect(() => {
     if (!show) return
 
@@ -275,7 +281,6 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
         email: editClient.email,
         phone: editClient.contact?.phone ?? '',
         personalAddress: editClient.contact?.personalAddress ?? '',
-        source: editClient.contact?.source ?? 'website',
         companyName: editClient.company?.name ?? '',
         companyLegalName: editClient.company?.legalName ?? '',
         companyCity: editClient.company?.city ?? '',
@@ -340,98 +345,88 @@ const ClientModal: React.FC<ClientModalProps> = ({ show, handleClose, editClient
     return () => clearTimeout(id)
   }, [currentStep, addCompany, form, contactImagePreview, companyLogoPreview, isEditMode])
 
-  const headerTitle = (
-    <Flex justify="space-between" align="center" style={{ width: '100%' }}>
-      <Typography.Text strong>
-        {isEditMode ? `Modifier — ${editClient?.name}` : activeTitle}
-      </Typography.Text>
-      <Button
-        size="small"
-        onClick={() => setUseDrawer(true)}
-        icon={<i className="ri-expand-diagonal-line" />}
+  const drawerTitle = (
+    <Space align="start" size="middle">
+      <div
+        style={{
+          background: token.colorPrimaryBg,
+          padding: 10,
+          borderRadius: token.borderRadiusLG,
+          display: 'flex',
+          lineHeight: 0,
+        }}
       >
-        Agrandir
-      </Button>
-    </Flex>
+        <TeamOutlined style={{ color: token.colorPrimary, fontSize: 20 }} />
+      </div>
+      <div>
+        <Typography.Text strong style={{ fontSize: 16, display: 'block' }}>
+          {isEditMode ? `Modifier — ${editClient?.name ?? ''}` : 'Nouveau client'}
+        </Typography.Text>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {drawerSubtitle}
+        </Typography.Text>
+      </div>
+    </Space>
   )
 
   return (
     <>
       {contextHolder}
-      <Modal
+      <Drawer
+        className="erp-client-wizard"
+        title={drawerTitle}
         open={show}
-        onCancel={handleClose}
-        width="50%"
-        title={headerTitle}
-        centered
+        onClose={handleClose}
+        width={Math.min(640, typeof window !== 'undefined' ? window.innerWidth - 24 : 640)}
         maskClosable={false}
         keyboard={false}
+        destroyOnClose
+        styles={{
+          body: { paddingTop: 12 },
+        }}
         footer={
-          <Flex justify="space-between" style={{ width: '100%' }}>
+          <Flex justify="space-between" align="center" wrap="wrap" gap="small">
             {currentStep > 0 ? (
-              <Button type="default" onClick={handleBack} disabled={isSaving}>
-                <i className="ri-arrow-left-line" style={{ marginRight: 4 }} />
+              <Button type="default" onClick={handleBack} disabled={isSaving} size="large">
                 Retour
               </Button>
             ) : (
-              <div />
+              <Button type="default" onClick={handleClose} disabled={isSaving} size="large">
+                Annuler
+              </Button>
             )}
             <Space>
               {!isLastStep && (
-                <Button type="primary" onClick={handleNext} disabled={isSaving}>
+                <Button
+                  type="primary"
+                  onClick={() => void handleNext()}
+                  disabled={isSaving}
+                  size="large"
+                >
                   Suivant
-                  <i className="ri-arrow-right-line" style={{ marginLeft: 4 }} />
                 </Button>
               )}
               {isLastStep && (
-                <Button type="primary" onClick={handleSubmit} loading={isSaving}>
-                  <i className="ri-check-line" style={{ marginRight: 4 }} />
-                  {isEditMode
-                    ? 'Mettre à jour'
-                    : addCompany
-                      ? 'Créer avec entreprise'
-                      : 'Créer le client'}
+                <Button
+                  type="primary"
+                  onClick={() => void handleSubmit()}
+                  loading={isSaving}
+                  size="large"
+                  icon={<SaveOutlined />}
+                >
+                  {isEditMode ? 'Enregistrer' : addCompany ? 'Créer le client' : 'Créer le client'}
                 </Button>
               )}
             </Space>
           </Flex>
         }
       >
-        <Form form={form} layout="vertical" initialValues={initialFormValues}>
-          {renderWizardBody()}
-        </Form>
-      </Modal>
-
-      <Drawer
-        open={useDrawer}
-        title={activeTitle}
-        width="100%"
-        onClose={() => setUseDrawer(false)}
-        extra={
-          <Space>
-            {currentStep > 0 && (
-              <Button
-                onClick={handleBack}
-                icon={<i className="ri-arrow-left-line" />}
-                disabled={isSaving}
-              >
-                Retour
-              </Button>
-            )}
-            {!isLastStep && (
-              <Button type="primary" onClick={handleNext} disabled={isSaving}>
-                Suivant
-              </Button>
-            )}
-            {isLastStep && (
-              <Button type="primary" onClick={handleSubmit} loading={isSaving}>
-                {isEditMode ? 'Mettre à jour' : 'Terminer'}
-              </Button>
-            )}
-          </Space>
-        }
-      >
-        <Form form={form} layout="vertical" initialValues={initialFormValues}>
+        <Form
+          form={form}
+          layout="vertical"
+          initialValues={initialFormValues}
+          requiredMark="optional"
+        >
           {renderWizardBody()}
         </Form>
       </Drawer>

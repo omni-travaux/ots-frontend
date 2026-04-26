@@ -1,8 +1,22 @@
 import Seo from '@shared/layouts-components/seo/seo.tsx'
-import Pageheader from '@shared/layouts-components/pageheader/pageheader.tsx'
-import React, { Fragment, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, Input, Popconfirm, Select, Space, Table, Tag, Tooltip, message } from 'antd'
+import {
+  Button,
+  Card,
+  Col,
+  Input,
+  Popconfirm,
+  Row,
+  Select,
+  Space,
+  Table,
+  Tag,
+  Tooltip,
+  message,
+  theme,
+} from 'antd'
+import { PageHero, KpiCard } from '@/components/ui'
 import type { ColumnsType } from 'antd/es/table'
 import {
   DeleteOutlined,
@@ -10,6 +24,7 @@ import {
   EyeOutlined,
   PlusOutlined,
   SearchOutlined,
+  AppstoreOutlined,
 } from '@ant-design/icons'
 import { useAppDispatch } from '@redux/store'
 import { useSelector } from 'react-redux'
@@ -25,6 +40,7 @@ import {
 import { useProductActions, useProductFilters } from './hooks'
 
 const ProductListPage: React.FC = () => {
+  const { token } = theme.useToken()
   const [messageApi, contextHolder] = message.useMessage()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -125,8 +141,9 @@ const ProductListPage: React.FC = () => {
           <Tooltip title="Voir détails">
             <Button
               type="text"
+              variant="text"
+              color="blue"
               icon={<EyeOutlined />}
-              style={{ color: '#1677ff' }}
               onClick={() => handleView(record)}
               size="small"
             />
@@ -134,8 +151,9 @@ const ProductListPage: React.FC = () => {
           <Tooltip title="Modifier">
             <Button
               type="text"
+              variant="text"
+              color="orange"
               icon={<EditOutlined />}
-              style={{ color: '#fa8c16' }}
               onClick={() => handleEdit(record)}
               size="small"
             />
@@ -158,31 +176,57 @@ const ProductListPage: React.FC = () => {
   ]
 
   return (
-    <Fragment>
+    <div className="erp-page-shell">
       {contextHolder}
-      <Seo title="Offering-List" />
+      <Seo title="Produits & services" />
 
-      <Pageheader
-        title="Offering"
-        subtitle="Offering"
-        currentPage="Offering List"
-        activePage="Offering List"
+      <PageHero
+        eyebrow="CATALOGUE"
+        title="Produits & services"
+        subtitle="Articles facturables pour devis et factures"
       />
+      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+        <Col xs={24} sm={12} md={8}>
+          <KpiCard
+            tone="primary"
+            title="Références (liste filtrée)"
+            value={filteredProducts.length}
+            icon={<AppstoreOutlined />}
+          />
+        </Col>
+      </Row>
 
-      <Card>
+      <Card
+        style={{
+          borderRadius: token.borderRadiusLG,
+          borderColor: token.colorBorderSecondary,
+          boxShadow: token.boxShadowTertiary,
+        }}
+      >
         <Space direction="vertical" size="middle" style={{ display: 'flex' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Space>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 12,
+            }}
+          >
+            <Space wrap className="erp-list-toolbar">
               <Input
+                className="erp-input-hint"
+                size="large"
                 placeholder="Rechercher par référence ou désignation"
                 prefix={<SearchOutlined />}
                 value={filters.search}
                 onChange={e => updateFilter('search', e.target.value)}
-                style={{ width: 300 }}
+                style={{ width: 300, maxWidth: '100%' }}
                 allowClear
               />
               <Select
-                style={{ width: 150 }}
+                size="large"
+                style={{ width: 160 }}
                 value={filters.type}
                 onChange={value => updateFilter('type', value)}
                 options={[
@@ -193,7 +237,8 @@ const ProductListPage: React.FC = () => {
                 ]}
               />
               <Select
-                style={{ width: 120 }}
+                size="large"
+                style={{ width: 130 }}
                 value={filters.isActive}
                 onChange={value => updateFilter('isActive', value)}
                 options={[
@@ -205,10 +250,11 @@ const ProductListPage: React.FC = () => {
             </Space>
             <Button
               type="primary"
+              size="large"
               icon={<PlusOutlined />}
               onClick={() => navigate('/produits/create')}
             >
-              Ajouter
+              Nouveau produit
             </Button>
           </div>
 
@@ -225,7 +271,7 @@ const ProductListPage: React.FC = () => {
           />
         </Space>
       </Card>
-    </Fragment>
+    </div>
   )
 }
 

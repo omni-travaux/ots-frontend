@@ -41693,10 +41693,4 @@ input.swal2-input {
 /* Plugin Styles */
 /* New Styles 2nd Testing */
 
-/* Fix: Ant Design fixed table columns (actions) transparent background on scroll */
-.ant-table-cell-fix-left,
-.ant-table-cell-fix-right {
-  background-color: var(--default-body-bg-color) !important;
-}
-
 /*# sourceMappingURL=styles.css.map */

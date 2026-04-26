@@ -1,5 +1,6 @@
-import { ConfigProvider, theme } from 'antd'
+import { App, ConfigProvider, theme } from 'antd'
 import React, { useEffect, useState } from 'react'
+import { DEFAULT_PRIMARY_HEX, DEFAULT_PRIMARY_RGB } from '../../../constants/themeDefaults'
 import { data$ } from './switcherServices'
 
 interface AntdThemeProviderProps {
@@ -32,13 +33,15 @@ const adjustColorBrightness = (hex: string, percent: number): string => {
  * Automatically updates Ant Design components when user changes theme colors
  */
 const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
-  const [primaryColor, setPrimaryColor] = useState<string>('#04768d')
+  const [primaryColor, setPrimaryColor] = useState<string>(
+    () => rgbToHex(DEFAULT_PRIMARY_RGB) || DEFAULT_PRIMARY_HEX
+  )
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false)
   const [direction, setDirection] = useState<'ltr' | 'rtl'>('ltr')
   const [bodyBgColor, setBodyBgColor] = useState<string>('')
   const [inputBorderColor, setInputBorderColor] = useState<string>('')
   const [formBgColor, setFormBgColor] = useState<string>('')
-  const [pageStyle, setPageStyle] = useState<string>('regular')
+  const [pageStyle, setPageStyle] = useState<string>('modern')
   const [layoutWidth, setLayoutWidth] = useState<string>('fullwidth')
 
   useEffect(() => {
@@ -73,9 +76,10 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
   }, [])
 
   const successColor = '#52c41a'
-  const warningColor = '#faad14'
+  const warningColor = '#fa8c16'
   const errorColor = '#ff4d4f'
-  const infoColor = primaryColor
+  /** Slightly brighter than primary so info alerts / links feel distinct from solid primary buttons */
+  const infoColor = adjustColorBrightness(primaryColor, 8)
 
   const borderRadiusConfig = {
     regular: 6,
@@ -97,10 +101,15 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
   const currentBoxShadow =
     boxShadowConfig[pageStyle as keyof typeof boxShadowConfig] ?? boxShadowConfig.regular
 
+  /* Must keep Ant Design breakpoint monotonicity: screen*N*Min <= screen*N* and
+   * screenXLMax <= screenXXLMin (see responsiveObserver validateBreakpoints).
+   * Overriding only screenXXL leaves screenXXLMin at 1600 → !(1600<=1400). */
   const screenSizes = {
     fullwidth: undefined,
     boxed: {
       screenXXL: 1400,
+      screenXXLMin: 1400,
+      screenXLMax: 1399,
       screenXL: 1200,
       screenLG: 992,
     },
@@ -117,6 +126,7 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
     <ConfigProvider
       direction={direction}
       theme={{
+        cssVar: true,
         algorithm: isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
           colorPrimary: primaryColor,
@@ -126,7 +136,17 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
           colorInfo: infoColor,
 
           colorBgContainer: bodyBgColor || (isDarkMode ? '#1f1f1f' : '#ffffff'),
-          colorBgLayout: isDarkMode ? '#141414' : '#f5f5f5',
+          colorBgLayout: bodyBgColor
+            ? isDarkMode
+              ? '#141414'
+              : '#f5f5f5'
+            : isDarkMode
+              ? '#141414'
+              : '#ecf0f3',
+
+          colorLink: primaryColor,
+          colorLinkHover: adjustColorBrightness(primaryColor, -10),
+          colorLinkActive: adjustColorBrightness(primaryColor, -18),
 
           borderRadius: currentBorderRadius,
           borderRadiusLG: Math.max(currentBorderRadius + 2, 0),
@@ -136,8 +156,9 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
           colorBorder: inputBorderColor || (isDarkMode ? '#424242' : '#d9d9d9'),
 
           fontFamily:
-            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif',
+            '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif',
           fontSize: 14,
+          lineHeight: 1.5714,
           fontSizeHeading1: 38,
           fontSizeHeading2: 30,
           fontSizeHeading3: 24,
@@ -154,7 +175,10 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
               ? 'none'
               : isDarkMode
                 ? '0 6px 16px 0 rgba(0, 0, 0, 0.4)'
-                : '0 6px 16px 0 rgba(0, 0, 0, 0.08)',
+                : '0 6px 20px 0 rgba(15, 23, 42, 0.07)',
+
+          motionDurationMid: '0.2s',
+          motionEaseInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
 
           ...(typeof currentScreenSizes === 'object' ? currentScreenSizes : {}),
         },
@@ -198,6 +222,9 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
             borderRadius: currentBorderRadius,
             headerBg: isDarkMode ? adjustColorBrightness(primaryColor, -50) : `${primaryColor}10`,
             headerColor: isDarkMode ? '#ffffff' : undefined,
+            headerSplitColor: 'transparent',
+            rowHoverBg: isDarkMode ? `${primaryColor}18` : `${primaryColor}0c`,
+            fontWeightStrong: 600,
           },
           Tabs: {
             itemActiveColor: primaryColor,
@@ -229,10 +256,15 @@ const AntdThemeProvider: React.FC<AntdThemeProviderProps> = ({ children }) => {
           Tooltip: {
             borderRadius: Math.max(currentBorderRadius - 2, 0),
           },
+          Typography: {
+            titleMarginBottom: '0.5em',
+          },
         },
       }}
     >
-      {children}
+      <App message={{ top: 72 }} notification={{ placement: 'topRight', top: 72 }}>
+        {children}
+      </App>
     </ConfigProvider>
   )
 }

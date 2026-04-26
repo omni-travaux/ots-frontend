@@ -5,10 +5,13 @@ import {
   Button,
   Card,
   Col,
+  Divider,
   Drawer,
+  Dropdown,
   Empty,
   Form,
   Input,
+  Modal,
   Popconfirm,
   Row,
   Select,
@@ -20,6 +23,8 @@ import {
   Tooltip,
   Typography,
   message,
+  Flex,
+  theme,
 } from 'antd'
 import {
   AppstoreOutlined,
@@ -29,12 +34,15 @@ import {
   DeleteOutlined,
   EditOutlined,
   HolderOutlined,
-  PlusOutlined,
+  MoreOutlined,
   QuestionCircleOutlined,
   SearchOutlined,
   SendOutlined,
   ToolOutlined,
   UserOutlined,
+  ClockCircleOutlined,
+  CustomerServiceOutlined,
+  ThunderboltOutlined,
 } from '@ant-design/icons'
 import {
   DndContext,
@@ -68,9 +76,8 @@ import { ProjectSearchSelect } from '@/components/ProjectSearchSelect'
 import { fetchMe } from '@redux/features/user'
 import { formatDate } from '@pages/quotes/utils/formatters'
 import Seo from '@/shared/layouts-components/seo/seo'
-import Pageheader from '@/shared/layouts-components/pageheader/pageheader'
 
-const { Text, Paragraph } = Typography
+const { Text, Paragraph, Title } = Typography
 const { TextArea } = Input
 
 const TYPE_LABEL: Record<TicketType, string> = {
@@ -155,146 +162,214 @@ const TicketCardContent: React.FC<CardContentProps> = ({
   onOpen,
   onDelete,
   dragHandleProps,
-}) => (
-  <div
-    onClick={() => !isDragging && onOpen(ticket.id)}
-    style={{
-      background: 'var(--custom-white)',
-      border: '1px solid var(--default-border)',
-      borderLeft: `3px solid ${PRIORITY_COLOR[ticket.priority]}`,
-      borderRadius: 6,
-      padding: '10px 12px',
-      cursor: isDragging ? 'grabbing' : 'pointer',
-      boxShadow: isDragging ? '0 8px 24px rgba(0,0,0,0.18)' : undefined,
-      opacity: isDragging ? 0.95 : 1,
-      userSelect: 'none',
-    }}
-  >
-    {}
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6, marginBottom: 8 }}>
-      <span style={{ color: TYPE_COLOR[ticket.type], fontSize: 13, marginTop: 2, flexShrink: 0 }}>
-        {TYPE_ICON[ticket.type]}
-      </span>
-      <Text strong style={{ fontSize: 13, lineHeight: '18px', flex: 1 }}>
-        {ticket.title}
-      </Text>
-      <span
-        {...dragHandleProps}
-        style={{ color: '#d9d9d9', cursor: 'grab', flexShrink: 0, fontSize: 14, marginTop: 2 }}
-        onClick={e => e.stopPropagation()}
-      >
-        <HolderOutlined />
-      </span>
-    </div>
+}) => {
+  const { token } = theme.useToken()
+  const pri = PRIORITY_COLOR[ticket.priority]
 
-    {}
-    <Space size={4} wrap style={{ marginBottom: 8 }}>
-      <Tag
+  return (
+    <div
+      onClick={() => !isDragging && onOpen(ticket.id)}
+      style={{
+        background: token.colorBgContainer,
+        border: `1px solid ${token.colorBorderSecondary}`,
+        borderLeft: `4px solid ${pri}`,
+        borderRadius: token.borderRadiusLG,
+        padding: token.paddingSM,
+        cursor: isDragging ? 'grabbing' : 'pointer',
+        boxShadow: isDragging ? token.boxShadowSecondary : `0 1px 2px ${token.colorFillQuaternary}`,
+        opacity: isDragging ? 0.95 : 1,
+        userSelect: 'none',
+        transition: 'box-shadow 0.2s, transform 0.15s',
+      }}
+    >
+      <div
         style={{
-          fontSize: 11,
-          padding: '0 5px',
-          margin: 0,
-          borderColor: PRIORITY_COLOR[ticket.priority],
-          color: PRIORITY_COLOR[ticket.priority],
-          background: 'transparent',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 8,
+          marginBottom: 8,
+          minWidth: 0,
         }}
       >
-        {PRIORITY_LABEL[ticket.priority]}
-      </Tag>
-      {ticket.projectName && (
-        <Tag color="geekblue" style={{ fontSize: 11, padding: '0 5px', margin: 0 }}>
-          {ticket.projectName}
-        </Tag>
-      )}
-    </Space>
-
-    {}
-    <div
-      style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-      onClick={e => e.stopPropagation()}
-    >
-      {ticket.assignedTo ? (
-        <Tooltip title={`Assigné à ${ticket.assignedTo}`}>
-          <div
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-              background: STATUS_ACCENT.IN_PROGRESS,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff',
-              fontSize: 10,
-              fontWeight: 600,
-              flexShrink: 0,
+        <span
+          style={{
+            color: TYPE_COLOR[ticket.type],
+            fontSize: 14,
+            marginTop: 1,
+            flexShrink: 0,
+            lineHeight: 1,
+          }}
+        >
+          {TYPE_ICON[ticket.type]}
+        </span>
+        <Text
+          strong
+          style={{
+            fontSize: 13,
+            lineHeight: 1.35,
+            flex: 1,
+            minWidth: 0,
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
+        >
+          {ticket.title}
+        </Text>
+        <span
+          {...dragHandleProps}
+          style={{
+            color: token.colorTextQuaternary,
+            cursor: 'grab',
+            flexShrink: 0,
+            fontSize: 14,
+            marginTop: 1,
+            padding: '0 2px',
+          }}
+          onClick={e => e.stopPropagation()}
+        >
+          <HolderOutlined />
+        </span>
+        {isAdminUser && !isDragging && (
+          <Dropdown
+            trigger={['click']}
+            menu={{
+              items: [
+                {
+                  key: 'delete',
+                  danger: true,
+                  icon: <DeleteOutlined />,
+                  label: 'Supprimer',
+                  onClick: ({ domEvent }) => {
+                    domEvent.stopPropagation()
+                    Modal.confirm({
+                      title: 'Supprimer ce ticket ?',
+                      content: 'Cette action est définitive.',
+                      okText: 'Supprimer',
+                      okType: 'danger',
+                      cancelText: 'Annuler',
+                      onOk: () => onDelete(ticket.id),
+                    })
+                  },
+                },
+              ],
             }}
-          >
-            {ticket.assignedTo.slice(0, 2).toUpperCase()}
-          </div>
-        </Tooltip>
-      ) : (
-        <Tooltip title="Non assigné">
-          <div
-            style={{
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-              background: '#f0f0f0',
-              border: '1px dashed #d9d9d9',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#bbb',
-              fontSize: 10,
-              flexShrink: 0,
-            }}
-          >
-            <UserOutlined />
-          </div>
-        </Tooltip>
-      )}
-
-      <Text type="secondary" style={{ fontSize: 11, flex: 1 }}>
-        #{ticket.id} · {formatDate(ticket.createdAt ?? '')}
-      </Text>
-
-      {ticket.commentCount > 0 && (
-        <Space size={2} style={{ color: '#8c8c8c', fontSize: 11 }}>
-          <CommentOutlined />
-          <span>{ticket.commentCount}</span>
-        </Space>
-      )}
-
-      {isAdminUser && !isDragging && (
-        <Space size={2}>
-          <Popconfirm
-            title="Supprimer ce ticket ?"
-            onConfirm={e => {
-              e?.stopPropagation()
-              void onDelete(ticket.id)
-            }}
+            getPopupContainer={n => n.parentElement ?? document.body}
           >
             <Button
-              size="small"
               type="text"
-              danger
-              icon={<DeleteOutlined />}
-              style={{ padding: '0 4px' }}
+              size="small"
+              icon={<MoreOutlined />}
+              style={{ flexShrink: 0, marginTop: -2, marginRight: -4 }}
               onClick={e => e.stopPropagation()}
             />
-          </Popconfirm>
-        </Space>
-      )}
-    </div>
-  </div>
-)
+          </Dropdown>
+        )}
+      </div>
 
-interface DraggableCardProps extends Omit<CardContentProps, 'dragHandleProps' | 'isDragging'> {
-  isDragActive: boolean
+      <Space size={4} wrap style={{ marginBottom: 10 }}>
+        <Tag
+          style={{
+            fontSize: 11,
+            padding: '0 6px',
+            margin: 0,
+            borderColor: pri,
+            color: pri,
+            background: `${pri}14`,
+            borderRadius: token.borderRadiusSM,
+          }}
+        >
+          {PRIORITY_LABEL[ticket.priority]}
+        </Tag>
+        {ticket.projectName && (
+          <Tag
+            style={{
+              fontSize: 11,
+              padding: '0 6px',
+              margin: 0,
+              borderColor: token.colorInfoBorder,
+              color: token.colorInfo,
+              background: token.colorInfoBg,
+              borderRadius: token.borderRadiusSM,
+            }}
+          >
+            {ticket.projectName}
+          </Tag>
+        )}
+      </Space>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          paddingTop: 8,
+          borderTop: `1px solid ${token.colorSplit}`,
+          minWidth: 0,
+        }}
+        onClick={e => e.stopPropagation()}
+      >
+        {ticket.assignedTo ? (
+          <Tooltip title={`Assigné à ${ticket.assignedTo}`}>
+            <div
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: '50%',
+                background: `linear-gradient(135deg, ${token.colorPrimary} 0%, ${token.colorInfo} 100%)`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fff',
+                fontSize: 10,
+                fontWeight: 600,
+                flexShrink: 0,
+              }}
+            >
+              {ticket.assignedTo.slice(0, 2).toUpperCase()}
+            </div>
+          </Tooltip>
+        ) : (
+          <Tooltip title="Non assigné">
+            <div
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: '50%',
+                background: token.colorFillQuaternary,
+                border: `1px dashed ${token.colorBorder}`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: token.colorTextQuaternary,
+                fontSize: 11,
+                flexShrink: 0,
+              }}
+            >
+              <UserOutlined />
+            </div>
+          </Tooltip>
+        )}
+
+        <Text type="secondary" style={{ fontSize: 11, flex: 1, minWidth: 0 }} ellipsis>
+          #{ticket.id} · {formatDate(ticket.createdAt ?? '')}
+        </Text>
+
+        {ticket.commentCount > 0 && (
+          <Space size={4} style={{ color: token.colorTextSecondary, fontSize: 11, flexShrink: 0 }}>
+            <CommentOutlined />
+            <span>{ticket.commentCount}</span>
+          </Space>
+        )}
+      </div>
+    </div>
+  )
 }
 
-const DraggableCard: React.FC<DraggableCardProps> = ({ ticket, isDragActive, ...rest }) => {
+type DraggableCardProps = Omit<CardContentProps, 'dragHandleProps' | 'isDragging'>
+
+const DraggableCard: React.FC<DraggableCardProps> = ({ ticket, ...rest }) => {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: String(ticket.id),
     data: { ticket },
@@ -304,7 +379,6 @@ const DraggableCard: React.FC<DraggableCardProps> = ({ ticket, isDragActive, ...
     <div
       ref={setNodeRef}
       style={{
-        marginBottom: 8,
         transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
         opacity: isDragging ? 0.35 : 1,
         zIndex: isDragging ? 1 : undefined,
@@ -336,93 +410,138 @@ const DroppableColumn: React.FC<DroppableColumnProps> = ({
   isDragActive,
   ...rest
 }) => {
+  const { token } = theme.useToken()
   const { setNodeRef, isOver } = useDroppable({ id: status })
+  const accent = STATUS_ACCENT[status]
+  const bg = STATUS_BG[status]
+  const border = STATUS_BORDER[status]
 
   return (
     <div
       style={{
-        flex: '0 0 280px',
-        minHeight: 200,
-        background: STATUS_BG[status],
-        border: `1px solid ${isOver && isDragActive ? STATUS_ACCENT[status] : STATUS_BORDER[status]}`,
-        borderRadius: 8,
+        flex: '1 1 280px',
+        minWidth: 272,
+        maxWidth: 400,
+        minHeight: 220,
+        display: 'flex',
+        flexDirection: 'column',
+        background: `linear-gradient(180deg, ${bg} 0%, ${token.colorBgLayout} 100%)`,
+        border: `1px solid ${isOver && isDragActive ? accent : border}`,
+        borderRadius: token.borderRadiusLG,
         overflow: 'hidden',
-        transition: 'border-color 0.15s',
-        boxShadow: isOver && isDragActive ? `0 0 0 2px ${STATUS_ACCENT[status]}33` : undefined,
+        transition: 'border-color 0.2s, box-shadow 0.2s',
+        boxShadow:
+          isOver && isDragActive
+            ? `0 0 0 2px ${accent}40, ${token.boxShadowTertiary}`
+            : token.boxShadowTertiary,
       }}
     >
-      {}
       <div
         style={{
+          position: 'relative',
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
-          padding: '10px 14px',
-          borderBottom: `1px solid ${STATUS_BORDER[status]}`,
-          background: isOver && isDragActive ? `${STATUS_ACCENT[status]}10` : STATUS_BG[status],
-          transition: 'background 0.15s',
+          gap: 10,
+          padding: '12px 14px',
+          borderBottom: `1px solid ${border}`,
+          background: isOver && isDragActive ? `${accent}12` : bg,
+          transition: 'background 0.2s',
         }}
       >
         <div
           style={{
-            width: 10,
-            height: 10,
-            borderRadius: '50%',
-            background: STATUS_ACCENT[status],
-            flexShrink: 0,
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 4,
+            background: `linear-gradient(180deg, ${accent} 0%, ${accent}99 100%)`,
+            borderRadius: `0 ${token.borderRadiusSM}px ${token.borderRadiusSM}px 0`,
           }}
         />
-        <Text strong style={{ fontSize: 13, color: STATUS_ACCENT[status], flex: 1 }}>
+        <div
+          style={{
+            width: 8,
+            height: 8,
+            borderRadius: '50%',
+            background: accent,
+            flexShrink: 0,
+            marginLeft: 6,
+            boxShadow: `0 0 0 3px ${accent}35`,
+          }}
+        />
+        <Text strong style={{ fontSize: 13, color: accent, flex: 1, letterSpacing: '0.02em' }}>
           {STATUS_LABEL[status]}
         </Text>
         <div
           style={{
-            background: STATUS_ACCENT[status],
+            background: accent,
             color: '#fff',
-            borderRadius: 10,
+            borderRadius: token.borderRadiusLG,
             fontSize: 11,
-            fontWeight: 600,
-            padding: '0 7px',
-            lineHeight: '18px',
+            fontWeight: 700,
+            minWidth: 26,
+            height: 24,
+            padding: '0 8px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontVariantNumeric: 'tabular-nums',
+            boxShadow: `0 2px 6px ${accent}55`,
           }}
         >
           {tickets.length}
         </div>
       </div>
 
-      {}
       <div
         ref={setNodeRef}
         style={{
-          padding: 10,
-          minHeight: 80,
-          background: isOver && isDragActive ? `${STATUS_ACCENT[status]}08` : 'transparent',
-          transition: 'background 0.15s',
+          flex: 1,
+          padding: 12,
+          minHeight: 100,
+          background: isOver && isDragActive ? `${accent}0d` : 'transparent',
+          transition: 'background 0.2s',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
         }}
       >
         {tickets.length === 0 && !isDragActive && (
-          <div style={{ textAlign: 'center', padding: '24px 0', color: '#bfbfbf', fontSize: 12 }}>
+          <div
+            style={{
+              textAlign: 'center',
+              padding: '28px 12px',
+              color: token.colorTextQuaternary,
+              fontSize: 12,
+              border: `1px dashed ${token.colorBorderSecondary}`,
+              borderRadius: token.borderRadius,
+              background: token.colorBgContainer,
+            }}
+          >
             Aucun ticket
           </div>
         )}
         {isOver && isDragActive && tickets.length === 0 && (
           <div
             style={{
-              border: `2px dashed ${STATUS_ACCENT[status]}`,
-              borderRadius: 6,
-              height: 60,
+              border: `2px dashed ${accent}`,
+              borderRadius: token.borderRadiusLG,
+              minHeight: 72,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: STATUS_ACCENT[status],
+              color: accent,
               fontSize: 12,
+              fontWeight: 500,
+              background: `${accent}0f`,
             }}
           >
             Déposer ici
           </div>
         )}
         {tickets.map(ticket => (
-          <DraggableCard key={ticket.id} ticket={ticket} isDragActive={isDragActive} {...rest} />
+          <DraggableCard key={ticket.id} ticket={ticket} {...rest} />
         ))}
       </div>
     </div>
@@ -430,6 +549,7 @@ const DroppableColumn: React.FC<DroppableColumnProps> = ({
 }
 
 const SupportPage: React.FC = () => {
+  const { token } = theme.useToken()
   const dispatch = useDispatch<AppDispatch>()
   const { items, current, isLoading, isSaving, error } = useSelector((s: RootState) => s.tickets)
   const me = useSelector((s: RootState) => s.users.me)
@@ -489,6 +609,18 @@ const SupportPage: React.FC = () => {
     }
     filteredItems.forEach(t => map[t.status].push(t))
     return map
+  }, [filteredItems])
+
+  const ticketKpis = useMemo(() => {
+    let open = 0
+    let inProgress = 0
+    let done = 0
+    for (const t of filteredItems) {
+      if (t.status === 'OPEN') open++
+      else if (t.status === 'IN_PROGRESS') inProgress++
+      else if (t.status === 'RESOLVED' || t.status === 'CLOSED') done++
+    }
+    return { total: filteredItems.length, open, inProgress, done }
   }, [filteredItems])
 
   const openDetail = useCallback(
@@ -639,6 +771,7 @@ const SupportPage: React.FC = () => {
         title: 'Titre',
         dataIndex: 'title',
         key: 'title',
+        ellipsis: true,
         render: (title: string, record: TicketSummaryDto) => (
           <Button
             type="link"
@@ -727,20 +860,36 @@ const SupportPage: React.FC = () => {
         render: (v: string) => formatDate(v),
       },
       {
-        title: '',
+        title: ' ',
         key: 'actions',
-        width: 60,
+        fixed: 'right' as const,
+        width: 72,
+        align: 'center' as const,
         render: (_: unknown, record: TicketSummaryDto) =>
           isAdminUser ? (
             <Popconfirm
               title="Supprimer ce ticket ?"
+              okText="Supprimer"
+              okType="danger"
+              cancelText="Annuler"
+              placement="leftTop"
+              getPopupContainer={trigger => trigger.closest('.ant-table') ?? document.body}
               onConfirm={() => {
                 void handleDelete(record.id)
               }}
             >
-              <Button size="small" danger icon={<DeleteOutlined />} />
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DeleteOutlined />}
+                aria-label="Supprimer"
+                onClick={e => e.stopPropagation()}
+              />
             </Popconfirm>
-          ) : null,
+          ) : (
+            <span />
+          ),
       },
     ],
     [isAdminUser, openDetail, handleDelete]
@@ -756,73 +905,218 @@ const SupportPage: React.FC = () => {
     [isAdminUser, openDetail, handleDelete, handleQuickStatus]
   )
 
+  const supportStat = (icon: React.ReactNode, label: string, value: number, accent: string) => (
+    <div
+      style={{
+        flex: '1 1 140px',
+        minWidth: 0,
+        padding: '16px 18px',
+        borderRadius: token.borderRadiusLG,
+        background: token.colorBgContainer,
+        border: `1px solid ${token.colorBorderSecondary}`,
+        borderTop: `3px solid ${accent}`,
+        boxShadow: token.boxShadowTertiary,
+      }}
+    >
+      <Flex align="center" gap={12}>
+        <div
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 10,
+            background: `${accent}20`,
+            color: accent,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 18,
+          }}
+        >
+          {icon}
+        </div>
+        <div>
+          <Text type="secondary" style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.05em' }}>
+            {label}
+          </Text>
+          <div
+            style={{
+              fontSize: 22,
+              fontWeight: 700,
+              fontVariantNumeric: 'tabular-nums',
+              color: token.colorTextHeading,
+              lineHeight: 1.2,
+            }}
+          >
+            {value}
+          </div>
+        </div>
+      </Flex>
+    </div>
+  )
+
   return (
     <>
       <Seo title="Support" />
-      <Pageheader title="Support" currentPage="Support" activePage="Support" />
-      <div className="container-fluid">
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '0 16px 40px' }}>
         {}
         <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            marginBottom: 16,
-            flexWrap: 'wrap',
+            marginBottom: 20,
+            padding: '28px 32px',
+            borderRadius: 20,
+            position: 'relative',
+            overflow: 'hidden',
+            background: `linear-gradient(135deg, ${token.colorInfoBg} 0%, ${token.colorBgContainer} 50%, ${token.colorPrimaryBg} 100%)`,
+            border: `1px solid ${token.colorBorderSecondary}`,
+            boxShadow: token.boxShadowSecondary,
           }}
         >
-          <Input
-            prefix={<SearchOutlined style={{ color: '#bfbfbf' }} />}
-            placeholder="Rechercher un ticket…"
-            value={searchText}
-            onChange={e => setSearchText(e.target.value)}
-            allowClear
-            style={{ width: 220 }}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: `radial-gradient(ellipse 80% 60% at 100% 0%, ${token.colorPrimary}12 0%, transparent 55%)`,
+              pointerEvents: 'none',
+            }}
           />
-          <Select
-            placeholder="Type"
-            allowClear
-            style={{ width: 130 }}
-            value={filterType}
-            onChange={setFilterType}
-            options={Object.entries(TYPE_LABEL).map(([v, l]) => ({ value: v, label: l }))}
-          />
-          <Select
-            placeholder="Priorité"
-            allowClear
-            style={{ width: 120 }}
-            value={filterPriority}
-            onChange={setFilterPriority}
-            options={Object.entries(PRIORITY_LABEL).map(([v, l]) => ({ value: v, label: l }))}
-          />
-          <Button
-            type={mineOnly ? 'primary' : 'default'}
-            icon={<UserOutlined />}
-            onClick={() => setMineOnly(v => !v)}
+          <Flex
+            justify="space-between"
+            align="flex-start"
+            gap={20}
+            wrap="wrap"
+            style={{ position: 'relative', zIndex: 1 }}
           >
-            Mes tickets
-          </Button>
-          <div style={{ flex: 1 }} />
-          <Space.Compact>
-            <Tooltip title="Vue tableau">
-              <Button
-                icon={<AppstoreOutlined />}
-                type={viewMode === 'board' ? 'primary' : 'default'}
-                onClick={() => setViewMode('board')}
-              />
-            </Tooltip>
-            <Tooltip title="Vue liste">
-              <Button
-                icon={<BarsOutlined />}
-                type={viewMode === 'list' ? 'primary' : 'default'}
-                onClick={() => setViewMode('list')}
-              />
-            </Tooltip>
-          </Space.Compact>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-            Nouvelle demande
-          </Button>
+            <Flex align="flex-start" gap={16}>
+              <div
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: 14,
+                  background: `linear-gradient(145deg, ${token.colorInfo} 0%, ${token.colorPrimary} 100%)`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#fff',
+                  fontSize: 26,
+                  boxShadow: `0 8px 24px ${token.colorPrimary}35`,
+                }}
+              >
+                <CustomerServiceOutlined />
+              </div>
+              <div>
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: '0.14em',
+                    color: token.colorInfo,
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  Centre d&apos;aide
+                </Text>
+                <Title level={3} style={{ margin: '6px 0 4px', color: token.colorTextHeading }}>
+                  Tickets & demandes
+                </Title>
+                <Text type="secondary" style={{ fontSize: 14, maxWidth: 480, display: 'block' }}>
+                  Glissez les cartes entre colonnes, filtrez par type ou priorité, ou passez en vue
+                  liste.
+                </Text>
+              </div>
+            </Flex>
+            <Button
+              type="primary"
+              size="large"
+              icon={<ThunderboltOutlined />}
+              onClick={() => setCreateOpen(true)}
+              style={{
+                height: 44,
+                borderRadius: token.borderRadiusLG,
+                boxShadow: `0 6px 20px ${token.colorPrimary}45`,
+              }}
+            >
+              Nouvelle demande
+            </Button>
+          </Flex>
         </div>
+
+        {}
+        <Flex gap={12} wrap="wrap" style={{ marginBottom: 20 }}>
+          {supportStat(<AppstoreOutlined />, 'Filtrés', ticketKpis.total, token.colorPrimary)}
+          {supportStat(<CommentOutlined />, 'Ouverts', ticketKpis.open, token.colorWarning)}
+          {supportStat(<ClockCircleOutlined />, 'En cours', ticketKpis.inProgress, token.colorInfo)}
+          {supportStat(<SendOutlined />, 'Terminés', ticketKpis.done, token.colorSuccess)}
+        </Flex>
+
+        <Card
+          size="small"
+          title={
+            <Space>
+              <SearchOutlined style={{ color: token.colorTextSecondary }} />
+              <span style={{ fontWeight: 600 }}>Recherche & vue</span>
+            </Space>
+          }
+          extra={
+            <Space.Compact>
+              <Tooltip title="Vue tableau">
+                <Button
+                  icon={<AppstoreOutlined />}
+                  type={viewMode === 'board' ? 'primary' : 'default'}
+                  onClick={() => setViewMode('board')}
+                />
+              </Tooltip>
+              <Tooltip title="Vue liste">
+                <Button
+                  icon={<BarsOutlined />}
+                  type={viewMode === 'list' ? 'primary' : 'default'}
+                  onClick={() => setViewMode('list')}
+                />
+              </Tooltip>
+            </Space.Compact>
+          }
+          styles={{ body: { paddingTop: 12 } }}
+          style={{
+            marginBottom: 16,
+            borderRadius: token.borderRadiusLG,
+            borderColor: token.colorBorderSecondary,
+          }}
+        >
+          <Flex align="center" gap={10} wrap="wrap">
+            <Input
+              className="erp-input-hint"
+              size="large"
+              prefix={<SearchOutlined style={{ color: token.colorTextQuaternary }} />}
+              placeholder="Rechercher un ticket…"
+              value={searchText}
+              onChange={e => setSearchText(e.target.value)}
+              allowClear
+              style={{ width: 260, maxWidth: '100%' }}
+            />
+            <Select
+              placeholder="Type"
+              allowClear
+              style={{ width: 140 }}
+              value={filterType}
+              onChange={setFilterType}
+              options={Object.entries(TYPE_LABEL).map(([v, l]) => ({ value: v, label: l }))}
+            />
+            <Select
+              placeholder="Priorité"
+              allowClear
+              style={{ width: 130 }}
+              value={filterPriority}
+              onChange={setFilterPriority}
+              options={Object.entries(PRIORITY_LABEL).map(([v, l]) => ({ value: v, label: l }))}
+            />
+            <Button
+              type={mineOnly ? 'primary' : 'default'}
+              icon={<UserOutlined />}
+              onClick={() => setMineOnly(v => !v)}
+            >
+              Mes tickets
+            </Button>
+          </Flex>
+        </Card>
 
         {error && <Alert type="error" message={error} showIcon style={{ marginBottom: 12 }} />}
 
@@ -837,10 +1131,17 @@ const SupportPage: React.FC = () => {
               <div
                 style={{
                   display: 'flex',
-                  gap: 12,
-                  alignItems: 'flex-start',
+                  gap: 16,
+                  alignItems: 'stretch',
+                  flexWrap: 'nowrap',
                   overflowX: 'auto',
-                  paddingBottom: 16,
+                  overflowY: 'hidden',
+                  paddingBottom: 8,
+                  paddingTop: 4,
+                  margin: '0 -8px',
+                  paddingLeft: 8,
+                  paddingRight: 8,
+                  WebkitOverflowScrolling: 'touch',
                 }}
               >
                 {COLUMNS.map(status => (
@@ -856,7 +1157,13 @@ const SupportPage: React.FC = () => {
 
               <DragOverlay dropAnimation={{ duration: 150, easing: 'ease' }}>
                 {activeTicket ? (
-                  <div style={{ width: 280, filter: 'drop-shadow(0 8px 20px rgba(0,0,0,0.2))' }}>
+                  <div
+                    style={{
+                      width: 320,
+                      maxWidth: 'min(320px, 92vw)',
+                      filter: 'drop-shadow(0 12px 28px rgba(0,0,0,0.18))',
+                    }}
+                  >
                     <TicketCardContent ticket={activeTicket} isDragging {...cardProps} />
                   </div>
                 ) : null}
@@ -866,31 +1173,41 @@ const SupportPage: React.FC = () => {
 
         {}
         {viewMode === 'list' && (
-          <Card styles={{ body: { padding: 0 } }}>
-            <Table
+          <Card
+            styles={{ body: { padding: 0 } }}
+            style={{ borderRadius: token.borderRadiusLG, overflow: 'hidden' }}
+          >
+            <Table<TicketSummaryDto>
               rowKey="id"
               dataSource={filteredItems}
               columns={columns}
               loading={isLoading}
               size="small"
-              pagination={{ pageSize: 20 }}
+              tableLayout="fixed"
+              scroll={{ x: 'max-content' }}
+              pagination={{ pageSize: 20, showSizeChanger: false }}
               locale={{ emptyText: <Empty description="Aucune demande" /> }}
-              onRow={record => ({ onDoubleClick: () => openDetail(record.id) })}
+              onRow={record => ({
+                onDoubleClick: () => openDetail(record.id),
+              })}
             />
           </Card>
         )}
       </div>
 
-      {}
-      <Drawer
+      <Modal
         title="Nouvelle demande"
         open={createOpen}
-        onClose={() => {
+        onCancel={() => {
+          if (isSaving) return
           setCreateOpen(false)
           createForm.resetFields()
         }}
         width={520}
-        destroyOnHidden
+        centered
+        destroyOnClose
+        maskClosable={!isSaving}
+        closable={!isSaving}
         footer={
           <Space style={{ justifyContent: 'flex-end', width: '100%' }}>
             <Button
@@ -898,6 +1215,7 @@ const SupportPage: React.FC = () => {
                 setCreateOpen(false)
                 createForm.resetFields()
               }}
+              disabled={isSaving}
             >
               Annuler
             </Button>
@@ -912,7 +1230,19 @@ const SupportPage: React.FC = () => {
             </Button>
           </Space>
         }
+        styles={{
+          content: { borderRadius: token.borderRadiusLG, overflow: 'hidden' as const },
+          header: {
+            background: 'transparent',
+            borderBottom: 'none',
+            marginBottom: 0,
+            paddingBottom: token.paddingSM,
+          },
+        }}
       >
+        <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
+          Décrivez votre besoin — le suivi se fera sur ce ticket.
+        </Text>
         <Form form={createForm} layout="vertical">
           <Form.Item name="title" label="Titre" rules={[{ required: true, message: 'Requis' }]}>
             <Input placeholder="Résumez votre demande en une ligne" />
@@ -945,27 +1275,62 @@ const SupportPage: React.FC = () => {
             <ProjectSearchSelect />
           </Form.Item>
         </Form>
-      </Drawer>
+      </Modal>
 
-      {}
       <Drawer
         title={
           current ? (
-            <Space>
-              <span style={{ color: TYPE_COLOR[current.type] }}>{TYPE_ICON[current.type]}</span>
-              <Tag
+            <div style={{ minWidth: 0, paddingRight: 8 }}>
+              <div
                 style={{
-                  background: STATUS_BG[current.status],
-                  borderColor: STATUS_BORDER[current.status],
-                  color: STATUS_ACCENT[current.status],
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                  marginBottom: 6,
                 }}
               >
-                {STATUS_LABEL[current.status]}
-              </Tag>
-              <span style={{ fontWeight: 600 }}>
-                #{current.id} — {current.title}
-              </span>
-            </Space>
+                <span
+                  style={{
+                    color: TYPE_COLOR[current.type],
+                    fontSize: 20,
+                    lineHeight: 1,
+                    display: 'inline-flex',
+                  }}
+                >
+                  {TYPE_ICON[current.type]}
+                </span>
+                <Text
+                  type="secondary"
+                  style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.04em' }}
+                >
+                  TICKET · #{current.id}
+                </Text>
+                <Tag
+                  style={{
+                    background: STATUS_BG[current.status],
+                    borderColor: STATUS_BORDER[current.status],
+                    color: STATUS_ACCENT[current.status],
+                    margin: 0,
+                    borderRadius: token.borderRadiusSM,
+                  }}
+                >
+                  {STATUS_LABEL[current.status]}
+                </Tag>
+              </div>
+              <Text
+                strong
+                style={{
+                  display: 'block',
+                  fontSize: 16,
+                  lineHeight: 1.4,
+                  color: token.colorTextHeading,
+                  wordBreak: 'break-word',
+                }}
+              >
+                {current.title}
+              </Text>
+            </div>
           ) : (
             'Détail ticket'
           )
@@ -976,8 +1341,16 @@ const SupportPage: React.FC = () => {
           dispatch(clearCurrentTicket())
           setEditOpen(false)
         }}
-        width={620}
+        width={640}
         destroyOnHidden
+        styles={{
+          header: {
+            background: 'transparent',
+            borderBottom: `1px solid ${token.colorBorderSecondary}`,
+            paddingBottom: token.paddingSM,
+          },
+          body: { padding: `${token.paddingMD}px ${token.paddingLG}px ${token.paddingLG}px` },
+        }}
         extra={
           isAdminUser && current ? (
             <Space>
@@ -1028,112 +1401,226 @@ const SupportPage: React.FC = () => {
           </div>
         ) : (
           <>
-            {}
             <div
               style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: 8,
-                background: 'var(--light)',
-                border: '1px solid var(--default-border)',
-                borderRadius: 8,
-                padding: '10px 14px',
-                marginBottom: 16,
+                display: 'grid',
+                                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                gap: token.marginSM,
+                background: token.colorFillAlter,
+                border: `1px solid ${token.colorBorderSecondary}`,
+                borderRadius: token.borderRadiusLG,
+                padding: token.paddingSM,
+                marginBottom: token.marginMD,
+                boxShadow: token.boxShadowTertiary,
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 100 }}>
-                <Text type="secondary" style={{ fontSize: 11 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                  minWidth: 0,
+                  overflow: 'hidden',
+                }}
+              >
+                <Text
+                  type="secondary"
+                  style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}
+                >
                   Type
                 </Text>
                 <Tag
                   style={{
                     width: 'fit-content',
+                    maxWidth: '100%',
                     borderColor: TYPE_COLOR[current.type],
                     color: TYPE_COLOR[current.type],
-                    background: 'transparent',
+                    background: token.colorBgContainer,
                   }}
                 >
                   {TYPE_LABEL[current.type]}
                 </Tag>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 100 }}>
-                <Text type="secondary" style={{ fontSize: 11 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                  minWidth: 0,
+                  overflow: 'hidden',
+                }}
+              >
+                <Text
+                  type="secondary"
+                  style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}
+                >
                   Priorité
                 </Text>
                 <Tag
                   style={{
                     width: 'fit-content',
+                    maxWidth: '100%',
                     borderColor: PRIORITY_COLOR[current.priority],
                     color: PRIORITY_COLOR[current.priority],
-                    background: 'transparent',
+                    background: token.colorBgContainer,
                   }}
                 >
                   {PRIORITY_LABEL[current.priority]}
                 </Tag>
               </div>
               {current.projectName && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 100 }}>
-                  <Text type="secondary" style={{ fontSize: 11 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: 4,
+                    minWidth: 0,
+                    maxWidth: '100%',
+                    gridColumn: '1 / -1',
+                  }}
+                >
+                  <Text
+                    type="secondary"
+                    style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}
+                  >
                     Projet
                   </Text>
-                  <Tag color="geekblue" style={{ width: 'fit-content' }}>
+                  <Tag
+                    color="geekblue"
+                    title={current.projectName}
+                    style={{
+                      margin: 0,
+                      maxWidth: '100%',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     {current.projectName}
                   </Tag>
                 </div>
               )}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 100 }}>
-                <Text type="secondary" style={{ fontSize: 11 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                  minWidth: 0,
+                  overflow: 'hidden',
+                }}
+              >
+                <Text
+                  type="secondary"
+                  style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}
+                >
                   Assigné à
                 </Text>
                 {current.assignedTo ? (
-                  <Space size={4}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      minWidth: 0,
+                      maxWidth: '100%',
+                    }}
+                  >
                     <div
                       style={{
-                        width: 20,
-                        height: 20,
+                        width: 22,
+                        height: 22,
                         borderRadius: '50%',
-                        background: STATUS_ACCENT.IN_PROGRESS,
+                        background: `linear-gradient(135deg, ${token.colorInfo} 0%, ${token.colorPrimary} 100%)`,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         color: '#fff',
                         fontSize: 9,
-                        fontWeight: 600,
+                        fontWeight: 700,
+                        flexShrink: 0,
+                        letterSpacing: '-0.02em',
                       }}
                     >
                       {current.assignedTo.slice(0, 2).toUpperCase()}
                     </div>
-                    <Text style={{ fontSize: 12 }}>{current.assignedTo}</Text>
-                  </Space>
+                    <Text
+                      ellipsis={{ tooltip: current.assignedTo }}
+                      style={{ fontSize: 12, fontWeight: 500, margin: 0, flex: 1, minWidth: 0 }}
+                    >
+                      {current.assignedTo}
+                    </Text>
+                  </div>
                 ) : (
                   <Text type="secondary" style={{ fontSize: 12 }}>
                     —
                   </Text>
                 )}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 120 }}>
-                <Text type="secondary" style={{ fontSize: 11 }}>
-                  Soumis par
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                  minWidth: 0,
+                  overflow: 'hidden',
+                }}
+              >
+                <Text
+                  type="secondary"
+                  style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}
+                >
+                  Création
                 </Text>
-                <Text style={{ fontSize: 12 }}>
-                  {current.createdBy} · {formatDate(current.createdAt ?? '')}
+                <Text style={{ fontSize: 12, lineHeight: 1.45 }}>
+                  <span style={{ fontWeight: 500, wordBreak: 'break-word' }}>
+                    {current.createdBy}
+                  </span>
+                  <br />
+                  <Text type="secondary" style={{ fontSize: 11 }}>
+                    {formatDate(current.createdAt ?? '')}
+                  </Text>
                 </Text>
               </div>
             </div>
 
-            {/* Description */}
-            <Card size="small" style={{ marginBottom: 16, background: 'var(--custom-white)' }}>
-              <Paragraph style={{ margin: 0, whiteSpace: 'pre-wrap' }}>
+            <Card
+              size="small"
+              title={
+                <Text style={{ fontSize: 12, fontWeight: 600, color: token.colorTextSecondary }}>
+                  Description
+                </Text>
+              }
+              styles={{ body: { paddingTop: 12 } }}
+              style={{
+                marginBottom: token.marginMD,
+                borderColor: token.colorBorderSecondary,
+                background: token.colorBgContainer,
+                borderRadius: token.borderRadiusLG,
+              }}
+            >
+              <Paragraph
+                style={{
+                  margin: 0,
+                  whiteSpace: 'pre-wrap',
+                  color: token.colorText,
+                  fontSize: 14,
+                  lineHeight: 1.65,
+                }}
+              >
                 {current.description}
               </Paragraph>
             </Card>
 
-            {}
             {editOpen && isAdminUser && (
               <Card
                 size="small"
                 title="Modifier le ticket"
-                style={{ marginBottom: 16 }}
+                style={{
+                  marginBottom: token.marginMD,
+                  borderColor: token.colorBorderSecondary,
+                  borderRadius: token.borderRadiusLG,
+                }}
                 extra={
                   <Button size="small" onClick={() => setEditOpen(false)}>
                     Annuler
@@ -1205,70 +1692,149 @@ const SupportPage: React.FC = () => {
               </Card>
             )}
 
-            {}
-            <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 12 }}>
-              Activité ({current.comments.length})
-            </Text>
-            {current.comments.length === 0 ? (
-              <Alert
-                message="Aucun commentaire pour l'instant."
-                type="info"
-                showIcon
-                style={{ marginBottom: 16 }}
-              />
-            ) : (
-              <Timeline
-                style={{ marginBottom: 16 }}
-                items={current.comments.map(c => ({
-                  key: c.id,
-                  color: 'blue',
-                  children: (
-                    <div>
-                      <Space style={{ marginBottom: 4 }}>
-                        <Text strong>{c.createdBy ?? 'Inconnu'}</Text>
-                        <Text type="secondary" style={{ fontSize: 11 }}>
-                          {formatDate(c.createdAt ?? '')}
-                        </Text>
-                      </Space>
-                      <div style={{ whiteSpace: 'pre-wrap', fontSize: 13 }}>{c.content}</div>
-                    </div>
-                  ),
-                }))}
-              />
-            )}
-            {current.status !== 'CLOSED' && (
-              <Space.Compact style={{ width: '100%' }}>
-                <TextArea
-                  rows={2}
-                  placeholder="Ajouter un commentaire…"
-                  value={commentText}
-                  onChange={e => setCommentText(e.target.value)}
-                  onPressEnter={e => {
-                    if (!e.shiftKey) {
-                      e.preventDefault()
-                      void handleComment()
-                    }
+            <Card
+              size="small"
+              title={
+                <Space size={8}>
+                  <CommentOutlined style={{ color: token.colorInfo }} />
+                  <span style={{ fontWeight: 600 }}>Activité</span>
+                  <Badge count={current.comments.length} showZero color={token.colorInfo} />
+                </Space>
+              }
+              style={{
+                borderColor: token.colorBorderSecondary,
+                borderRadius: token.borderRadiusLG,
+                background: token.colorBgContainer,
+              }}
+              styles={{ body: { paddingTop: 12 } }}
+            >
+              {current.comments.length === 0 ? (
+                current.status === 'CLOSED' ? (
+                  <Alert
+                    message="Ticket fermé — ouvrez une nouvelle demande si nécessaire."
+                    type="warning"
+                    showIcon
+                    style={{ marginBottom: 0, border: 'none', background: token.colorWarningBg }}
+                  />
+                ) : (
+                  <Alert
+                    message="Aucun commentaire pour l’instant — répondez ci-dessous."
+                    type="info"
+                    showIcon
+                    style={{ marginBottom: 0, border: 'none', background: token.colorInfoBg }}
+                  />
+                )
+              ) : (
+                <Timeline
+                  style={{ marginBottom: 0 }}
+                  items={current.comments.map(c => ({
+                    key: c.id,
+                    color: token.colorInfo,
+                    children: (
+                      <div
+                        style={{
+                          padding: `${token.paddingXS}px 0 ${token.paddingXS}px`,
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            alignItems: 'baseline',
+                            gap: 8,
+                            marginBottom: 6,
+                          }}
+                        >
+                          <Text strong style={{ color: token.colorTextHeading, fontSize: 13 }}>
+                            {c.createdBy ?? 'Inconnu'}
+                          </Text>
+                          <Text type="secondary" style={{ fontSize: 12 }}>
+                            {formatDate(c.createdAt ?? '')}
+                          </Text>
+                        </div>
+                        <div
+                          style={{
+                            whiteSpace: 'pre-wrap',
+                            fontSize: 13,
+                            lineHeight: 1.6,
+                            color: token.colorText,
+                            padding: `${token.paddingXS}px ${token.paddingSM}px`,
+                            background: token.colorFillTertiary,
+                            borderRadius: token.borderRadius,
+                            border: `1px solid ${token.colorBorderSecondary}`,
+                          }}
+                        >
+                          {c.content}
+                        </div>
+                      </div>
+                    ),
+                  }))}
+                />
+              )}
+
+              {current.status !== 'CLOSED' && (
+                <>
+                  <Divider
+                    style={{
+                      margin: `${token.marginSM}px 0`,
+                      borderColor: token.colorBorderSecondary,
+                    }}
+                  />
+                  <Text
+                    type="secondary"
+                    style={{ fontSize: 12, display: 'block', marginBottom: 8, fontWeight: 500 }}
+                  >
+                    Réponse
+                  </Text>
+                  <Space.Compact style={{ width: '100%' }} size="small">
+                    <TextArea
+                      className="erp-input-hint"
+                      rows={3}
+                      placeholder="Votre message — Entrée pour envoyer, Maj+Entrée pour un saut de ligne"
+                      value={commentText}
+                      onChange={e => setCommentText(e.target.value)}
+                      onPressEnter={e => {
+                        if (!e.shiftKey) {
+                          e.preventDefault()
+                          void handleComment()
+                        }
+                      }}
+                      style={{
+                        borderRadius: `${token.borderRadiusLG}px 0 0 ${token.borderRadiusLG}px`,
+                      }}
+                    />
+                    <Button
+                      type="primary"
+                      icon={<SendOutlined />}
+                      loading={commentLoading}
+                      disabled={!commentText.trim()}
+                      onClick={() => {
+                        void handleComment()
+                      }}
+                      style={{
+                        height: 'auto',
+                        alignSelf: 'stretch',
+                        minWidth: 48,
+                        borderRadius: `0 ${token.borderRadiusLG}px ${token.borderRadiusLG}px 0`,
+                      }}
+                    />
+                  </Space.Compact>
+                </>
+              )}
+
+              {current.status === 'CLOSED' && current.comments.length > 0 && (
+                <Alert
+                  message="Ce ticket est fermé. Ouvrez une nouvelle demande si besoin."
+                  type="warning"
+                  showIcon
+                  style={{
+                    marginTop: token.margin,
+                    border: 'none',
+                    background: token.colorWarningBg,
                   }}
                 />
-                <Button
-                  type="primary"
-                  icon={<SendOutlined />}
-                  loading={commentLoading}
-                  disabled={!commentText.trim()}
-                  onClick={() => {
-                    void handleComment()
-                  }}
-                  style={{ height: 'auto' }}
-                />
-              </Space.Compact>
-            )}
-            {current.status === 'CLOSED' && (
-              <Alert
-                message="Ce ticket est fermé. Ouvrez-en un nouveau si nécessaire."
-                type="warning"
-                showIcon
-              />
-            )}
+              )}
+            </Card>
           </>
         )}
       </Drawer>

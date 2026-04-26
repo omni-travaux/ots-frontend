@@ -154,6 +154,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
           </svg>
           <input
             ref={inputRef}
+            className="erp-global-search-modal"
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}

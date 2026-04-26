@@ -1,0 +1,400 @@
+Unused files (95)
+remove-comment.js                                                                        
+src/assets/icon-fonts/bootstrap-icons/icons/font/bootstrap-icons.scss                    
+src/assets/icon-fonts/RemixIcons/fonts/remixicon.scss                                    
+src/assets/icon-fonts/tabler-icons/webfont/tabler-icons.scss                             
+src/assets/scss/_bootstrap.scss                                                          
+src/assets/scss/_switcher.scss                                                           
+src/assets/scss/_variables.scss                                                          
+src/assets/scss/bootstrap/_accordion.scss                                                
+src/assets/scss/bootstrap/_alerts.scss                                                   
+src/assets/scss/bootstrap/_badge.scss                                                    
+src/assets/scss/bootstrap/_breadcrumb.scss                                               
+src/assets/scss/bootstrap/_buttons.scss                                                  
+src/assets/scss/bootstrap/_cards.scss                                                    
+src/assets/scss/bootstrap/_dropdown.scss                                                 
+src/assets/scss/bootstrap/_forms.scss                                                    
+src/assets/scss/bootstrap/_input_group.scss                                              
+src/assets/scss/bootstrap/_list_group.scss                                               
+src/assets/scss/bootstrap/_modals.scss                                                   
+src/assets/scss/bootstrap/_navbar.scss                                                   
+src/assets/scss/bootstrap/_navs_tabs.scss                                                
+src/assets/scss/bootstrap/_pagination.scss                                               
+src/assets/scss/bootstrap/_popovers.scss                                                 
+src/assets/scss/bootstrap/_progress.scss                                                 
+src/assets/scss/bootstrap/_tables.scss                                                   
+src/assets/scss/bootstrap/_toast.scss                                                    
+src/assets/scss/bootstrap/_tooltips.scss                                                 
+src/assets/scss/custom/_authentication.scss                                              
+src/assets/scss/custom/_custom.scss                                                      
+src/assets/scss/custom/_dashboard_styles.scss                                            
+src/assets/scss/custom/_error.scss                                                       
+src/assets/scss/custom/_header.scss                                                      
+src/assets/scss/custom/_plugins.scss                                                     
+src/assets/scss/custom/_ribbons.scss                                                     
+src/assets/scss/custom/_widgets.scss                                                     
+src/assets/scss/global/_custom-styles.scss                                               
+src/assets/scss/global/_date-picker.scss                                                 
+src/assets/scss/global/_select2.scss                                                     
+src/assets/scss/global/_table.scss                                                       
+src/assets/scss/icons.scss                                                               
+src/assets/scss/menu-styles/_closed_menu.scss                                            
+src/assets/scss/menu-styles/_detached_menu.scss                                          
+src/assets/scss/menu-styles/_double_menu.scss                                            
+src/assets/scss/menu-styles/_horizontal.scss                                             
+src/assets/scss/menu-styles/_icon_click.scss                                             
+src/assets/scss/menu-styles/_icon_hover.scss                                             
+src/assets/scss/menu-styles/_icon_overlay.scss                                           
+src/assets/scss/menu-styles/_icontext.scss                                               
+src/assets/scss/menu-styles/_menu_click.scss                                             
+src/assets/scss/menu-styles/_menu_hover.scss                                             
+src/assets/scss/menu-styles/_vertical.scss                                               
+src/assets/scss/pages/_chat.scss                                                         
+src/assets/scss/pages/_ecommerce.scss                                                    
+src/assets/scss/pages/_file-manager.scss                                                 
+src/assets/scss/pages/_landing.scss                                                      
+src/assets/scss/pages/_mail.scss                                                         
+src/assets/scss/pages/_task.scss                                                         
+src/assets/scss/styles.scss                                                              
+src/assets/scss/util/_avatars.scss                                                       
+src/assets/scss/util/_background.scss                                                    
+src/assets/scss/util/_border.scss                                                        
+src/assets/scss/util/_opacity.scss                                                       
+src/assets/scss/util/_typography.scss                                                    
+src/firebase/auth.tsx                                                                    
+src/firebase/login.tsx                                                                   
+src/pages/clients/wizard/contactTypes.ts                                                 
+src/pages/finance/index.ts                                                               
+src/pages/Firebaselayout.tsx                                                             
+src/pages/products/index.ts                                                              
+src/pages/projects/index.ts                                                              
+src/pages/quotes/index.ts                                                                
+src/pages/settings/index.ts                                                              
+src/pages/settings/utils/formatters.ts                                                   
+src/pages/settings/utils/index.ts                                                        
+src/pages/settings/utils/validators.ts                                                   
+src/plugin.d.ts                                                                          
+src/redux/features/cart/index.ts                                                         
+src/shared/@spk-reusable-components/application-reusable/spk-listcard.tsx                
+src/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-alerts.tsx  
+src/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-badge.tsx   
+src/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-dropdown.tsx
+src/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-popovers.tsx
+src/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-progress.tsx
+src/shared/@spk-reusable-components/general-reusable/reusable-uielements/spk-toast.tsx   
+src/shared/@spk-reusable-components/reusable-plugins/spk-apexcharts.tsx                  
+src/shared/@spk-reusable-components/reusable-plugins/spk-datepicker.tsx                  
+src/shared/@spk-reusable-components/reusable-plugins/spk-reactselect.tsx                 
+src/shared/@spk-reusable-components/reusable-tables/spk-tables.tsx                       
+src/shared/data/authentication/particles.tsx                                             
+src/shared/data/dashboards/salesdata.tsx                                                 
+src/shared/data/projects/projectcreatedata.tsx                                           
+src/shared/data/projects/projectdashboardata.tsx                                         
+src/shared/data/projects/projectlistdata.tsx                                             
+src/shared/data/projects/projectoverviewdata.tsx                                         
+src/shared/layouts-components/services/StateIntegrationDemo.tsx                          
+src/types/frappe-gantt.d.ts                                                              
+Unused dependencies (12)
+@tsparticles/react  package.json:26:6
+firebase            package.json:31:6
+formik              package.json:32:6
+react-color         package.json:39:6
+react-countup       package.json:40:6
+react-datepicker    package.json:41:6
+react-hook-form     package.json:43:6
+react-select        package.json:47:6
+react-toastify      package.json:48:6
+strip-comments      package.json:53:6
+sweetalert2         package.json:54:6
+tsparticles         package.json:55:6
+Unused devDependencies (2)
+@types/isotope-layout  package.json:61:6
+@types/react-dragula   package.json:65:6
+Unlisted dependencies (48)
+@ant-design/icons  src/pages/App.tsx:4:31                                     
+@ant-design/icons  src/pages/clients/ClientDetailsPage.tsx:28:9               
+@ant-design/icons  src/pages/clients/ClientListPage.tsx:34:9                  
+@ant-design/icons  src/pages/clients/wizard/steps/ClientBasicInfoStep.tsx:3:47
+@ant-design/icons  src/pages/clients/wizard/steps/ClientCompanyStep.tsx:10:9  
+@ant-design/icons  src/pages/dashboard/DashboardPage.tsx:13:9                 
+@ant-design/icons  src/pages/finance/ExpenseModal.tsx:17:47                   
+dayjs              src/pages/finance/ExpenseModal.tsx:19:36                   
+@ant-design/icons  src/pages/finance/FinanceListPage.tsx:32:9                 
+dayjs              src/pages/finance/FinanceListPage.tsx:38:20                
+@ant-design/icons  src/pages/invoices/components/AddPaymentModal.tsx:3:33     
+dayjs              src/pages/invoices/components/AddPaymentModal.tsx:5:20     
+@ant-design/icons  src/pages/invoices/InvoiceDetailsPage.tsx:37:9             
+dayjs              src/pages/invoices/InvoiceDetailsPage.tsx:41:20            
+@ant-design/icons  src/pages/invoices/InvoiceListPage.tsx:27:9                
+dayjs              src/pages/invoices/InvoiceListPage.tsx:32:20               
+@ant-design/icons  src/pages/products/components/ProductForm.tsx:21:9         
+@ant-design/icons  src/pages/products/ProductCreatePage.tsx:7:36              
+@ant-design/icons  src/pages/products/ProductDetailsPage.tsx:6:50             
+@ant-design/icons  src/pages/products/ProductEditPage.tsx:7:36                
+@ant-design/icons  src/pages/products/ProductListPage.tsx:13:9                
+@ant-design/icons  src/pages/projects/components/ProjectDeleteModal.tsx:3:75  
+@ant-design/icons  src/pages/projects/components/ProjectModal.tsx:24:9        
+dayjs              src/pages/projects/components/ProjectModal.tsx:35:20       
+@ant-design/icons  src/pages/projects/planning/PlanningEditorPage.tsx:33:9    
+dayjs              src/pages/projects/planning/PlanningEditorPage.tsx:51:20   
+@ant-design/icons  src/pages/projects/planning/TaskExcelImportModal.tsx:3:32  
+dayjs              src/pages/projects/planning/TaskExcelImportModal.tsx:5:20  
+@ant-design/icons  src/pages/projects/ProjectDetailsPage.tsx:41:9             
+@ant-design/icons  src/pages/projects/ProjectsPage.tsx:28:9                   
+@ant-design/icons  src/pages/quotes/components/ExcelImportModal.tsx:3:53      
+@ant-design/icons  src/pages/quotes/components/QuoteActions.tsx:15:9          
+@ant-design/icons  src/pages/quotes/components/QuoteForm.tsx:36:9             
+dayjs              src/pages/quotes/components/QuoteForm.tsx:62:20            
+@ant-design/icons  src/pages/quotes/components/QuoteHistoryDrawer.tsx:11:9    
+dayjs              src/pages/quotes/components/QuoteHistoryDrawer.tsx:12:20   
+@ant-design/icons  src/pages/quotes/QuoteCreatePage.tsx:4:36                  
+@ant-design/icons  src/pages/quotes/QuoteDetailsPage.tsx:19:34                
+dayjs              src/pages/quotes/QuoteDetailsPage.tsx:46:20                
+@ant-design/icons  src/pages/quotes/QuoteEditPage.tsx:4:36                    
+@ant-design/icons  src/pages/quotes/QuoteListPage.tsx:18:81                   
+dayjs              src/pages/quotes/QuoteListPage.tsx:23:20                   
+@ant-design/icons  src/pages/reports/ReportsPage.tsx:9:9                      
+@ant-design/icons  src/pages/settings/components/PdfTemplateEditor.tsx:31:9   
+@ant-design/icons  src/pages/settings/components/SettingsForm.tsx:35:9        
+@ant-design/icons  src/pages/support/SupportPage.tsx:38:9                     
+@ant-design/icons  src/pages/users/UserDetailDrawer.tsx:14:31                 
+@ant-design/icons  src/pages/users/UsersPage.tsx:22:9                         
+Unused exports (176)
+useClientStats                         function  src/pages/clients/hooks/useClientStats.ts:5:17                 
+ClientListPage                                   src/pages/clients/index.ts:1:21                                
+calculateClientsInPeriod               function  src/pages/clients/utils/calculations.ts:30:17                  
+calculateClientsByCity                 function  src/pages/clients/utils/calculations.ts:44:17                  
+formatPhone                            function  src/pages/clients/utils/formatters.ts:9:17                     
+getInitials                            function  src/pages/clients/utils/formatters.ts:18:17                    
+formatAddress                          function  src/pages/clients/utils/formatters.ts:25:17                    
+isValidEmail                           function  src/pages/clients/utils/validators.ts:3:17                     
+isValidPostalCode                      function  src/pages/clients/utils/validators.ts:13:17                    
+validateClientData                     function  src/pages/clients/utils/validators.ts:18:17                    
+formatMoneySimple                                src/pages/invoices/utils/formatters.ts:3:3                     
+formatDate                                       src/pages/invoices/utils/formatters.ts:4:3                     
+formatNumber                                     src/pages/invoices/utils/formatters.ts:5:3                     
+useProductStats                        function  src/pages/products/hooks/useProductStats.ts:9:17               
+calculatePriceTTC                      function  src/pages/products/utils/calculations.ts:3:17                  
+calculateVAT                           function  src/pages/products/utils/calculations.ts:7:17                  
+calculateAveragePriceByType            function  src/pages/products/utils/calculations.ts:33:17                 
+formatProductReference                 function  src/pages/products/utils/formatters.ts:31:17                   
+isValidReference                       function  src/pages/products/utils/validators.ts:3:17                    
+isValidPrice                           function  src/pages/products/utils/validators.ts:8:17                    
+isValidStock                           function  src/pages/products/utils/validators.ts:12:17                   
+canDeleteProduct                       function  src/pages/products/utils/validators.ts:16:17                   
+canEditProduct                         function  src/pages/products/utils/validators.ts:20:17                   
+isLowStock                             function  src/pages/products/utils/validators.ts:24:17                   
+validateProductData                    function  src/pages/products/utils/validators.ts:31:17                   
+PROJECT_STATUS_LABELS                            src/pages/projects/utils/formatters.ts:3:14                    
+PROJECT_STATUS_COLORS                            src/pages/projects/utils/formatters.ts:11:14                   
+calculateProjectDuration               function  src/pages/projects/utils/formatters.ts:53:17                   
+isProjectOverdue                       function  src/pages/projects/utils/formatters.ts:69:17                   
+validateProjectData                    function  src/pages/projects/utils/validators.ts:3:17                    
+isProjectDataComplete                  function  src/pages/projects/utils/validators.ts:33:17                   
+useQuoteActions                        function  src/pages/quotes/hooks/useQuoteActions.ts:14:17                
+calculateLineAmounts                   function  src/pages/quotes/utils/calculations.ts:4:17                    
+calculateTax                           function  src/pages/quotes/utils/calculations.ts:44:17                   
+calculateDiscount                      function  src/pages/quotes/utils/calculations.ts:48:17                   
+addMoney                               function  src/pages/quotes/utils/calculations.ts:52:17                   
+subtractMoney                          function  src/pages/quotes/utils/calculations.ts:62:17                   
+formatMoneySimple                      function  src/pages/quotes/utils/formatters.ts:19:17                     
+formatNumber                           function  src/pages/quotes/utils/formatters.ts:40:17                     
+formatPercentage                       function  src/pages/quotes/utils/formatters.ts:47:17                     
+PdfTemplateEditor                                src/pages/settings/components/index.ts:2:21                    
+addCart                                          src/redux/features/cart/cart.slice.ts:44:16                    
+removeCart                                       src/redux/features/cart/cart.slice.ts:44:25                    
+updateCart                                       src/redux/features/cart/cart.slice.ts:44:37                    
+clearCart                                        src/redux/features/cart/cart.slice.ts:44:49                    
+initClients                                      src/redux/features/client/client.slice.ts:5:14                 
+initialState                                     src/redux/features/expense/expense.slice.ts:10:14              
+clearFilters                                     src/redux/features/expense/expense.slice.ts:210:28             
+clearError                                       src/redux/features/expense/expense.slice.ts:210:63             
+INVOICE_STATUS_CONFIG                            src/redux/features/invoice/invoice.enums.ts:35:14              
+INVOICE_TYPE_CONFIG                              src/redux/features/invoice/invoice.enums.ts:68:14              
+PAYMENT_METHOD_CONFIG                            src/redux/features/invoice/invoice.enums.ts:74:14              
+ALLOWED_INVOICE_TRANSITIONS                      src/redux/features/invoice/invoice.enums.ts:101:14             
+initialState                                     src/redux/features/invoice/invoice.slice.ts:34:14              
+updateInvoice                                    src/redux/features/invoice/invoice.slice.ts:90:14              
+clearInvoiceHistory                              src/redux/features/invoice/invoice.slice.ts:328:63             
+clearError                                       src/redux/features/invoice/invoice.slice.ts:328:84             
+NOTIFICATION_TYPE_CONFIG                         src/redux/features/notification/notification.types.ts:52:14    
+clearProductError                                src/redux/features/product/product.slice.ts:136:16             
+setFilters                                       src/redux/features/quote/index.ts:12:3                         
+clearFilters                                     src/redux/features/quote/index.ts:13:3                         
+setCurrentQuote                                  src/redux/features/quote/index.ts:14:3                         
+initNewQuote                                     src/redux/features/quote/index.ts:15:3                         
+updateCurrentQuoteField                          src/redux/features/quote/index.ts:16:3                         
+reorderLines                                     src/redux/features/quote/index.ts:17:3                         
+clearError                                       src/redux/features/quote/index.ts:18:3                         
+QuoteStatusEnum                                  src/redux/features/quote/index.ts:35:18                        
+LineTypeEnum                                     src/redux/features/quote/index.ts:36:15                        
+HistoryActionEnum                                src/redux/features/quote/index.ts:37:20                        
+getQuoteStatusDescription                        src/redux/features/quote/index.ts:40:3                         
+isValidQuoteStatus                               src/redux/features/quote/index.ts:43:3                         
+isValidLineType                                  src/redux/features/quote/index.ts:44:3                         
+canTransitionTo                                  src/redux/features/quote/index.ts:45:3                         
+getAvailableTransitions                          src/redux/features/quote/index.ts:46:3                         
+QUOTE_STATUS_CONFIG                              src/redux/features/quote/index.ts:47:3                         
+LINE_TYPE_CONFIG                                 src/redux/features/quote/index.ts:48:3                         
+ALLOWED_STATUS_TRANSITIONS                       src/redux/features/quote/index.ts:49:3                         
+QUOTE_STATUS_CONFIG                              src/redux/features/quote/quote.enums.ts:47:14                  
+getQuoteStatusDescription              function  src/redux/features/quote/quote.enums.ts:108:17                 
+LINE_TYPE_CONFIG                                 src/redux/features/quote/quote.enums.ts:118:14                 
+HISTORY_ACTION_CONFIG                            src/redux/features/quote/quote.enums.ts:160:14                 
+isValidQuoteStatus                     function  src/redux/features/quote/quote.enums.ts:215:17                 
+isValidLineType                        function  src/redux/features/quote/quote.enums.ts:219:17                 
+isValidHistoryAction                   function  src/redux/features/quote/quote.enums.ts:223:17                 
+canTransitionTo                        function  src/redux/features/quote/quote.enums.ts:251:17                 
+getAvailableTransitions                function  src/redux/features/quote/quote.enums.ts:258:17                 
+initialState                                     src/redux/features/quote/quote.slice.ts:16:14                  
+setFilters                                       src/redux/features/quote/quote.slice.ts:327:3                  
+clearFilters                                     src/redux/features/quote/quote.slice.ts:328:3                  
+setCurrentQuote                                  src/redux/features/quote/quote.slice.ts:329:3                  
+initNewQuote                                     src/redux/features/quote/quote.slice.ts:330:3                  
+updateCurrentQuoteField                          src/redux/features/quote/quote.slice.ts:331:3                  
+reorderLines                                     src/redux/features/quote/quote.slice.ts:332:3                  
+clearError                                       src/redux/features/quote/quote.slice.ts:333:3                  
+clearCurrentQuote                                src/redux/features/quote/quote.slice.ts:335:3                  
+clearSettingsError                               src/redux/features/settings/settings.slice.ts:149:16           
+fetchOpenCount                                   src/redux/features/ticket/index.ts:4:3                         
+fetchOpenCount                                   src/redux/features/ticket/ticket.slice.ts:66:14                
+updateUser                                       src/redux/features/user/index.ts:7:3                           
+updateUser                                       src/redux/features/user/user.slice.ts:58:14                    
+moneyHelpers                                     src/redux/shared/shared.types.ts:46:14                         
+quantityHelpers                                  src/redux/shared/shared.types.ts:77:14                         
+default                                          src/services/auth/AuthCallback.tsx:80:16                       
+useUser                                          src/services/auth/AuthContext.tsx:131:14                       
+permissionMatrix                                 src/services/auth/AuthContext.tsx:150:10                       
+getRequiredRoles                                 src/services/auth/AuthContext.tsx:150:28                       
+authService                                      src/services/auth/index.ts:1:10                                
+useUser                                          src/services/auth/index.ts:2:33                                
+RequireRole                                      src/services/auth/index.ts:3:26                                
+AdminOnly                                        src/services/auth/index.ts:3:44                                
+ManagerOnly                                      src/services/auth/index.ts:3:55                                
+permissionMatrix                                 src/services/auth/index.ts:10:3                                
+getRequiredRoles                                 src/services/auth/index.ts:11:3                                
+hasPermission                                    src/services/auth/index.ts:12:3                                
+default                                          src/services/auth/LoginPage.tsx:93:16                          
+permissionMatrix                                 src/services/auth/permissions.ts:4:14                          
+hasPermission                                    src/services/auth/permissions.ts:39:14                         
+RequireRole                                      src/services/auth/ProtectedRoute.tsx:82:14                     
+AdminOnly                                        src/services/auth/ProtectedRoute.tsx:118:14                    
+ManagerOnly                                      src/services/auth/ProtectedRoute.tsx:127:14                    
+closeMenu                              function  src/shared/data/switcherdata/switcherdata.tsx:67:17            
+Salesicon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:57:14  
+Analyticsicon                Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:106:14 
+Cryptoicon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:149:14 
+Crmicon                      Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:187:14 
+Courseicon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:295:14 
+Stockicon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:322:14 
+Nfticon                      Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:352:14 
+Jobsicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:391:14 
+Podcasticon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:444:14 
+Socialicon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:485:14 
+Schoolicon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:515:14 
+Medicalicon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:561:14 
+Posicon                      Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:580:14 
+Applicationicon              Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:643:14 
+Emailicon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:722:14 
+Fileicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:749:14 
+Fullicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:779:14 
+Galleryicon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:851:14 
+Sweeticon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:894:14 
+Taskicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:938:14 
+Todoicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:952:14 
+Nestedmenuicon               Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1020:14
+Nested1icon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1051:14
+Nested2icon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1082:14
+Pagesicon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1127:14
+Authenticationicon           Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1150:14
+Erroricon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1192:14
+Blogicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1224:14
+Emptyicon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1258:14
+Formsicon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1290:14
+Faqsicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1339:14
+Landingicon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1451:14
+Profileicon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1543:14
+Profilesettingicon           Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1585:14
+Testimonialicon              Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1701:14
+Searchicon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1745:14
+Teamicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1799:14
+Termsicon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1862:14
+Timelineicon                 Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:1911:14
+Elementsicon                 Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2049:14
+Utilitiesicon                Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2091:14
+Advancedicon                 Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2117:14
+widgetsicon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2155:14
+Mapsicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2209:14
+Vectoricon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2237:14
+Leafleticon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2265:14
+Googleicon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2298:14
+Iconsicon                    Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2317:14
+Apexicon                     Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2403:14
+Chartjsicon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2449:14
+Echartsicon                  Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2492:14
+Tablesicon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2533:14
+Basictableicon               Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2581:14
+Gridjsicon                   Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2626:14
+Datatablesicon               Svgicons            src/shared/layouts-components/sidebar/menusvg-icons.tsx:2693:14
+Unused exported types (57)
+ClientFilters             interface  src/pages/clients/hooks/useClientFilters.ts:6:18   
+ProductFilters            interface  src/pages/products/hooks/useProductFilters.ts:4:18 
+SettingsFormInstance      type       src/pages/settings/hooks/useSettingsForm.ts:78:13  
+CartState                 interface  src/redux/features/cart/cart.slice.ts:9:18         
+Company                   type       src/redux/features/client/index.ts:12:3            
+Contact                   type       src/redux/features/client/index.ts:14:3            
+ContactSource             type       src/redux/features/client/index.ts:15:3            
+ClientState               type       src/redux/features/client/index.ts:18:3            
+StatusConfig              interface  src/redux/features/invoice/invoice.enums.ts:29:18  
+InvoiceTotals             interface  src/redux/features/invoice/invoice.types.ts:7:18   
+PartialInvoiceSummaryDto  interface  src/redux/features/invoice/invoice.types.ts:45:18  
+BaselineTaskDto           interface  src/redux/features/planning/planning.types.ts:5:18 
+BaselinePhaseDto          interface  src/redux/features/planning/planning.types.ts:12:18
+ProductMeta               type       src/redux/features/product/index.ts:11:3           
+PackageItem               type       src/redux/features/product/index.ts:12:3           
+ProductState              interface  src/redux/features/product/product.slice.ts:5:18   
+WorkLocation              type       src/redux/features/quote/index.ts:25:3             
+ExecutionDetails          type       src/redux/features/quote/index.ts:26:3             
+QuoteState                type       src/redux/features/quote/index.ts:29:3             
+StatusConfig              type       src/redux/features/quote/index.ts:51:15            
+LineTypeConfig            type       src/redux/features/quote/index.ts:51:29            
+StatusConfig              interface  src/redux/features/quote/quote.enums.ts:41:18      
+LineTypeConfig            interface  src/redux/features/quote/quote.enums.ts:112:18     
+ActionConfig              interface  src/redux/features/quote/quote.enums.ts:154:18     
+PdfResponse               interface  src/redux/features/quote/quote.types.ts:154:18     
+SuccessResponse           interface  src/redux/features/quote/quote.types.ts:158:18     
+QuoteStatistics           interface  src/redux/features/quote/quote.types.ts:162:18     
+ReportState               type       src/redux/features/report/index.ts:8:3             
+MonthlySummaryDto         type       src/redux/features/report/index.ts:9:3             
+MonthlySummaryTotalsDto   type       src/redux/features/report/index.ts:10:3            
+MonthDataDto              type       src/redux/features/report/index.ts:11:3            
+AgingReportDto            type       src/redux/features/report/index.ts:13:3            
+AgingTotalsDto            type       src/redux/features/report/index.ts:15:3            
+CompanyInfo               type       src/redux/features/settings/index.ts:4:32          
+TicketDto                 type       src/redux/features/ticket/index.ts:15:3            
+CommentDto                type       src/redux/features/ticket/index.ts:17:3            
+CreateTicketRequest       type       src/redux/features/ticket/index.ts:18:3            
+UpdateTicketRequest       type       src/redux/features/ticket/index.ts:19:3            
+UserDto                   type       src/redux/features/user/index.ts:14:3              
+ClientRoleDto             type       src/redux/features/user/index.ts:16:3              
+UpdateUserRequest         type       src/redux/features/user/index.ts:18:3              
+UserState                 type       src/redux/features/user/index.ts:19:3              
+Quantity                  type       src/redux/shared/index.ts:3:3                      
+Discount                  type       src/redux/shared/index.ts:4:3                      
+Quantity                  interface  src/redux/shared/shared.types.ts:8:18              
+Discount                  interface  src/redux/shared/shared.types.ts:13:18             
+TaxRate                   interface  src/redux/shared/shared.types.ts:18:18             
+GroupedSearchResults      interface  src/services/api/searchApi.ts:13:18                
+ApiErrorResponse          interface  src/services/api/types.ts:28:18                    
+ApiResponse               interface  src/services/api/types.ts:35:18                    
+Action                    type       src/services/auth/AuthContext.tsx:149:15           
+Resource                  type       src/services/auth/AuthContext.tsx:149:23           
+UserProfile               type       src/services/auth/index.ts:1:28                    
+AuthState                 type       src/services/auth/index.ts:1:46                    
+Action                    type       src/services/auth/index.ts:8:8                     
+Resource                  type       src/services/auth/index.ts:9:8                     
+User                      type       src/services/auth/oidcService.ts:273:15            
+Duplicate exports (2)
+AuthCallback|default  src/services/auth/AuthCallback.tsx
+LoginPage|default     src/services/auth/LoginPage.tsx   
+Configuration hints (1)
