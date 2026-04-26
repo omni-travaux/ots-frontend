@@ -202,7 +202,8 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
         }
         setInvoiceLinked(true)
       } catch {
-              }
+        void 0
+      }
     },
     [form]
   )
@@ -232,7 +233,8 @@ const ExpenseModal: React.FC<ExpenseModalProps> = ({
           setProjectLinked(true)
         }
       } catch {
-              }
+        void 0
+      }
     },
     [form]
   )

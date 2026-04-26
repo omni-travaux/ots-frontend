@@ -107,7 +107,7 @@ const DashboardPage: React.FC = () => {
     refreshDashboard()
   }, [refreshDashboard])
 
-    const recentQuotes = useMemo(() => quotes.slice(0, 5), [quotes])
+  const recentQuotes = useMemo(() => quotes.slice(0, 5), [quotes])
   const recentInvoices = useMemo(() => invoices.slice(0, 5), [invoices])
 
   const isInvoiceOverdueRow = (record: InvoiceSummary) =>
@@ -179,7 +179,7 @@ const DashboardPage: React.FC = () => {
   const [mergedHistoryFeed, setMergedHistoryFeed] = useState<MergedHistoryFeedItem[]>([])
   const [mergedHistoryLoading, setMergedHistoryLoading] = useState(false)
 
-    useEffect(() => {
+  useEffect(() => {
     let cancelled = false
     async function loadMergedHistory() {
       if (recentQuotes.length === 0 && recentInvoices.length === 0) {
@@ -257,7 +257,7 @@ const DashboardPage: React.FC = () => {
     }
   }, [recentQuotes, recentInvoices])
 
-    const chartPlotHeight = 360
+  const chartPlotHeight = 360
 
   const quoteColumns: ColumnsType<QuoteSummary> = [
     {

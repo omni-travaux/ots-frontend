@@ -1404,7 +1404,7 @@ const SupportPage: React.FC = () => {
             <div
               style={{
                 display: 'grid',
-                                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                 gap: token.marginSM,
                 background: token.colorFillAlter,
                 border: `1px solid ${token.colorBorderSecondary}`,

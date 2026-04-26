@@ -37,7 +37,7 @@ export interface KpiCardProps {
   icon: React.ReactNode
   tone?: KpiTone
   footnote?: React.ReactNode
-    valueSize?: 'default' | 'large'
+  valueSize?: 'default' | 'large'
 }
 
 const toneBorder = (token: ReturnType<typeof theme.useToken>['token'], tone: KpiTone): string => {

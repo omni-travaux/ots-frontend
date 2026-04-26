@@ -1,9 +1,15 @@
-@forward '../src/assets/css/styles.css';
-@forward '../src/assets/css/icons.css';
-@forward '../src/assets/css/erp-global-polish.css';
-
-@forward 'simplebar-react/dist/simplebar.min.css';
-@forward './assets/frappe-gantt.css';
+/* Plain CSS order: all @import (Sass @forward must come first; icon paths are relative to src/ for Vite/PostCSS in Docker and locally). */
+@import './assets/css/styles.css';
+@import './assets/icon-fonts/RemixIcons/fonts/remixicon.css';
+@import './assets/icon-fonts/feather/feather.css';
+@import './assets/icon-fonts/bootstrap-icons/icons/font/bootstrap-icons.min.css';
+@import './assets/icon-fonts/tabler-icons/webfont/tabler-icons.css';
+@import './assets/icon-fonts/line-awesome/1.3.0/css/line-awesome.css';
+@import './assets/icon-fonts/boxicons/css/boxicons.css';
+@import './assets/icon-fonts/fontawesome/css/all.css';
+@import './assets/css/erp-global-polish.css';
+@import 'simplebar-react/dist/simplebar.min.css';
+@import './assets/frappe-gantt.css';
 
 .form-control[readonly] {
   &:focus {

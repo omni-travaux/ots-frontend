@@ -102,7 +102,6 @@ export function getInvoiceHistoryPresentation(
 }
 
 export function inferQuoteHistoryAction(entry: EntityHistoryEntry): HistoryActionValue {
-  
   if (
     !entry.oldStatus &&
     entry.newStatus === 'DRAFT' &&

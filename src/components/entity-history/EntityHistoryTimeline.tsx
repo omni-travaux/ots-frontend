@@ -18,7 +18,7 @@ const { Text } = Typography
 export interface EntityHistoryTimelineProps {
   variant: 'invoice' | 'quote'
   entries: EntityHistoryEntry[]
-    emptyDescription?: string
+  emptyDescription?: string
 }
 
 export const EntityHistoryTimeline: React.FC<EntityHistoryTimelineProps> = ({
