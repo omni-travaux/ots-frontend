@@ -21,9 +21,9 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
-import ReactApexChart from 'react-apexcharts'
 import type { ApexOptions } from 'apexcharts'
 import { KpiCard, PageHero } from '@/components/ui'
+import ApexChart from '@/components/charts/ApexChart'
 import {
   BankOutlined,
   BarChartOutlined,
@@ -43,8 +43,6 @@ import { fetchMonthlySummary } from '@redux/features/report'
 import { fetchInvoiceMetrics, fetchInvoices } from '@redux/features/invoice/invoice.slice'
 import { fetchExpenseMetrics } from '@redux/features/expense/expense.slice'
 import { fetchQuotes } from '@redux/features/quote/quote.slice'
-import { fetchProjects } from '@redux/features/project/project.slice'
-import { fetchClients } from '@redux/features/client'
 import { getQuoteStatusLabel, getQuoteStatusColor } from '@redux/features/quote'
 import { getInvoiceStatusLabel, getInvoiceStatusColor } from '@redux/features/invoice'
 import type { QuoteSummary } from '@redux/features/quote/quote.types'
@@ -98,8 +96,6 @@ const DashboardPage: React.FC = () => {
     void dispatch(fetchExpenseMetrics())
     void dispatch(fetchInvoices({ filters: {}, page: 0, limit: 5 }))
     void dispatch(fetchQuotes({ filters: {}, page: 0, limit: 5 }))
-    void dispatch(fetchProjects({ page: 0, size: 100 }))
-    void dispatch(fetchClients({ page: 0, size: 100 }))
     void dispatch(fetchMonthlySummary(CURRENT_YEAR))
   }, [dispatch])
 
@@ -132,7 +128,12 @@ const DashboardPage: React.FC = () => {
   const chartMonths = useMemo(() => {
     const m = monthlySummary?.months ?? []
     if (m.length <= 6) return m
-    return m.slice(-6)
+
+    const now = dayjs()
+    const isCurrentYear = (monthlySummary?.year ?? CURRENT_YEAR) === now.year()
+    const visible = isCurrentYear ? m.filter(x => x.month <= now.month() + 1) : m
+    if (visible.length <= 6) return visible
+    return visible.slice(-6)
   }, [monthlySummary])
 
   const dashboardMiniChartOptions: ApexOptions = useMemo(
@@ -157,10 +158,10 @@ const DashboardPage: React.FC = () => {
       },
       xaxis: { categories: chartMonths.map(m => m.monthLabel) },
       yaxis: {
-        labels: { formatter: (v: number) => `${v.toLocaleString('fr-MA')}` },
+        labels: { formatter: (v: number) => formatMoneyCompact(v, currencySymbol) },
       },
       tooltip: {
-        y: { formatter: (v: number) => `${v.toLocaleString('fr-MA')} ${currencySymbol}` },
+        y: { formatter: (v: number) => formatMoney(v, 'MAD', currencySymbol) },
       },
       legend: { position: 'top' },
       grid: { borderColor: token.colorSplit, strokeDashArray: 4 },
@@ -444,8 +445,6 @@ const DashboardPage: React.FC = () => {
           style={{ marginBottom: 20 }}
         />
       )}
-
-      {}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={12} sm={6} lg={6}>
           <KpiCard
@@ -524,7 +523,7 @@ const DashboardPage: React.FC = () => {
           >
             <Spin spinning={loadingMonthly}>
               {chartMonths.length > 0 ? (
-                <ReactApexChart
+                <ApexChart
                   type="area"
                   options={dashboardMiniChartOptions}
                   series={dashboardMiniSeries}

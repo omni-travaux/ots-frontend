@@ -11,7 +11,6 @@ import {
   RiseOutlined,
 } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
-import ReactApexChart from 'react-apexcharts'
 import type { ApexOptions } from 'apexcharts'
 import type { RootState } from '@redux/store.tsx'
 import { useAppDispatch } from '@redux/store.tsx'
@@ -27,6 +26,7 @@ import { formatMoneyCompact } from '@pages/quotes/utils/formatters'
 import { PageHero, KpiCard } from '@/components/ui'
 import Seo from '@/shared/layouts-components/seo/seo'
 import { CHART, CHART_SERIES_THREE } from '@/theme/chartColors'
+import ApexChart from '@/components/charts/ApexChart'
 
 const { Text } = Typography
 
@@ -423,7 +423,7 @@ const ReportsPage: React.FC = () => {
                 }}
               >
                 {months.length > 0 && (
-                  <ReactApexChart
+                  <ApexChart
                     type="area"
                     options={areaOptions}
                     series={areaSeries}
@@ -443,7 +443,7 @@ const ReportsPage: React.FC = () => {
                 }}
               >
                 {donutSeries.length > 0 && donutSeries.some(v => v > 0) ? (
-                  <ReactApexChart
+                  <ApexChart
                     type="donut"
                     options={donutOptions}
                     series={donutSeries}
@@ -481,7 +481,7 @@ const ReportsPage: React.FC = () => {
               }}
               title="Top projets — Facturé vs Dépenses vs Marge"
             >
-              <ReactApexChart
+              <ApexChart
                 type="bar"
                 options={profitBarOptions}
                 series={profitBarSeries}
@@ -631,7 +631,7 @@ const ReportsPage: React.FC = () => {
                 boxShadow: token.boxShadowTertiary,
               }}
             >
-              <ReactApexChart
+              <ApexChart
                 type="bar"
                 options={agingBarOptions}
                 series={agingBarSeries}

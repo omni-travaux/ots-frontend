@@ -238,6 +238,7 @@ const InvoiceDetailsPage: React.FC = () => {
   const [newStatus, setNewStatus] = useState<InvoiceStatusValue | null>(null)
   const [statusComment, setStatusComment] = useState('')
   const [pdfFrameLoading, setPdfFrameLoading] = useState(false)
+  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null)
 
   useEffect(() => {
     if (id) {
@@ -249,7 +250,33 @@ const InvoiceDetailsPage: React.FC = () => {
   }, [id])
 
   useEffect(() => {
-    if (invoice?.pdfUrl) setPdfFrameLoading(true)
+    let revoked = false
+    if (!invoice?.pdfUrl) {
+      setPdfBlobUrl(null)
+      return
+    }
+    setPdfFrameLoading(true)
+    fetch(invoice.pdfUrl)
+      .then(r => {
+        if (!r.ok) throw new Error('fetch failed')
+        return r.blob()
+      })
+      .then(blob => {
+        if (revoked) return
+        const url = URL.createObjectURL(blob)
+        setPdfBlobUrl(url)
+        setPdfFrameLoading(false)
+      })
+      .catch(() => {
+        if (!revoked) setPdfFrameLoading(false)
+      })
+    return () => {
+      revoked = true
+      setPdfBlobUrl(prev => {
+        if (prev) URL.revokeObjectURL(prev)
+        return null
+      })
+    }
   }, [invoice?.pdfUrl])
 
   const handleTabChange = (key: string) => {
@@ -1376,9 +1403,9 @@ const InvoiceDetailsPage: React.FC = () => {
                             </div>
                           ) : null}
                           <iframe
-                            key={invoice.pdfUrl}
+                            key={pdfBlobUrl ?? invoice.pdfUrl}
                             title={`Aperçu PDF — ${invoice.number}`}
-                            src={invoice.pdfUrl}
+                            src={pdfBlobUrl ?? undefined}
                             onLoad={() => setPdfFrameLoading(false)}
                             style={{
                               width: '100%',

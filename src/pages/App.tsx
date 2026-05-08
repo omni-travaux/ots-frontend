@@ -23,8 +23,8 @@ function App() {
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    void dispatch(fetchClients({}))
-    void dispatch(fetchProjects({}))
+    void dispatch(fetchClients({ page: 0, size: 20 }))
+    void dispatch(fetchProjects({ page: 0, size: 20 }))
     void dispatch(fetchSettings())
   }, [dispatch])
 

@@ -1,7 +1,7 @@
 import React from 'react'
-import ReactApexChart from 'react-apexcharts'
 import type { ApexOptions } from 'apexcharts'
 import type { ProgressCurvePointDto } from '@/redux/features/planning/planning.types'
+import ApexChart from '@/components/charts/ApexChart'
 
 interface ProgressCurveChartProps {
   data: ProgressCurvePointDto[]
@@ -41,7 +41,7 @@ const ProgressCurveChart: React.FC<ProgressCurveChartProps> = ({ data }) => {
     { name: 'Avancement réel', data: data.map(d => d.actualProgress) },
   ]
 
-  return <ReactApexChart type="area" options={options} series={series} height={260} />
+  return <ApexChart type="area" options={options} series={series} height={260} />
 }
 
 export default ProgressCurveChart
