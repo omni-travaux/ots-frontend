@@ -84,6 +84,11 @@ export const resendUserInvite = createAsyncThunk('users/resendInvite', async (id
   return id
 })
 
+export const deleteUser = createAsyncThunk('users/delete', async (id: number) => {
+  await axiosInstance.delete(`/users/${id}`)
+  return id
+})
+
 // ─── Slice ────────────────────────────────────────────────────────────────────
 
 const userSlice = createSlice({
@@ -159,6 +164,16 @@ const userSlice = createSlice({
         const idx = state.items.findIndex(u => u.id === action.payload.id)
         if (idx !== -1) state.items[idx].role = action.payload.role
         if (state.currentUser?.id === action.payload.id) state.currentUser = action.payload
+      })
+
+      .addCase(deleteUser.fulfilled, (state, action) => {
+        state.items = state.items.filter(u => u.id !== action.payload)
+        if (state.pagination) {
+          state.pagination.total = Math.max(0, state.pagination.total - 1)
+        }
+        if (state.currentUser?.id === action.payload) {
+          state.currentUser = null
+        }
       })
   },
 })

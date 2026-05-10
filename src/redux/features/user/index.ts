@@ -8,6 +8,7 @@ export {
   setUserStatus,
   assignUserRole,
   resendUserInvite,
+  deleteUser,
   clearCurrentUser,
 } from './user.slice'
 export type {

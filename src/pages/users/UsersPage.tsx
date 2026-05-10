@@ -26,11 +26,12 @@ import {
   CheckCircleOutlined,
   SafetyOutlined,
   CloudSyncOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons'
 import { useAppDispatch } from '@redux/store'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store'
-import { fetchUsers, setUserStatus, resendUserInvite } from '@redux/features/user'
+import { fetchUsers, fetchMe, setUserStatus, resendUserInvite, deleteUser } from '@redux/features/user'
 import type { UserSummaryDto } from '@redux/features/user'
 import axiosInstance from '../../services/api/axiosConfig'
 import CreateUserModal from './CreateUserModal'
@@ -54,7 +55,8 @@ const ROLE_LABELS: Record<string, string> = {
 export default function UsersPage() {
   const { token } = theme.useToken()
   const dispatch = useAppDispatch()
-  const { items, loading, pagination } = useSelector((s: RootState) => s.users)
+  const { items, loading, pagination, me } = useSelector((s: RootState) => s.users)
+  const isAdminUser = me?.role === 'ADMIN'
 
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState<string | undefined>()
@@ -73,6 +75,12 @@ export default function UsersPage() {
   useEffect(() => {
     load(0)
   }, [search, roleFilter, activeFilter])
+
+  useEffect(() => {
+    if (!me) {
+      void dispatch(fetchMe())
+    }
+  }, [dispatch, me])
 
   const handleToggleStatus = async (user: UserSummaryDto) => {
     await dispatch(setUserStatus({ id: user.id, isActive: !user.isActive })).unwrap()
@@ -103,6 +111,49 @@ export default function UsersPage() {
   const handleResendInvite = async (id: number) => {
     await dispatch(resendUserInvite(id)).unwrap()
     message.success("Email d'invitation renvoyé")
+  }
+
+  const handleDeleteUser = async (u: UserSummaryDto) => {
+    const curPage = page
+    const curLen = items.length
+    try {
+      await dispatch(deleteUser(u.id)).unwrap()
+      message.success('Utilisateur supprimé')
+      if (selectedUserId === u.id) {
+        setSelectedUserId(null)
+      }
+      const nextPage = curLen <= 1 && curPage > 0 ? curPage - 1 : curPage
+      if (nextPage !== curPage) {
+        setPage(nextPage)
+      }
+      void dispatch(
+        fetchUsers({
+          page: nextPage,
+          search: search || undefined,
+          role: roleFilter,
+          isActive: activeFilter,
+        })
+      )
+    } catch {
+      message.error('Suppression impossible')
+    }
+  }
+
+  const refetchListAfterDrawerDelete = () => {
+    const curPage = page
+    const curLen = items.length
+    const nextPage = curLen <= 1 && curPage > 0 ? curPage - 1 : curPage
+    if (nextPage !== curPage) {
+      setPage(nextPage)
+    }
+    void dispatch(
+      fetchUsers({
+        page: nextPage,
+        search: search || undefined,
+        role: roleFilter,
+        isActive: activeFilter,
+      })
+    )
   }
 
   const columns: ColumnsType<UserSummaryDto> = [
@@ -194,17 +245,46 @@ export default function UsersPage() {
     {
       title: 'Actions',
       key: 'actions',
-      render: (_, u) => (
-        <Tooltip title="Renvoyer l'invitation">
-          <Button
-            size="small"
-            type="text"
-            icon={<MailOutlined />}
-            style={{ color: token.colorPrimary }}
-            onClick={() => handleResendInvite(u.id)}
-          />
-        </Tooltip>
-      ),
+      render: (_, u) => {
+        const isSelf = me != null && me.id === u.id
+        const deleteReady = me != null
+        return (
+          <Space size={0}>
+            <Tooltip title="Renvoyer l'invitation">
+              <Button
+                size="small"
+                type="text"
+                icon={<MailOutlined />}
+                style={{ color: token.colorPrimary }}
+                onClick={() => void handleResendInvite(u.id)}
+              />
+            </Tooltip>
+            {isAdminUser &&
+              (!deleteReady ? (
+                <Tooltip title="Chargement du profil…">
+                  <Button size="small" type="text" danger icon={<DeleteOutlined />} disabled />
+                </Tooltip>
+              ) : isSelf ? (
+                <Tooltip title="Vous ne pouvez pas supprimer votre propre compte">
+                  <Button size="small" type="text" danger icon={<DeleteOutlined />} disabled />
+                </Tooltip>
+              ) : (
+                <Popconfirm
+                  title="Supprimer cet utilisateur ?"
+                  description="Le compte sera retiré de l’application et de Keycloak si possible."
+                  okText="Supprimer"
+                  cancelText="Annuler"
+                  okButtonProps={{ danger: true }}
+                  onConfirm={() => void handleDeleteUser(u)}
+                >
+                  <Tooltip title="Supprimer">
+                    <Button size="small" type="text" danger icon={<DeleteOutlined />} />
+                  </Tooltip>
+                </Popconfirm>
+              ))}
+          </Space>
+        )
+      },
     },
   ]
 
@@ -272,7 +352,6 @@ export default function UsersPage() {
     <div className="erp-page-shell">
       <Seo title="Utilisateurs" />
 
-      {}
       <div
         style={{
           marginBottom: 24,
@@ -371,7 +450,6 @@ export default function UsersPage() {
         </Flex>
       </div>
 
-      {}
       <Flex gap={16} wrap="wrap" style={{ marginBottom: 24 }}>
         {statTile(<TeamOutlined />, 'Total référencé', totalUsers, token.colorPrimary)}
         {statTile(<CheckCircleOutlined />, 'Actifs (cette page)', activeOnPage, token.colorSuccess)}
@@ -475,7 +553,11 @@ export default function UsersPage() {
         }}
       />
       {selectedUserId && (
-        <UserDetailDrawer userId={selectedUserId} onClose={() => setSelectedUserId(null)} />
+        <UserDetailDrawer
+          userId={selectedUserId}
+          onClose={() => setSelectedUserId(null)}
+          onDeleted={refetchListAfterDrawerDelete}
+        />
       )}
     </div>
   )

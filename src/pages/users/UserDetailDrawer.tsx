@@ -14,6 +14,7 @@ import {
   Divider,
   Tooltip,
   message,
+  Popconfirm,
 } from 'antd'
 import type { GlobalToken } from 'antd/es/theme/interface'
 import {
@@ -27,14 +28,17 @@ import {
   SendOutlined,
   TeamOutlined,
   UserOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons'
 import { useAppDispatch } from '@redux/store'
 import { useSelector } from 'react-redux'
 import type { RootState } from '@redux/store'
 import {
   fetchUserById,
+  fetchMe,
   assignUserRole,
   resendUserInvite,
+  deleteUser,
   clearCurrentUser,
 } from '@redux/features/user'
 import type { UserDto } from '@redux/features/user'
@@ -104,15 +108,19 @@ function MetaRow({
 interface Props {
   userId: number
   onClose: () => void
+  onDeleted?: () => void
 }
 
-export default function UserDetailDrawer({ userId, onClose }: Props) {
+export default function UserDetailDrawer({ userId, onClose, onDeleted }: Props) {
   const { token } = theme.useToken()
   const dispatch = useAppDispatch()
   const user = useSelector((s: RootState) => s.users.currentUser)
+  const me = useSelector((s: RootState) => s.users.me)
   const [loading, setLoading] = useState(false)
   const [resending, setResending] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [roleBusy, setRoleBusy] = useState(false)
+  const canDelete = me?.role === 'ADMIN' && me.id !== userId
 
   useEffect(() => {
     setLoading(true)
@@ -121,6 +129,12 @@ export default function UserDetailDrawer({ userId, onClose }: Props) {
       dispatch(clearCurrentUser())
     }
   }, [dispatch, userId])
+
+  useEffect(() => {
+    if (!me) {
+      void dispatch(fetchMe())
+    }
+  }, [dispatch, me])
 
   const handleRoleChange = async (role: string) => {
     setRoleBusy(true)
@@ -143,6 +157,20 @@ export default function UserDetailDrawer({ userId, onClose }: Props) {
       message.error("Envoi impossible pour l'instant")
     } finally {
       setResending(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    setDeleting(true)
+    try {
+      await dispatch(deleteUser(userId)).unwrap()
+      message.success('Utilisateur supprimé')
+      onDeleted?.()
+      onClose()
+    } catch {
+      message.error('Suppression impossible')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -492,14 +520,30 @@ export default function UserDetailDrawer({ userId, onClose }: Props) {
         body: { paddingTop: 12 },
       }}
       extra={
-        <Button
-          type="primary"
-          icon={<SendOutlined />}
-          loading={resending}
-          onClick={() => void handleResend()}
-        >
-          Renvoyer l’invitation
-        </Button>
+        <Space>
+          {canDelete && (
+            <Popconfirm
+              title="Supprimer cet utilisateur ?"
+              description="Le compte sera retiré de l’application et de Keycloak si possible."
+              okText="Supprimer"
+              cancelText="Annuler"
+              okButtonProps={{ danger: true }}
+              onConfirm={() => void handleDelete()}
+            >
+              <Button danger icon={<DeleteOutlined />} loading={deleting}>
+                Supprimer
+              </Button>
+            </Popconfirm>
+          )}
+          <Button
+            type="primary"
+            icon={<SendOutlined />}
+            loading={resending}
+            onClick={() => void handleResend()}
+          >
+            Renvoyer l’invitation
+          </Button>
+        </Space>
       }
     >
       {loading || !user ? (
