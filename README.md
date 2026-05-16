@@ -22,6 +22,7 @@ Enterprise Resource Planning (ERP) system for OTS company - Modern React front-e
 - **React Router** - Client-side routing
 - **@dnd-kit** 6.3.1 - Drag-and-drop functionality
 - **dayjs** - Date manipulation
+- **Docker** - Containerization for deployment
 
 ## 🚀 Getting Started
 
