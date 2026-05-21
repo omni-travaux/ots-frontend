@@ -1,4 +1,4 @@
-FROM node:23-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 
 # Build arguments for Vite environment variables
